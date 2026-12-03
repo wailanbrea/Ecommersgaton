@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= siteSettings?.brandName || "GATON DO" %></title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="/css/app.css?v=diseno-cliente-4">
+  <link rel="stylesheet" href="/css/app.css?v=diseno-cliente-5">
   <script src="/js/store-season.js" defer></script>
   <script src="/js/store-home-motion.js" defer></script>
+  <script src="/js/store-home-filters.js" defer></script>
 </head>
 <body class="ref10-body client-home">
   <%
@@ -24,12 +25,15 @@
       return ["hombre", "hombres", "mujer", "mujeres", "nino", "ninos", "nina", "ninas", "animal", "animales", "ni@s", "nin@s"].includes(comparable(value));
     }
 
-    function productCategoryName(product) {
-      const map = typeof categoryMap === "object" && categoryMap ? categoryMap : {};
-      const ids = Array.isArray(product?.categoryIds) && product.categoryIds.length
+    function productCategoryIds(product) {
+      return Array.isArray(product?.categoryIds) && product.categoryIds.length
         ? product.categoryIds.map(String)
         : (product?.categoryId ? [String(product.categoryId)] : []);
-      const names = ids.map((id) => map[id]?.name || "").filter(Boolean);
+    }
+
+    function productCategoryName(product) {
+      const map = typeof categoryMap === "object" && categoryMap ? categoryMap : {};
+      const names = productCategoryIds(product).map((id) => map[id]?.name || "").filter(Boolean);
       if (names.length) return names.join(" · ");
       if (product?.category?.name) return product.category.name;
       if (product?.categoryName) return product.categoryName;
@@ -47,6 +51,16 @@
       .filter((category) => !isGender(category.name) && !isGender(category.slug));
 
     const preferredCollectionSlugs = ["collares", "brazaletes", "anillos", "fragancias"];
+    const jewelryFilterOrder = ["anillos", "joyeria", "personalizados", "collares", "brazaletes"];
+    const jewelryCategories = allPublicCategories
+      .filter((category) => !/fragancia|perfume|feromona/.test(comparable(`${category.slug} ${category.name}`)))
+      .sort((a, b) => {
+        const order = (category) => {
+          const index = jewelryFilterOrder.indexOf(comparable(category.slug));
+          return index < 0 ? jewelryFilterOrder.length : index;
+        };
+        return order(a) - order(b);
+      });
     const featuredCollectionCategories = allPublicCategories.filter((category) => category.collectionFeatured);
     const mainCollections = (featuredCollectionCategories.length ? featuredCollectionCategories : preferredCollectionSlugs
       .map((slug) => allPublicCategories.find((category) => comparable(category.slug) === slug || comparable(category.name) === slug))
@@ -98,14 +112,6 @@
       <button class="client-motion-toggle" type="button" hidden>Pausar efectos</button>
     </section>
 
-    <section class="client-season" data-store-season hidden>
-      <div class="ref10-container">
-        <div><span>Próxima fecha especial</span><h2 data-season-name></h2></div>
-        <p data-season-description></p>
-        <a class="ref10-btn ref10-btn-primary" href="#joyeria">Regalar una joya</a>
-      </div>
-    </section>
-
     <div class="ref10-marquee-band">
       <div class="ref10-marquee-track">
         <% const marqueePieces = String(siteSettings?.marqueeText || "Joyas con intención ✦ Hecho a mano ✦ GATON ✦ Personalizados").split("✦").map((item) => item.trim()).filter(Boolean); %>
@@ -114,6 +120,14 @@
         <% }) %>
       </div>
     </div>
+
+    <section class="client-season" data-store-season hidden>
+      <div class="ref10-container">
+        <div><span>Próxima fecha especial</span><h2 data-season-name></h2></div>
+        <p data-season-description></p>
+        <a class="ref10-btn ref10-btn-primary" href="#joyeria">Regalar una joya</a>
+      </div>
+    </section>
 
     <section class="ref10-section ref10-collections" id="coleccion">
       <div class="ref10-container">
@@ -144,16 +158,21 @@
     <section class="ref10-section ref10-products-light" id="joyeria">
       <div class="ref10-container">
         <div class="ref10-heading ref10-heading-center">
-          <span><%= t(siteSettings?.catalogEyebrow, "Catálogo") %></span>
+          <span><%= t(siteSettings?.catalogEyebrow, "Colección") %></span>
           <h2><%= t(siteSettings?.catalogTitle, "Joyería") %></h2>
-          <p><%= t(siteSettings?.catalogText, "Cada pieza está pensada para acompañarte. Selecciona, agrega al carrito y finaliza tu pedido por WhatsApp.") %></p>
+          <p><%= t(siteSettings?.catalogText, "Descubre piezas elegantes para cada ocasión. La mayoría de nuestras joyas pueden personalizarse con nombres, iniciales, fechas, frases, fotos y mucho más, convirtiendo cada detalle en un recuerdo único.") %></p>
         </div>
 
-        <nav class="ref10-shop-chips" aria-label="Colecciones"><a href="/shop">Todo</a><% allPublicCategories.filter(category => !/fragancia|perfume|feromona/.test(comparable((category.slug || '') + ' ' + (category.name || '')))).forEach(category => { %><a href="<%= safePublicUrl(category.destinationUrl, '/shop?category=' + encodeURIComponent(category.slug || '')) %>"><%= category.name %></a><% }) %></nav>
+        <nav class="client-jewelry-filters" aria-label="Filtrar joyería" data-jewelry-filters>
+          <a href="/shop" data-jewelry-filter="" aria-current="true">Todo</a>
+          <% jewelryCategories.forEach((category) => { %>
+            <a href="<%= safePublicUrl(category.destinationUrl, '/shop?category=' + encodeURIComponent(category.slug)) %>" <% if (!category.destinationUrl) { %>data-jewelry-filter="<%= category._id %>"<% } %>><%= t(category.name) %></a>
+          <% }) %>
+        </nav>
         <div class="ref10-product-grid">
           <% featuredList.slice(0, 8).forEach((product, index) => { %>
             <% const pPricing = resolveProductDisplayPricing(product); %>
-            <a href="/product/<%= product.slug %>" class="ref10-product-card">
+            <a href="/product/<%= product.slug %>" class="ref10-product-card" data-jewelry-categories="<%= productCategoryIds(product).join(' ') %>">
               <div class="ref10-product-image">
                 <% if (product.featured || index === 0) { %><span class="ref10-product-badge">Best seller</span><% } %>
                 <% if (pPricing.hasOffer) { %><span class="client-product-saving">Ahorras <%= formatCurrency(pPricing.regularPrice - pPricing.salePrice) %></span><% } %>
@@ -175,7 +194,8 @@
             </a>
           <% }) %>
         </div>
-        <p class="client-catalog-link"><a class="ref10-btn" href="/shop">Ver catálogo completo</a></p>
+        <p class="client-jewelry-empty" data-jewelry-empty role="status" hidden>No hay piezas de esta categoría en la portada. Puedes ver el catálogo completo.</p>
+        <p class="client-catalog-link"><a class="ref10-btn" href="/shop" data-jewelry-catalog>Ver catálogo completo</a></p>
       </div>
     </section>
 
@@ -187,10 +207,11 @@
           <p><%= t(siteSettings?.fragranceText, "Descubre feromonas, perfumes y accesorios para fragancias cuidadosamente seleccionados para complementar tu estilo, expresar tu personalidad y dejar una impresión inolvidable.") %></p>
         </div>
 
-        <p style="text-align:center"><a class="ref10-btn" href="<%= safePublicUrl(siteSettings?.fragranceButtonUrl, '/shop?category=fragancias') %>"><%= t(siteSettings?.fragranceButtonText, "Explorar Fragancias") %></a></p>
+        <p class="client-fragrance-link"><a href="<%= safePublicUrl(siteSettings?.fragranceButtonUrl, '/shop?category=fragancias') %>"><%= t(siteSettings?.fragranceButtonText, "Explorar Fragancias") %></a></p>
         <% if (fragranceList.length) { %>
           <div class="ref10-product-grid ref10-dark-product-grid">
             <% fragranceList.forEach((product, index) => { %>
+              <% const fragrancePricing = resolveProductDisplayPricing(product); %>
               <a href="/product/<%= product.slug %>" class="ref10-product-card ref10-dark-product-card">
                 <div class="ref10-product-image">
                   <% if (index === 0) { %><span class="ref10-product-badge gold">Edición limitada</span><% } %>
@@ -205,7 +226,7 @@
                   <h3><%= t(product.name) %></h3>
                   <% if (product.shortDescription) { %><p><%= t(product.shortDescription) %></p><% } %>
                   <div class="ref10-product-bottom">
-                    <% if (product.compareAtPrice > product.basePrice) { %><del><%= formatCurrency(product.compareAtPrice) %></del><% } %><strong><%= formatCurrency ? formatCurrency(product.basePrice || 0) : ('RD$ ' + Number(product.basePrice || 0).toLocaleString('en-US')) %></strong>
+                     <% if (fragrancePricing.hasOffer) { %><del><%= formatCurrency(fragrancePricing.regularPrice) %></del><% } %><strong><%= formatCurrency(fragrancePricing.salePrice) %></strong>
                   </div>
                   <span class="ref10-btn client-card-action">Ver fragancia</span>
                 </div>

@@ -9,6 +9,7 @@
 | WEB-03 / CUS-02 · personalización | Ficha sintética local de pulsera: texto `Valentina`, revisión muestra el texto y `Black Jack`; avance a Compra muestra el total de RD$1,290 y el botón de carrito. No se envió el formulario. | Comprobación parcial |
 | WEB-01 / WEB-07 · efectos | Chromium local verificó que el lienzo pinta partículas y que el título tiene entrada y brillo; «Pausar efectos» detuvo la animación y «Reanudar efectos» la restableció. Compilaron seis EJS; 18 pruebas seleccionadas pasaron y una adicional se omitió. | Comprobación parcial |
 | WEB-01 / WEB-07 · ajuste visual | Chromium local confirmó Times New Roman y Open Sans, tres líneas centradas sin desbordamiento a 320, 390 y 930 px, y acceso flotante visible con URL de WhatsApp y giro que responde a la pausa. | Comprobación parcial |
+| WEB-01 / WEB-02 · Colección y Fragancias | Chromium local confirmó el orden de secciones y filtros, fondo petróleo `#00323D`, título blanco y etiqueta `#C9A961` en Fragancias. El filtro Anillos mostró únicamente las tarjetas coincidentes en portada y Todo restauró la vista. | Comprobación parcial |
 
 ## Grabado sin vista previa
 

@@ -6315,6 +6315,13 @@ body.ref10-product-page .ref10-detail-main {width:min(100%,1560px);margin:0 auto
 }
 
 /* Identidad de la referencia del cliente. */
+.client-home {
+  --ref10-cream: #f3f8f7;
+  --ref10-cream-2: #fff;
+  --ref10-gold: #c9a961;
+  --client-heading-color: #00323d;
+}
+
 .ref10-body .ref10-header,
 .ref10-body .ref10-nav {
   background: var(--ref10-dark) !important;
@@ -6502,7 +6509,7 @@ body.ref10-product-page .ref10-detail-main {width:min(100%,1560px);margin:0 auto
 .ref10-product-page .product-add-to-cart:not(:disabled) { background: var(--ref10-teal-2); }
 .ref10-product-page .product-whatsapp-link { border-color: var(--ref10-teal); color: var(--ref10-teal); }
 .client-catalog-link { margin-top: 40px; text-align: center; }
-.client-home .ref10-fragrances { background: var(--ref10-teal); }
+.client-home .ref10-fragrances { background: var(--ref10-dark); }
 .client-home .ref10-dark-product-card { border-color: #c9a96155; }
 .client-home .ref10-fragrances .client-catalog-link { color: var(--ref10-gold); }
 .client-home .ref10-steps,
@@ -6692,6 +6699,7 @@ body.ref10-product-page .ref10-detail-main {width:min(100%,1560px);margin:0 auto
     --ref10-line: #43808c;
     --ref10-muted: #b7cdd2;
     --ref10-gold-ink: #c9a961;
+    --client-heading-color: #fff;
     color-scheme: dark;
   }
   .client-home .ref10-nav-side a,
@@ -6719,4 +6727,126 @@ body.ref10-product-page .ref10-detail-main {width:min(100%,1560px);margin:0 auto
   .client-home .ref10-cart-panel-header h2 { color: var(--ref10-muted); }
   .client-home .ref10-product-bottom strong,
   .client-home .client-catalog-link { color: var(--ref10-gold); }
+}
+
+.client-home :is(.ref10-collections, .ref10-products-light) {
+  background: var(--ref10-cream) !important;
+}
+
+.client-home :is(.ref10-products-light, .ref10-fragrances) .ref10-heading {
+  max-inline-size: 720px;
+  margin: 0 auto clamp(2rem, 5vw, 3.25rem);
+}
+
+.client-home :is(.ref10-products-light, .ref10-fragrances) .ref10-heading p {
+  max-inline-size: 65ch;
+  margin: 16px auto 0;
+  line-height: 1.7;
+}
+
+.client-home .ref10-products-light .ref10-heading p { color: var(--ref10-muted); }
+.client-home :is(.ref10-collections, .ref10-products-light) .ref10-heading h2,
+.client-home .ref10-products-light .ref10-product-copy h3 { color: var(--client-heading-color); }
+.client-home .ref10-products-light .ref10-product-card { background: var(--ref10-cream-2); }
+
+.client-jewelry-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 36px;
+}
+
+.client-home .client-jewelry-filters a {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  min-block-size: 38px;
+  padding: 5px 16px;
+  border: 1px solid currentColor;
+  border-radius: 99px;
+  color: var(--ref10-dark);
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.client-home .client-jewelry-filters a:is([aria-current], :hover) {
+  border-color: var(--ref10-gold);
+  background: var(--ref10-gold);
+  color: var(--ref10-dark);
+}
+
+.client-home [data-jewelry-categories][hidden],
+.client-jewelry-empty[hidden] { display: none !important; }
+.client-jewelry-empty { margin: 28px 0; text-align: center; color: var(--ref10-muted); }
+
+.client-home :is(.ref10-products-light, .ref10-fragrances) .ref10-product-grid {
+  max-inline-size: 880px;
+  margin-inline: auto;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 280px));
+  justify-content: center;
+  gap: 20px;
+}
+
+.client-home :is(.ref10-products-light, .ref10-fragrances) .ref10-product-card {
+  border-radius: 16px !important;
+  min-height: 0;
+}
+
+.client-home :is(.ref10-products-light, .ref10-fragrances) .ref10-product-image {
+  height: auto !important;
+  aspect-ratio: 1;
+}
+
+.client-home :is(.ref10-products-light, .ref10-fragrances) .ref10-product-copy {
+  padding: 20px 18px !important;
+}
+
+.client-home .ref10-products-light .ref10-product-image {
+  background: linear-gradient(145deg, var(--ref10-dark), var(--ref10-teal-2));
+}
+
+.client-home .ref10-fragrances .ref10-heading h2 { color: #fff; }
+.client-home .ref10-fragrances .ref10-heading p { color: #cfe0e0; }
+.client-home .ref10-fragrances .ref10-heading > span,
+.client-home .ref10-fragrances .ref10-product-copy > small,
+.client-home .ref10-fragrances .ref10-product-bottom strong,
+.client-home .ref10-fragrances .client-card-action,
+.client-home .ref10-fragrances .client-catalog-link a,
+.client-home .ref10-fragrances .client-fragrance-link a { color: var(--ref10-gold); }
+
+.client-home .ref10-fragrances .ref10-product-card { background: #ffffff0d; }
+.client-home .ref10-fragrances .ref10-product-copy h3 { color: #fff; }
+.client-home .ref10-fragrances .ref10-product-copy p { color: #bcd3d3; }
+.client-home .ref10-fragrances .ref10-product-badge.gold { color: var(--ref10-dark); }
+
+.client-fragrance-link {
+  margin: -20px 0 36px;
+  text-align: center;
+  font-size: .7rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.client-fragrance-link a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 600px) {
+  .client-jewelry-filters {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding: 5px;
+  }
+  .client-home .client-jewelry-filters a { min-block-size: 44px; }
+  .client-home :is(.ref10-products-light, .ref10-fragrances) .ref10-product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .client-home :is(.ref10-products-light, .ref10-fragrances) .ref10-product-copy { padding: 12px 10px !important; }
+}
+
+@media (prefers-color-scheme: dark) {
+  .client-home .client-jewelry-filters a:not([aria-current], :hover) { color: #f3f8f7; }
 }
