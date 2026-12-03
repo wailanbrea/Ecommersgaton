@@ -536,6 +536,7 @@ router.get("/", async (req, res) => {
 router.get("/shop", async (req, res) => {
   const { category = "", q = "", gender = "", sort = "" } = req.query;
   const currentSort = ["price-asc", "price-desc", "name"].includes(sort) ? sort : "";
+  const showAllCategories = category === "todo";
 
   const filter = { active: true };
   const currentGender = normalizeGender(gender);
@@ -602,14 +603,14 @@ router.get("/shop", async (req, res) => {
   const products = (rawProducts || []).filter((product) => {
     const prodIsFrag = isFragranceProduct(product);
     if (isFragranceSection && !prodIsFrag) return false;
-    if (!isFragranceSection && prodIsFrag) return false;
+    if (!showAllCategories && !isFragranceSection && prodIsFrag) return false;
 
     if (allowedCategoryIds && !isFragranceSection) {
       const pCats = Array.isArray(product.categoryIds) && product.categoryIds.length
         ? product.categoryIds.map(String)
         : (product.categoryId ? [String(product.categoryId)] : []);
       if (!pCats.some((id) => allowedCategoryIds.has(id))) return false;
-    } else if (allowedCategoryIds && isFragranceSection && selectedCategory && !fragranceCatIds.has(String(selectedCategory._id))) {
+    } else if (allowedCategoryIds && isFragranceSection && selectedCategory?.parentId) {
       const pCats = Array.isArray(product.categoryIds) && product.categoryIds.length
         ? product.categoryIds.map(String)
         : (product.categoryId ? [String(product.categoryId)] : []);
@@ -632,16 +633,19 @@ router.get("/shop", async (req, res) => {
     const direction = currentSort === "price-asc" ? 1 : -1;
     const prices = new Map(products.map((product) => [product, resolveProductDisplayPricing(product).salePrice]));
     products.sort((a, b) => direction * (prices.get(a) - prices.get(b)));
+  } else {
+    products.sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
   }
 
   const publicCategories = categories.filter((c) => !isGenderCategory(c));
-  const visibleShopCategories = isFragranceSection
-    ? publicCategories.filter((c) => fragranceCatIds.has(String(c._id)))
-    : publicCategories.filter((c) => !c.parentId && !fragranceCatIds.has(String(c._id)));
   const categoryMap = Object.fromEntries(categories.map((c) => [String(c._id), c]));
 
   res.render("store/shop", {
-    categories: visibleShopCategories,
+    fragranceSubcategories: isFragranceSection
+      ? publicCategories.filter(category => category.parentId && fragranceCatIds.has(String(category._id)))
+      : [],
+    catalogCategories: publicCategories.filter((c) => !c.parentId),
+    showAllCategories,
     products,
     selectedCategory,
     isFragranceSection,

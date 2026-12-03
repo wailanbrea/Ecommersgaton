@@ -1,5 +1,9 @@
 # Matriz de pruebas · F0
 
+## Catálogo público de Fragancias · 3 de diciembre de 2026
+
+`WEB-02 / WEB-07`: Chromium interno comparó la URL de Fragancias con `#tienda-fragancias` del ZIP. En local, Fragancias, Joyería, Todo, búsqueda y estado vacío respondieron 200 con una sola región principal y un solo formulario. A 390 px las categorías se desplazan dentro de su fila y se muestran dos columnas sin desbordamiento general. Las 41 plantillas EJS del repositorio no contienen archivos idénticos; un solo `GET /shop` renderiza `views/store/shop.ejs`.
+
 ## SKU automático · 3 de diciembre de 2026
 
 `ADM-02` / `INV-01`: MariaDB en `127.0.0.1:3306`, base aislada `test_gaton_sku_20261203`. Verificados el alta con dos variantes, códigos únicos, estabilidad al reordenar, aborto sin producto parcial ante variantes indistinguibles, vista previa solo de activos, rechazo de token obsoleto, asignación sin cambiar stock y archivo que conserva los SKU. Suite de permisos e importación: 14 aprobadas. No se ejecutaron pruebas mutantes contra producción.

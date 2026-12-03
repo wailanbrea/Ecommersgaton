@@ -3,62 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Catálogo | <%= siteSettings?.brandName || "GATON DO" %></title>
+  <title><%= selectedCategory?.name || (isFragranceSection ? "Fragancias" : "Catálogo") %> | <%= siteSettings?.brandName || "GATON DO" %></title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="/css/app.css?v=diseno-cliente-14">
-  <style>
-    .ref10-shop-filter-card {
-      grid-template-columns: minmax(160px, 1.4fr) repeat(3, minmax(120px, 1fr)) auto !important;
-    }
-    @media (max-width: 980px) {
-      .ref10-shop-filter-card {
-        grid-template-columns: 1fr 1fr !important;
-      }
-      .ref10-filter-search, .ref10-filter-actions {
-        grid-column: 1 / -1;
-      }
-    }
-    @media (max-width: 600px) {
-      .ref10-shop-filter-card {
-        grid-template-columns: 1fr !important;
-      }
-    }
-    .ref10-shop-gender-chips {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 0.5rem;
-      margin: 0.75rem auto 1.75rem;
-      max-width: 1120px;
-      padding: 0 1.25rem;
-    }
-    .ref10-shop-gender-chips a {
-      display: inline-flex;
-      align-items: center;
-      padding: 0.42rem 0.95rem;
-      border-radius: 999px;
-      border: 1px solid #d9d2c5;
-      background: #fff;
-      color: #3f3a34;
-      font-size: 0.76rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      text-decoration: none;
-      transition: all 0.15s ease;
-    }
-    .ref10-shop-gender-chips a:hover {
-      border-color: #0b2c32;
-      color: #0b2c32;
-    }
-    .ref10-shop-gender-chips a.active {
-      background: #0b2c32;
-      border-color: #0b2c32;
-      color: #fff;
-    }
-  </style>
+  <link rel="stylesheet" href="/css/app.css?v=catalogo-zip-1">
 </head>
-<body class="ref10-body ref10-shop-page">
+<body class="ref10-body ref10-shop-page client-catalog">
   <%
     function t(value, fallback = "") {
       const cleaner = typeof displayText === "function" ? displayText : (text) => String(text || "");
@@ -80,83 +29,82 @@
       const str = qs.toString();
       return str ? ("/shop?" + str) : "/shop";
     }
+    const inFragrances = Boolean(isFragranceSection);
+    const title = showAllCategories ? "Catálogo completo" : t(selectedCategory?.name, inFragrances ? "Fragancias" : t(siteSettings?.catalogTitle, "Joyería"));
+    const description = showAllCategories
+      ? "Todas nuestras piezas y fragancias en un solo lugar."
+      : inFragrances
+        ? t(siteSettings?.fragranceText, "Descubre feromonas, perfumes y accesorios para fragancias cuidadosamente seleccionados para complementar tu estilo, expresar tu personalidad y dejar una impresión inolvidable.")
+        : t(siteSettings?.catalogText, "Descubre piezas elegantes para cada ocasión.");
+    const knownCategories = new Map(catalogCategories.map(category => [category.slug, category]));
+    const preferredSlugs = ["joyeria", "fragancias", "personalizados", "anillos", "collares", "brazaletes"];
+    const chips = [{ slug: "todo", name: "Todo" },
+      ...preferredSlugs.map(slug => knownCategories.get(slug) || (slug === "fragancias" ? { slug, name: "Fragancias" } : slug === "joyeria" ? { slug: "", name: "Joyería" } : null)).filter(Boolean),
+      ...catalogCategories.filter(category => !preferredSlugs.includes(category.slug))];
+    const activeCategory = categoryMap[String(selectedCategory?.parentId)]?.slug
+      || currentCategorySlug || (knownCategories.has("joyeria") ? "joyeria" : "");
+    const whatsapp = String(siteSettings?.whatsapp || siteSettings?.whatsappNumber || siteSettings?.phone || "").replace(/\D/g, "");
   %>
 
   <%- include("../partials/header") %>
 
-  <main class="ref10-shop-main">
-    <% const inFragrances = Boolean(typeof isFragranceSection !== "undefined" && isFragranceSection); %>
-    <section class="ref10-shop-hero">
-      <span><%= inFragrances ? "Fragancias" : "Catálogo" %></span>
-      <h1><%= inFragrances ? (selectedCategory ? t(selectedCategory.name) : "Fragancias") : (selectedCategory ? t(selectedCategory.name) : t(siteSettings?.catalogTitle, "Joyería")) %></h1>
-      <p><%= inFragrances ? t(siteSettings?.fragranceText, "Descubre feromonas, perfumes y accesorios para fragancias cuidadosamente seleccionados para complementar tu estilo, expresar tu personalidad y dejar una impresión inolvidable.") : t(siteSettings?.catalogText, "Cada pieza está pensada para acompañarte. Selecciona, agrega al carrito y finaliza tu pedido por WhatsApp.") %></p>
+  <main>
+    <section class="client-catalog-hero">
+      <div class="client-catalog-wrap">
+        <nav class="client-catalog-breadcrumb" aria-label="Ruta">
+          <a href="/">Inicio</a> / <a href="/shop?category=todo">Tienda</a> / <span aria-current="page"><%= title %></span>
+        </nav>
+        <p class="client-catalog-eyebrow">Tienda</p>
+        <h1><%= title %></h1>
+        <p class="client-catalog-description"><%= description %></p>
+      </div>
     </section>
 
-    <section class="ref10-shop-filter-wrap">
-      <form method="get" action="/shop" class="ref10-shop-filter-card">
-        <div class="ref10-filter-field ref10-filter-search">
-          <label for="shop-search">Buscar</label>
-          <input id="shop-search" type="search" name="q" value="<%= currentQuery || '' %>" placeholder="<%= siteSettings?.searchHint || 'Busca por nombre o etiqueta' %>">
-        </div>
-
-        <div class="ref10-filter-field">
-          <label for="shop-category">Categoría</label>
-          <select id="shop-category" name="category">
-            <% if (!inFragrances) { %><option value="">Todas</option><% } %>
-            <% (categories || []).forEach(category => { %>
-              <option value="<%= category.slug %>" <%= currentCategorySlug === category.slug ? "selected" : "" %>><%= t(category.name) %></option>
-            <% }) %>
-          </select>
-        </div>
-
-        <div class="ref10-filter-field">
-          <label for="shop-gender">Género</label>
-          <select id="shop-gender" name="gender">
-            <option value="">Todos</option>
-            <% (genderOptions || []).filter(o => o.value).forEach(option => { %>
-              <option value="<%= option.value %>" <%= currentGender === option.value ? "selected" : "" %>><%= option.label %></option>
-            <% }) %>
-          </select>
-        </div>
-
-        <div class="ref10-filter-field">
-          <label for="shop-sort">Ordenar</label>
-          <select id="shop-sort" name="sort">
-            <option value="">Recientes</option>
-            <option value="price-asc" <%= currentSort === "price-asc" ? "selected" : "" %>>Precio: menor a mayor</option>
-            <option value="price-desc" <%= currentSort === "price-desc" ? "selected" : "" %>>Precio: mayor a menor</option>
-            <option value="name" <%= currentSort === "name" ? "selected" : "" %>>Nombre A–Z</option>
-          </select>
-        </div>
-
-        <div class="ref10-filter-actions">
-          <button type="submit"><%= siteSettings?.filterLabel || "Filtrar" %></button>
-          <a href="<%= inFragrances ? '/shop?category=fragancias' : '/shop' %>"><%= siteSettings?.clearLabel || "Limpiar" %></a>
-        </div>
-      </form>
-    </section>
-
-    <% if (!inFragrances) { %>
-      <section class="ref10-shop-chips">
-        <a href="<%= shopUrl({ q: currentQuery, gender: currentGender }) %>" class="<%= !currentCategorySlug ? 'active' : '' %>">Todo</a>
-        <% (categories || []).forEach(category => { %>
-          <a href="<%= shopUrl({ q: currentQuery, category: category.slug, gender: currentGender }) %>" class="<%= currentCategorySlug === category.slug ? 'active' : '' %>"><%= t(category.name) %></a>
-        <% }) %>
-      </section>
-    <% } %>
-
-    <section class="ref10-shop-gender-chips" aria-label="Filtrar por género o público">
-      <a href="<%= shopUrl({ q: currentQuery, category: inFragrances ? (currentCategorySlug || 'fragancias') : currentCategorySlug }) %>" class="<%= !currentGender ? 'active' : '' %>">Todos los géneros</a>
-      <% (genderOptions || []).filter(o => o.value).forEach(option => { %>
-        <a href="<%= shopUrl({ q: currentQuery, category: inFragrances ? (currentCategorySlug || 'fragancias') : currentCategorySlug, gender: option.value }) %>" class="<%= currentGender === option.value ? 'active' : '' %>"><%= option.label %></a>
-      <% }) %>
-    </section>
-
-    <section class="ref10-shop-products">
+    <section class="client-catalog-wrap client-catalog-results" aria-label="Productos">
+      <div class="client-catalog-toolbar">
+        <nav class="client-catalog-chips" aria-label="Categorías">
+          <% for (const chip of chips) { %>
+            <a href="<%= shopUrl({ q: currentQuery, category: chip.slug, gender: currentGender }) %>" <% if (activeCategory === chip.slug) { %>aria-current="page"<% } %>><%= t(chip.name) %></a>
+          <% } %>
+        </nav>
+        <form method="get" action="/shop" class="client-catalog-filters">
+          <% if (!fragranceSubcategories.length) { %><input type="hidden" name="category" value="<%= currentCategorySlug %>"><% } %>
+          <label>Buscar<input type="search" name="q" value="<%= currentQuery %>" placeholder="<%= siteSettings?.searchHint || 'Buscar piezas' %>"></label>
+          <label>Ordenar
+            <select name="sort">
+              <option value="">Destacados</option>
+              <option value="price-asc" <%= currentSort === "price-asc" ? "selected" : "" %>>Precio: menor a mayor</option>
+              <option value="price-desc" <%= currentSort === "price-desc" ? "selected" : "" %>>Precio: mayor a menor</option>
+              <option value="name" <%= currentSort === "name" ? "selected" : "" %>>Nombre A–Z</option>
+            </select>
+          </label>
+          <details class="client-catalog-extra" <%= currentGender ? "open" : "" %>>
+            <summary>Más filtros</summary>
+            <% if (fragranceSubcategories.length) { %>
+              <label>Subcategoría<select name="category">
+                <option value="<%= activeCategory %>">Todas</option>
+                <% for (const category of fragranceSubcategories) { %>
+                  <option value="<%= category.slug %>" <%= currentCategorySlug === category.slug ? "selected" : "" %>><%= t(category.name) %></option>
+                <% } %>
+              </select></label>
+            <% } %>
+            <label>Género<select name="gender">
+              <% for (const option of genderOptions) { %>
+                <option value="<%= option.value %>" <%= currentGender === option.value ? "selected" : "" %>><%= option.label %></option>
+              <% } %>
+            </select></label>
+          </details>
+          <button class="ref10-btn ref10-btn-primary" type="submit"><%= siteSettings?.filterLabel || "Filtrar" %></button>
+          <% if (currentQuery || currentSort || currentGender) { %>
+            <a class="client-catalog-clear" href="<%= currentCategorySlug ? '/shop?category=' + encodeURIComponent(currentCategorySlug) : '/shop' %>"><%= siteSettings?.clearLabel || "Limpiar" %></a>
+          <% } %>
+        </form>
+      </div>
+      <p class="client-catalog-count"><%= products.length %> <%= products.length === 1 ? 'pieza' : 'piezas' %></p>
       <% if (!products.length) { %>
         <div class="ref10-empty-state">No hay productos para mostrar con esos filtros.</div>
       <% } else { %>
-        <div class="ref10-product-grid ref10-shop-product-grid">
+        <div class="ref10-product-grid client-catalog-grid">
            <% products.forEach((product, index) => { %>
              <% const sPricing = resolveProductDisplayPricing(product); %>
              <% const unavailable = isProductUnavailable && isProductUnavailable(product); %>
@@ -179,11 +127,18 @@
                   <% if (sPricing.hasOffer) { %><del><%= formatCurrency(sPricing.regularPrice) %></del><% } %>
                   <strong><%= formatCurrency(sPricing.salePrice) %></strong>
                 </div>
-                <span class="ref10-btn client-card-action">Ver pieza</span>
+                 <span class="ref10-btn client-card-action"><%= product.hasCustomization ? "Personalizar" : "Ver detalles" %></span>
               </div>
             </a>
           <% }) %>
         </div>
+      <% } %>
+      <% if (whatsapp) { %>
+        <aside class="client-catalog-contact">
+          <h2>¿No encuentras lo que buscas?</h2>
+          <p>Cuéntanos tu idea y la hacemos realidad.</p>
+          <a class="ref10-btn" href="https://wa.me/<%= whatsapp %>" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>
+        </aside>
       <% } %>
     </section>
   </main>
