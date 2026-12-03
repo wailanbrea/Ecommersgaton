@@ -1,12 +1,13 @@
 :root {
-  --admin-bg: #FAF7F2;
-  --admin-sidebar: #F7F2EB;
+  --admin-bg: #F3F8F7;
+  --admin-sidebar: #EAF3F1;
   --admin-card: #FFFFFF;
-  --admin-ink: #211C18;
-  --admin-gold: #B58B42;
-  --admin-gold-light: #D8B778;
-  --admin-muted: #756D65;
-  --admin-border: #E8DFD3;
+  --admin-ink: #00323D;
+  --admin-accent: #016B83;
+  --admin-gold: #796022;
+  --admin-gold-light: #C9A961;
+  --admin-muted: #3B5860;
+  --admin-border: #D9E5E3;
   --admin-shadow: 0 10px 28px rgba(49, 36, 20, .07);
   --admin-sidebar-width: 248px;
   --admin-sidebar-compact: 76px;
@@ -33,7 +34,7 @@ body.admin-shell-body { min-height: 100vh; margin: 0; background: var(--admin-bg
 .admin-store-link { color: var(--admin-muted); }
 .admin-store-link > span:first-child { width: 24px; text-align: center; color: var(--admin-gold); font-size: 20px; }
 .admin-sidebar-note { display: block; padding: 15px 12px 0; color: #a99b87; font-family: Georgia, serif; font-size: 12px; font-style: italic; }
-.admin-workspace { min-height: 100vh; margin-left: var(--admin-sidebar-width); transition: margin-left .18s ease; }
+.admin-workspace { min-height: 100vh; margin-left: var(--admin-sidebar-width); background: var(--admin-bg); transition: margin-left .18s ease; }
 .admin-topbar { position: sticky; z-index: 30; top: 0; display: flex; height: 72px; align-items: center; gap: 22px; padding: 0 30px; background: rgba(255,255,255,.92); border-bottom: 1px solid var(--admin-border); backdrop-filter: blur(12px); }
 .admin-menu-toggle { display: inline-grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--admin-ink); cursor: pointer; }
 .admin-menu-toggle:hover { background: #f7f2eb; border-color: var(--admin-border); }
@@ -97,9 +98,9 @@ body.admin-shell-body { min-height: 100vh; margin: 0; background: var(--admin-bg
 .admin-page-slot > main { width: 100%; max-width: 1440px !important; margin: 0 auto !important; padding: 0 !important; }
 .admin-page-slot h2, .admin-page-slot h3 { font-family: Georgia, "Times New Roman", serif; color: var(--admin-ink); }
 .admin-page-slot .bg-stone-100 { background: var(--admin-bg) !important; }
-.admin-page-slot .bg-stone-50 { background: #fcfaf7 !important; }
+.admin-page-slot .bg-stone-50 { background: var(--admin-bg) !important; }
 .admin-page-slot .bg-stone-900 { background: var(--admin-ink) !important; }
-.admin-page-slot .hover\:bg-stone-800:hover { background: #3b332c !important; }
+.admin-page-slot .hover\:bg-stone-800:hover { background: var(--admin-accent) !important; }
 .admin-page-slot .bg-blue-50 { background: #fbf5e9 !important; }
 .admin-page-slot .border-blue-200 { border-color: #e9d7b1 !important; }
 .admin-page-slot .text-blue-800 { color: #73521c !important; }
@@ -130,8 +131,9 @@ body.admin-shell-body { min-height: 100vh; margin: 0; background: var(--admin-bg
 .admin-tool-button { display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:9px 15px; border:1px solid #d8cbbb; border-radius:10px; background:#fff; color:#30271e; font-family:inherit; font-size:13px; font-weight:600; text-decoration:none; cursor:pointer; }
 .admin-tool-button:hover { border-color:#b58b42; background:#fffaf1; }
 .admin-tool-button:focus-visible,.admin-tool-page input:focus-visible,.admin-tool-page select:focus-visible { outline:3px solid #d8b778; outline-offset:2px; }
-.admin-tool-button.primary { border-color:#211c18; background:#211c18; color:white; }
-.admin-tool-button.secondary { background:#f7f2eb; }
+.admin-tool-button.primary { border-color:var(--admin-ink); background:var(--admin-ink); color:white; }
+.admin-tool-button.primary:hover { border-color:var(--admin-accent); background:var(--admin-accent); }
+.admin-tool-button.secondary { background:var(--admin-sidebar); }
 .admin-import-form { display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin-top:18px; }
 .admin-import-form label,.admin-date-filter label { display:grid; gap:6px; color:#756d65; font-size:13px; }
 .admin-import-form input[type=file],.admin-date-filter input { max-width:100%; min-height:40px; padding:8px; border:1px solid #e8dfd3; border-radius:9px; background:#fff; }
@@ -141,7 +143,7 @@ body.admin-shell-body { min-height: 100vh; margin: 0; background: var(--admin-bg
 .admin-table-wrap { overflow:auto; width:100%; }
 .admin-data-table { width:100%; min-width:650px; border-collapse:collapse; font-size:13px; }
 .admin-data-table th,.admin-data-table td { padding:11px 12px; border-bottom:1px solid #eee7de; text-align:left; vertical-align:middle; }
-.admin-data-table th { background:#faf7f2; color:#665d54; font-weight:700; white-space:nowrap; }
+.admin-data-table th { background:var(--admin-bg); color:var(--admin-ink); font-weight:700; white-space:nowrap; }
 .admin-data-table tr:last-child td { border-bottom:0; }
 .admin-count { float:right; color:#756d65; font:400 12px Arial,sans-serif; }
 .admin-alert { padding:13px 15px; border-radius:10px; margin:0 0 16px; font-size:14px; }
@@ -588,3 +590,35 @@ body.admin-shell-body { min-height: 100vh; margin: 0; background: var(--admin-bg
 
 .admin-catalog-thumb[hidden],
 .admin-catalog-thumb-empty[hidden] { display: none !important; }
+
+.admin-sidebar .admin-nav-heading,
+.admin-sidebar .admin-sidebar-note { color: var(--admin-muted); }
+.admin-shell .admin-search,
+.admin-shell .admin-tool-button:not(.primary, .danger) { border-color: var(--admin-border); }
+.admin-shell .admin-search { background: var(--admin-bg); }
+.admin-shell .admin-logout:hover { background: var(--admin-accent); }
+
+.admin-page-slot :is(.inv-card, .inv-table-wrap, .ord-card, .ord-toolbar-card, .ord-item-card,
+  .rev-card, .rev-toolbar-card, .set-card, .set-nav, .set-media-box) {
+  border-color: var(--admin-border);
+}
+.admin-page-slot :is(.inv-kpi, .inv-table th, .inv-variant-pill, .inv-sku, .set-media-box, .set-nav a) {
+  background: var(--admin-bg);
+  color: var(--admin-ink);
+}
+.admin-page-slot :is(.inv-filter-btn.is-active, .inv-btn-save, .set-save-bar, .set-nav a:hover,
+  .ord-card[open] .ord-chevron, .rev-card[open] .rev-chevron) {
+  background: var(--admin-ink);
+  color: #fff;
+}
+.admin-page-slot .inv-btn-save:hover { background: var(--admin-accent); }
+
+.admin-table-wrap:focus-visible,
+.inv-table-wrap:focus-visible { outline: 2px solid var(--admin-accent); outline-offset: 3px; }
+.admin-tool-heading .admin-section-title {
+  margin: 0 auto 0 0;
+  font: 600 clamp(1.125rem, 1rem + 1vw, 1.625rem)/1.2 Georgia, serif;
+  color: var(--admin-ink);
+}
+.admin-tool-card .admin-sku-summary { margin-bottom: 1rem; }
+.admin-sku-code { white-space: nowrap; }
