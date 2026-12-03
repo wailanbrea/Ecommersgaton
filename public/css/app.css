@@ -7244,21 +7244,6 @@ body.ref10-product-page .ref10-detail-main {width:min(100%,1560px);margin:0 auto
   padding: 8px;
 }
 
-.client-card-art:has(.client-card-photo) { isolation: isolate; }
-
-.client-card-art:has(.client-card-photo)::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse at 50% 42%,
-    rgba(0, 50, 61, .38),
-    rgba(0, 30, 38, .64)
-  );
-  mix-blend-mode: multiply;
-}
-
 .client-home .ref10-collection-card .client-card-photo { padding: 10% 12% 30%; }
 .ref10-body .client-card-art .client-card-brand {
   width: 54%;
