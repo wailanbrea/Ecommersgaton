@@ -1,5 +1,9 @@
 # Gatón DO · Auditoría F0 del 24 de noviembre de 2026
 
+## Rediseño del cliente · 2 de diciembre de 2026
+
+`WEB-01`, `WEB-02`, `WEB-03`, `WEB-07` y `CUS-02` avanzan con la referencia `gaton-do-sitio.zip`: portada, tipografías, paleta de tienda, temporada, FAQ, tarjetas, orden de catálogo y presentación del grabado en tres pasos. La portada incorpora partículas, luces, destellos, entrada de secciones, pausa de efectos y modo oscuro según el sistema. El carrito lateral adopta los colores y el ancho de la referencia; sus reglas comerciales siguen en el servidor. Se conservan los logos oficiales/configurados y las rutas, precios y productos reales. Se autorizó la publicación para cotejar con el ZIP. La paridad integral y la aceptación del cliente siguen pendientes.
+
 ## Estado vigente · seguimiento reconciliado · 27 de noviembre de 2026
 
 ### Actualización de inventario previa a publicación · 27 de noviembre de 2026

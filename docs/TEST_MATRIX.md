@@ -1,5 +1,14 @@
 # Matriz de pruebas · F0
 
+## Rediseño del cliente · 2 de diciembre de 2026
+
+| ID | Entorno y evidencia | Estado |
+|---|---|---|
+| WEB-01 / WEB-07 · portada | Chromium interno: ZIP y tienda local lado a lado; hero en tres líneas, Cormorant Garamond, Navidad, cinco preguntas frecuentes y carga de logos oficiales. Sin desbordamiento horizontal a 390 px y en panel de 932 px. | Comprobación parcial |
+| WEB-02 · catálogo | `/shop?sort=price-asc`: HTTP 200, selector conserva la opción y las 13 tarjetas se ordenan por el precio mostrado (RD$750 a RD$1,290). | Comprobación parcial |
+| WEB-03 / CUS-02 · personalización | Ficha sintética local de pulsera: texto `Valentina`, revisión muestra el texto y `Black Jack`; avance a Compra muestra el total de RD$1,290 y el botón de carrito. No se envió el formulario. | Comprobación parcial |
+| WEB-01 / WEB-07 · efectos | Chromium local verificó que el lienzo pinta partículas y que el título tiene entrada y brillo; «Pausar efectos» detuvo la animación y «Reanudar efectos» la restableció. Compilaron seis EJS; 18 pruebas seleccionadas pasaron y una adicional se omitió. | Comprobación parcial |
+
 ## Grabado sin vista previa
 
 | ID | Prueba ejecutada | Resultado |

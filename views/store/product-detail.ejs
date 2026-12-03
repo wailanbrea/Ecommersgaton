@@ -11,7 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Anton&family=Dancing+Script&family=Great+Vibes&family=Life+Savers&family=Libre+Baskerville&family=Lobster&family=Roboto+Slab&family=Satisfy&display=swap">
-  <link rel="stylesheet" href="/css/app.css?v=mobile-fix-1">
+  <link rel="stylesheet" href="/css/app.css?v=diseno-cliente-2">
+  <script src="/js/store-product-steps.js" defer></script>
   <style>
     .product-gallery-stage {
       aspect-ratio: 1 / 1 !important;
@@ -249,8 +250,14 @@
             <% if (productUnavailable) { %>Este producto está agotado.<% } else { %>Disponible: <%= defaultStock %><% } %>
           </div>
 
-          <form action="/product/<%= product.slug %>/add-to-cart" method="post" enctype="multipart/form-data" id="addToCartForm" class="product-personalization-form">
-            <input type="hidden" name="variantIndex" id="variantIndexInput" value="<%= (defaultVariantIndex !== null && defaultVariantIndex >= 0) ? defaultVariantIndex : '' %>">
+           <form action="/product/<%= product.slug %>/add-to-cart" method="post" enctype="multipart/form-data" id="addToCartForm" class="product-personalization-form" <% if (isCustomizable && !engraving.unavailable && !productUnavailable) { %>data-product-steps<% } %>>
+             <input type="hidden" name="variantIndex" id="variantIndexInput" value="<%= (defaultVariantIndex !== null && defaultVariantIndex >= 0) ? defaultVariantIndex : '' %>">
+             <% if (isCustomizable && !engraving.unavailable && !productUnavailable) { %>
+               <ol class="client-steps" data-step-indicator aria-label="Pasos de compra" hidden>
+                 <li>1. Personaliza</li><li>2. Revisa</li><li>3. Compra</li>
+               </ol>
+             <% } %>
+             <div class="client-product-step" data-product-step>
 
             <%
               function splitMulti(text) {
@@ -399,7 +406,16 @@
               </div>
             <% } %>
 
-            <div class="product-purchase-row">
+             </div>
+             <% if (isCustomizable && !engraving.unavailable && !productUnavailable) { %>
+               <section class="client-product-step client-product-review" data-product-step hidden>
+                 <h2>Revisa tu personalización</h2>
+                 <p>Comprueba la variante y lo que quieres grabar antes de agregar la pieza al carrito.</p>
+                 <dl data-product-review></dl>
+               </section>
+             <% } %>
+             <div class="client-product-step" data-product-step>
+             <div class="product-purchase-row">
               <div class="product-quantity-block">
                 <label for="quantityInput">Cantidad</label>
                 <div class="product-quantity-stepper">
@@ -419,8 +435,15 @@
               <span><%= productUnavailable ? 'Agotado' : engraving.unavailable ? 'Grabado no disponible' : 'Agregar al carrito' %></span>
             </button>
             <a id="whatsappButton" href="<%= initialWhatsAppUrl %>" target="_blank" rel="noopener" class="product-whatsapp-link">Consultar por WhatsApp</a>
-            <% if (isCustomizable) { %><p class="product-customization-note">La personalización seleccionada se adjuntará al pedido.</p><% } %>
-          </form>
+             <% if (isCustomizable) { %><p class="product-customization-note">La personalización seleccionada se adjuntará al pedido.</p><% } %>
+             </div>
+             <% if (isCustomizable && !engraving.unavailable && !productUnavailable) { %>
+               <div class="client-step-actions" data-step-actions hidden>
+                 <button type="button" class="ref10-btn" data-previous-step>Atrás</button>
+                 <button type="button" class="ref10-btn ref10-btn-primary" data-next-step>Continuar</button>
+               </div>
+             <% } %>
+           </form>
 
           <% if (product.description) { %>
             <div class="product-detail-description"><h2>Detalles del producto</h2><p><%= product.description %></p></div>

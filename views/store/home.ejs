@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= siteSettings?.brandName || "GATON DO" %></title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="/css/app.css?v=mobile-fix-1">
+  <link rel="stylesheet" href="/css/app.css?v=diseno-cliente-2">
+  <script src="/js/store-season.js" defer></script>
+  <script src="/js/store-home-motion.js" defer></script>
 </head>
-<body class="ref10-body">
+<body class="ref10-body client-home">
   <%
     function t(value, fallback = "") {
       const cleaner = typeof displayText === "function" ? displayText : (text) => String(text || "");
@@ -74,15 +76,33 @@
         <img class="ref10-hero-media" src="<%= safePublicUrl(heroBg) %>" alt="<%= t(siteSettings?.brandName, 'GATON DO') %>">
       <% } %>
       <div class="ref10-hero-overlay"></div>
+      <canvas class="client-hero-particles" aria-hidden="true"></canvas>
+      <span class="client-hero-rays" aria-hidden="true"></span>
       <div class="ref10-hero-content">
         <img src="<%= safePublicUrl(siteSettings?.heroLogoUrl, '/images/logo-gatondo-white.png?v=2026-logos') %>" alt="<%= t(siteSettings?.brandName, 'GATON DO') %>" class="ref10-hero-logo">
-        <p style="letter-spacing:.22em;padding-left:.22em;font-size:.76rem;text-transform:uppercase;opacity:.92;margin:-4px auto 10px;width:100%;max-width:none;text-align:center;font-weight:600;">PERSONALIZACIÓN · JOYERÍA · FRAGANCIAS</p>
-        <h1><%= t(siteSettings?.heroTitle, "Joyas con intención") %></h1>
+        <p class="client-hero-eyebrow">Personalización · Joyería · Fragancias</p>
+        <% const heroTitle = t(siteSettings?.heroTitle, "Joyas que cuentan tu historia"); %>
+        <h1><% if (/^joyas que cuentan tu historia$/i.test(heroTitle.trim())) { %>Joyas que<br> cuentan tu<br> historia<% } else { %><%= heroTitle %><% } %></h1>
         <p><%= t(siteSettings?.heroSubtitle, "Piezas hechas a mano que cuentan tu historia. Plata, oro y fragancias de autor, diseñadas en República Dominicana.") %></p>
         <div class="ref10-hero-actions">
           <a href="<%= safePublicUrl(siteSettings?.heroButtonUrl, '/shop') %>" class="ref10-btn ref10-btn-primary"><%= t(siteSettings?.heroButtonText, "Ver la colección") %></a>
           <a href="<%= safePublicUrl(siteSettings?.heroSecondaryButtonUrl, '#historia') %>" class="ref10-btn ref10-btn-outline"><%= t(siteSettings?.heroSecondaryButtonText, "Nuestra Filosofía") %></a>
         </div>
+        <ul class="client-hero-benefits">
+          <li>✦ Grabado láser de alta precisión</li>
+          <li>✦ Envíos a toda República Dominicana</li>
+          <li>✦ Asesoría por WhatsApp</li>
+        </ul>
+      </div>
+      <span class="client-hero-cue" aria-hidden="true"></span>
+      <button class="client-motion-toggle" type="button" hidden>Pausar efectos</button>
+    </section>
+
+    <section class="client-season" data-store-season hidden>
+      <div class="ref10-container">
+        <div><span>Próxima fecha especial</span><h2 data-season-name></h2></div>
+        <p data-season-description></p>
+        <a class="ref10-btn ref10-btn-primary" href="#joyeria">Regalar una joya</a>
       </div>
     </section>
 
@@ -121,7 +141,7 @@
       </div>
     </section>
 
-    <section class="ref10-section ref10-products-light">
+    <section class="ref10-section ref10-products-light" id="joyeria">
       <div class="ref10-container">
         <div class="ref10-heading ref10-heading-center">
           <span><%= t(siteSettings?.catalogEyebrow, "Catálogo") %></span>
@@ -132,9 +152,11 @@
         <nav class="ref10-shop-chips" aria-label="Colecciones"><a href="/shop">Todo</a><% allPublicCategories.filter(category => !/fragancia|perfume|feromona/.test(comparable((category.slug || '') + ' ' + (category.name || '')))).forEach(category => { %><a href="<%= safePublicUrl(category.destinationUrl, '/shop?category=' + encodeURIComponent(category.slug || '')) %>"><%= category.name %></a><% }) %></nav>
         <div class="ref10-product-grid">
           <% featuredList.slice(0, 8).forEach((product, index) => { %>
+            <% const pPricing = resolveProductDisplayPricing(product); %>
             <a href="/product/<%= product.slug %>" class="ref10-product-card">
               <div class="ref10-product-image">
                 <% if (product.featured || index === 0) { %><span class="ref10-product-badge">Best seller</span><% } %>
+                <% if (pPricing.hasOffer) { %><span class="client-product-saving">Ahorras <%= formatCurrency(pPricing.regularPrice - pPricing.salePrice) %></span><% } %>
                 <% if (product.mainImageUrl) { %>
                   <img src="<%= safePublicUrl(product.mainImageUrl) %>" alt="<%= t(product.name) %>">
                 <% } else { %>
@@ -146,14 +168,14 @@
                 <h3><%= t(product.name) %></h3>
                 <% if (product.shortDescription) { %><p><%= t(product.shortDescription) %></p><% } %>
                 <div class="ref10-product-bottom">
-                  <% const pPricing = typeof resolveProductDisplayPricing === 'function' ? resolveProductDisplayPricing(product) : { salePrice: Number(product.basePrice || 0), regularPrice: Number(product.compareAtPrice || 0), hasOffer: Number(product.compareAtPrice || 0) > Number(product.basePrice || 0) }; %>
                   <% if (pPricing.hasOffer) { %><del><%= formatCurrency(pPricing.regularPrice) %></del><% } %><strong><%= formatCurrency ? formatCurrency(pPricing.salePrice || 0) : ('RD$ ' + Number(pPricing.salePrice || 0).toLocaleString('en-US')) %></strong>
-                  <span>+</span>
                 </div>
+                <span class="ref10-btn client-card-action">Ver pieza</span>
               </div>
             </a>
           <% }) %>
         </div>
+        <p class="client-catalog-link"><a class="ref10-btn" href="/shop">Ver catálogo completo</a></p>
       </div>
     </section>
 
@@ -184,8 +206,8 @@
                   <% if (product.shortDescription) { %><p><%= t(product.shortDescription) %></p><% } %>
                   <div class="ref10-product-bottom">
                     <% if (product.compareAtPrice > product.basePrice) { %><del><%= formatCurrency(product.compareAtPrice) %></del><% } %><strong><%= formatCurrency ? formatCurrency(product.basePrice || 0) : ('RD$ ' + Number(product.basePrice || 0).toLocaleString('en-US')) %></strong>
-                    <span>+</span>
                   </div>
+                  <span class="ref10-btn client-card-action">Ver fragancia</span>
                 </div>
               </a>
             <% }) %>
@@ -193,6 +215,7 @@
         <% } else { %>
           <p style="text-align:center;margin-top:24px;color:rgba(255,255,255,.72);font-size:15px;">Próximamente nuevas fragancias de autor disponibles en nuestro catálogo.</p>
         <% } %>
+        <p class="client-catalog-link"><a class="ref10-btn" href="<%= safePublicUrl(siteSettings?.fragranceButtonUrl, '/shop?category=fragancias') %>">Ver catálogo completo</a></p>
       </div>
     </section>
 
@@ -270,6 +293,20 @@
             <article class="ref10-testimonial-card"><b>“</b><p>“Pedí por WhatsApp y coordinamos todo rápido.”</p><small>— Cliente GATON</small></article>
           </div>
         <% } %>
+      </div>
+    </section>
+
+    <section class="ref10-section client-faq" id="faq">
+      <div class="ref10-container">
+        <div class="ref10-heading ref10-heading-center">
+          <span>Preguntas frecuentes</span>
+          <h2>Resolvemos tus dudas</h2>
+        </div>
+        <details><summary>¿Qué puedo grabar en mi pieza?</summary><p>Según la pieza, puedes grabar nombres, iniciales, fechas, frases, fotografías, logos y diseños. Consulta las opciones en la ficha de cada producto.</p></details>
+        <details><summary>¿De qué material son las joyas?</summary><p>Consulta el material en la ficha de la pieza. Si tienes dudas, podemos asesorarte por WhatsApp.</p></details>
+        <details><summary>¿Cuánto tarda en llegar mi pedido?</summary><p>El plazo depende de la personalización y del destino. Confirma la fecha de entrega con la tienda por WhatsApp.</p></details>
+        <details><summary>¿Hacen envíos?</summary><p>Realizamos envíos en República Dominicana. Consulta las opciones para tu destino antes de confirmar el pedido.</p></details>
+        <details><summary>¿Cómo hago mi pedido?</summary><p>Elige una pieza, personalízala si aplica y agrégala al carrito. También puedes escribirnos por WhatsApp para recibir asesoría.</p></details>
       </div>
     </section>
 

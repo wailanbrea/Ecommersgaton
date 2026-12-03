@@ -19,7 +19,7 @@ const SiteSettings = require("../models/SiteSettings");
 const Order = require("../models/Order");
 const { normalizeCustomizationImage } = require("../services/customizationImage");
 const { legacyVariantKey } = require("../services/legacyInventory");
-const { resolveEffectivePricing } = require("../utils/pricing");
+const { resolveEffectivePricing, resolveProductDisplayPricing } = require("../utils/pricing");
 
 const router = express.Router();
 
@@ -534,7 +534,8 @@ router.get("/", async (req, res) => {
 });
 
 router.get("/shop", async (req, res) => {
-  const { category = "", q = "", gender = "" } = req.query;
+  const { category = "", q = "", gender = "", sort = "" } = req.query;
+  const currentSort = ["price-asc", "price-desc", "name"].includes(sort) ? sort : "";
 
   const filter = { active: true };
   const currentGender = normalizeGender(gender);
@@ -624,6 +625,15 @@ router.get("/shop", async (req, res) => {
     return true;
   });
 
+  if (currentSort === "name") {
+    const collator = new Intl.Collator("es-DO");
+    products.sort((a, b) => collator.compare(a.name, b.name));
+  } else if (currentSort) {
+    const direction = currentSort === "price-asc" ? 1 : -1;
+    const prices = new Map(products.map((product) => [product, resolveProductDisplayPricing(product).salePrice]));
+    products.sort((a, b) => direction * (prices.get(a) - prices.get(b)));
+  }
+
   const publicCategories = categories.filter((c) => !isGenderCategory(c));
   const visibleShopCategories = isFragranceSection
     ? publicCategories.filter((c) => fragranceCatIds.has(String(c._id)))
@@ -638,6 +648,7 @@ router.get("/shop", async (req, res) => {
     currentQuery: String(q || ""),
     currentCategorySlug: String(category || ""),
     currentGender,
+    currentSort,
     genderOptions: GENDER_OPTIONS,
     categoryMap,
     isProductUnavailable,
