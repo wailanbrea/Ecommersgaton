@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= siteSettings?.brandName || "GATON DO" %></title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="/css/app.css?v=diseno-cliente-14">
-  <script src="/js/store-season.js" defer></script>
+  <link rel="stylesheet" href="/css/app.css?v=diseno-cliente-15">
+  <script src="/js/store-season.js?v=2" defer></script>
   <script src="/js/store-home-motion.js" defer></script>
   <script src="/js/store-home-filters.js" defer></script>
 </head>
@@ -121,13 +121,18 @@
       </div>
     </div>
 
-    <section class="client-season" data-store-season hidden>
+    <% const season = siteSettings?.seasonBanner || {}; %>
+    <% if (season.mode !== "hidden") { %>
+    <section class="client-season" data-store-season
+      data-season-date="<%= season.mode === 'custom' ? season.date : '' %>"
+      data-season-title="<%= season.title || '' %>" hidden>
       <div class="ref10-container">
-        <div><span>Próxima fecha especial</span><h2 data-season-name></h2></div>
-        <p data-season-description></p>
-        <a class="ref10-btn ref10-btn-primary" href="#joyeria">Regalar una joya</a>
+        <div><span><%= season.eyebrow || "Próxima fecha especial" %></span><h2 data-season-name></h2></div>
+        <p><span data-season-countdown></span> <%= season.message || "Pide con tiempo y confirma tu fecha de entrega por WhatsApp." %></p>
+        <a class="ref10-btn ref10-btn-primary" href="<%= safePublicUrl(season.buttonUrl, '#joyeria') %>"><%= season.buttonText || "Regalar una joya" %></a>
       </div>
     </section>
+    <% } %>
 
     <section class="ref10-section ref10-collections" id="coleccion">
       <div class="ref10-container">

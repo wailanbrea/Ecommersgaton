@@ -6,7 +6,7 @@
   <title>Configuración | Admin</title>
   <link rel="stylesheet" href="/css/app.css?v=ref10b1">
   <link rel="stylesheet" href="/css/admin-utilities.css">
-  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/admin.css?v=panel-neutro-2">
   <style>
     .set-page { max-width: 1180px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; display: flex; flex-direction: column; gap: 1.25rem; }
     .set-nav { position: sticky; top: .5rem; z-index: 15; background: rgba(255,255,255,.94); backdrop-filter: blur(8px); border: 1px solid #e7e5e4; border-radius: 1rem; padding: .65rem .85rem; display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; box-shadow: 0 4px 16px rgba(28,25,23,.06); }
@@ -22,7 +22,7 @@
     .set-full { grid-column: 1 / -1; }
     .set-field { display: flex; flex-direction: column; gap: .35rem; }
     .set-field label { font-size: .8rem; font-weight: 700; color: #44403c; }
-    .set-field input[type="text"], .set-field input[type="email"], .set-field textarea, .set-field select { width: 100%; border: 1px solid #d6d3d1; border-radius: .75rem; padding: .62rem .85rem; font-size: .88rem; color: #1c1917; background: #fff; box-sizing: border-box; }
+    .set-field input[type="text"], .set-field input[type="email"], .set-field input[type="date"], .set-field textarea, .set-field select { width: 100%; border: 1px solid #d6d3d1; border-radius: .75rem; padding: .62rem .85rem; font-size: .88rem; color: #1c1917; background: #fff; box-sizing: border-box; }
     .set-field input[type="file"] { width: 100%; border: 1px dashed #a8a29e; border-radius: .75rem; padding: .55rem .75rem; font-size: .83rem; background: #fafaf9; box-sizing: border-box; }
     .set-field input:focus, .set-field textarea:focus { outline: 2px solid #1c1917; outline-offset: 1px; border-color: #1c1917; }
     .set-media-box { border: 1px solid #e7e5e4; background: #fafaf9; border-radius: 1rem; padding: 1rem; display: flex; flex-direction: column; gap: .75rem; }
@@ -52,6 +52,7 @@
       <a href="#identitySection">Identidad y textos</a>
       <a href="#storySection">Historia / Esencia</a>
       <a href="#homeSections">Colecciones y pasos</a>
+      <a href="#seasonSection">Fecha especial</a>
       <a href="#contactSection">Contacto y redes</a>
       <a href="#defaultFontsSection">Tipografías predeterminadas</a>
       <a href="#shippingSection">Envíos</a>
@@ -59,6 +60,31 @@
 
     <form action="/admin/settings" method="post" enctype="multipart/form-data" class="space-y-6">
       <input type="hidden" name="_csrf" value="<%= adminCsrfToken %>">
+
+      <% const season = formData.seasonBanner || {}; %>
+      <section id="seasonSection" class="set-card">
+        <div class="set-card-head">
+          <div>
+            <h3>Próxima fecha especial</h3>
+            <p>La cuenta regresiva se actualiza por día, según la hora de República Dominicana. Después de la fecha personalizada, vuelve a la próxima celebración del calendario.</p>
+          </div>
+        </div>
+        <div class="set-grid">
+          <label class="set-field">Programación
+            <select name="seasonMode">
+              <option value="automatic" <%= !season.mode || season.mode === "automatic" ? "selected" : "" %>>Calendario automático</option>
+              <option value="custom" <%= season.mode === "custom" ? "selected" : "" %>>Fecha personalizada</option>
+              <option value="hidden" <%= season.mode === "hidden" ? "selected" : "" %>>Ocultar franja</option>
+            </select>
+          </label>
+          <label class="set-field">Fecha personalizada <input type="date" name="seasonDate" value="<%= season.date || '' %>"></label>
+          <label class="set-field">Nombre de la fecha personalizada <input type="text" name="seasonTitle" maxlength="100" value="<%= season.title || '' %>"></label>
+          <label class="set-field">Etiqueta superior <input type="text" name="seasonEyebrow" maxlength="100" value="<%= season.eyebrow || '' %>" placeholder="Próxima fecha especial"></label>
+          <label class="set-field set-full">Mensaje junto a la cuenta regresiva <textarea name="seasonMessage" maxlength="300" rows="2" placeholder="Pide con tiempo y confirma tu fecha de entrega por WhatsApp."><%= season.message || '' %></textarea></label>
+          <label class="set-field">Texto del botón <input type="text" name="seasonButtonText" maxlength="60" value="<%= season.buttonText || '' %>" placeholder="Regalar una joya"></label>
+          <label class="set-field">Destino del botón <input type="text" name="seasonButtonUrl" maxlength="500" value="<%= season.buttonUrl || '' %>" placeholder="#joyeria"></label>
+        </div>
+      </section>
 
       <section id="heroSection" class="set-card">
         <div class="set-card-head">

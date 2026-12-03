@@ -6467,7 +6467,7 @@ body.ref10-product-page .ref10-detail-main {width:min(100%,1560px);margin:0 auto
   border-block: 1px solid #9db88180;
 }
 .client-season .ref10-container { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 24px; }
-.client-season span {
+.client-season .ref10-container > div > span {
   color: var(--ref10-gold-ink);
   font-size: 11px;
   letter-spacing: .22em;

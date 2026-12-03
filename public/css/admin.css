@@ -1,13 +1,13 @@
 :root {
-  --admin-bg: #F3F8F7;
-  --admin-sidebar: #EAF3F1;
+  --admin-bg: #FAF7F2;
+  --admin-sidebar: #F7F2EB;
   --admin-card: #FFFFFF;
-  --admin-ink: #00323D;
-  --admin-accent: #016B83;
-  --admin-gold: #796022;
-  --admin-gold-light: #C9A961;
-  --admin-muted: #3B5860;
-  --admin-border: #D9E5E3;
+  --admin-ink: #211C18;
+  --admin-accent: #3B332C;
+  --admin-gold: #B58B42;
+  --admin-gold-light: #D8B778;
+  --admin-muted: #756D65;
+  --admin-border: #E8DFD3;
   --admin-shadow: 0 10px 28px rgba(49, 36, 20, .07);
   --admin-sidebar-width: 248px;
   --admin-sidebar-compact: 76px;

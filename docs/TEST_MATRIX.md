@@ -1,5 +1,9 @@
 # Matriz de pruebas · F0
 
+## Fecha especial editable · 3 de diciembre de 2026
+
+`WEB-06`: compilación de vistas y prueba de cuenta regresiva con reloj simulado: medianoche de Santo Domingo, día anterior, día del evento y regreso al calendario automático al vencer la fecha personalizada. La edición desde el panel aún no se ha comprobado en producción.
+
 ## Catálogo público de Fragancias · 3 de diciembre de 2026
 
 `WEB-02 / WEB-07`: Chromium interno comparó la URL de Fragancias con `#tienda-fragancias` del ZIP. En local, Fragancias, Joyería, Todo, búsqueda y estado vacío respondieron 200 con una sola región principal y un solo formulario. A 390 px las categorías se desplazan dentro de su fila y se muestran dos columnas sin desbordamiento general. Las 41 plantillas EJS del repositorio no contienen archivos idénticos; un solo `GET /shop` renderiza `views/store/shop.ejs`.

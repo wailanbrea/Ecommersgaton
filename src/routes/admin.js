@@ -12,6 +12,7 @@ const Order = require("../models/Order");
 const { requireAdmin, redirectIfLoggedIn } = require("../middlewares/auth");
 const { attachAdminAccess } = require("../middlewares/adminAuthorization");
 const adminCsrf = require("../middlewares/adminCsrf");
+const safePublicUrl = require("../utils/safePublicUrl");
 const { saveCatalogProduct, removeCatalogProduct } = require("../services/catalogSku");
 const slugify = require("../utils/slugify");
 const { normalizeFontOptions, MOON_CHARM_FONT_PRESET } = require("../services/engraving");
@@ -541,6 +542,7 @@ function settingsFormDataFromSettings(settings = {}) {
     heroLogoUrl: settings?.heroLogoUrl || "",
     footerLogoUrl: settings?.footerLogoUrl || "",
     topbarText: settings?.topbarText || "Envíos disponibles en RD • Joyas con intención • Personalizados con estilo",
+    seasonBanner: settings.seasonBanner || {},
     email: settings?.email || "",
     whatsapp: settings?.whatsapp || "",
     phone: settings?.phone || "",
@@ -1431,6 +1433,31 @@ router.get("/settings", requireAdmin, async (req, res) => {
 router.post("/settings", requireAdmin, upload.any(), adminCsrf.afterMultipart, async (req, res) => {
   try {
     const formData = settingsFormDataFromBody(req.body, req);
+    if (req.body.seasonMode !== undefined) {
+      const text = (value, max) => String(value || "").trim().slice(0, max);
+      const seasonBanner = {
+        mode: text(req.body.seasonMode, 12),
+        date: text(req.body.seasonDate, 10),
+        title: text(req.body.seasonTitle, 100),
+        eyebrow: text(req.body.seasonEyebrow, 100),
+        message: text(req.body.seasonMessage, 300),
+        buttonText: text(req.body.seasonButtonText, 60),
+        buttonUrl: text(req.body.seasonButtonUrl, 500)
+      };
+      formData.seasonBanner = seasonBanner;
+      const parsedDate = new Date(`${seasonBanner.date}T00:00:00Z`);
+      const validDate = /^\d{4}-\d{2}-\d{2}$/.test(seasonBanner.date)
+        && Number.isFinite(parsedDate.getTime()) && parsedDate.toISOString().slice(0, 10) === seasonBanner.date;
+      if (!["automatic", "custom", "hidden"].includes(seasonBanner.mode)
+        || (seasonBanner.mode === "custom" && (!seasonBanner.title || !validDate))
+        || (seasonBanner.buttonUrl && !safePublicUrl(seasonBanner.buttonUrl))) {
+        return res.status(400).render("admin/settings/edit", {
+          error: "Revisa la fecha especial: la programación personalizada requiere nombre y fecha válida. El enlace debe ser una URL web o una ruta de la tienda.",
+          success: false,
+          formData
+        });
+      }
+    }
 
     let siteSettings = await SiteSettings.findOne();
 
@@ -1449,6 +1476,7 @@ router.post("/settings", requireAdmin, upload.any(), adminCsrf.afterMultipart, a
     siteSettings.heroLogoUrl = formData.heroLogoUrl;
     siteSettings.footerLogoUrl = formData.footerLogoUrl;
     siteSettings.topbarText = formData.topbarText;
+    if (formData.seasonBanner) siteSettings.seasonBanner = formData.seasonBanner;
     siteSettings.email = formData.email;
     siteSettings.whatsapp = formData.whatsapp;
     siteSettings.phone = formData.phone;
