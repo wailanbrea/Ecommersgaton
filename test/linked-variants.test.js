@@ -42,6 +42,26 @@ function renderProductDetail(product) {
   }, { filename: templatePath });
 }
 
+test("la galería muestra miniaturas seleccionables de variantes disponibles", () => {
+  const html = renderProductDetail({
+    name: "Brazalete Orynth",
+    slug: "brazalete-orynth",
+    basePrice: 1190,
+    hasVariants: true,
+    variants: [
+      { label: "Dorado", imageUrl: "/dorado.jpg", stock: 2 },
+      { label: "Plateado", imageUrl: "/plateado.jpg", stock: 5 },
+      { label: "Negro", imageUrl: "/negro.jpg", stock: 0 }
+    ],
+    gallery: [{ type: "image", url: "/dorado.jpg" }]
+  });
+
+  assert.match(html, /data-variant-photo="0"[^>]*aria-pressed="true"/);
+  assert.match(html, /data-variant-photo="1"[^>]*aria-pressed="false"/);
+  assert.doesNotMatch(html, /data-variant-photo="2"/);
+  assert.equal((html.match(/data-image="\/dorado.jpg"/g) || []).length, 1);
+});
+
 test("renderiza dos selectores enlazados (Color -> Tamaño) cuando las variantes tienen segunda opción", () => {
   const html = renderProductDetail({
     name: "Brazalete Orynth",

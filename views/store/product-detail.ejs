@@ -198,20 +198,32 @@
           </div>
         </div>
 
-        <% if ((product.gallery && product.gallery.some(function(item) { return item.type === 'image'; })) || defaultImage) { %>
+        <%
+          const variantPhotos = (product.variants || []).map((variant, index) => ({
+            index,
+            url: safePublicUrl(variant.imageUrl),
+            label: variant.label || variant.attributes?.map(attribute => attribute.value).filter(Boolean).join(" · ") || variant.optionValue || `Variante ${index + 1}`,
+            available: !isVariantUnavailable(variant)
+          })).filter(photo => photo.url && photo.available);
+          const variantPhotoUrls = new Set(variantPhotos.map(photo => photo.url));
+          const galleryPhotos = new Set();
+          for (const image of [defaultImage, ...(product.gallery || []).filter(item => item.type === "image").map(item => item.url)]) {
+            const url = safePublicUrl(image);
+            if (url && !variantPhotoUrls.has(url)) galleryPhotos.add(url);
+          }
+        %>
+        <% if (variantPhotos.length || galleryPhotos.size) { %>
           <div class="product-gallery-thumbnails" aria-label="Imágenes del producto">
-            <% if (defaultImage) { %>
-                <button type="button" class="thumb-btn is-active" data-image="<%= safePublicUrl(defaultImage) %>" aria-label="Ver imagen principal" aria-pressed="true">
-                <img src="<%= safePublicUrl(defaultImage) %>" alt="<%= product.name %>">
+            <% for (const photo of variantPhotos) { const active = photo.index === defaultVariantIndex; %>
+              <button type="button" class="thumb-btn<%= active ? ' is-active' : '' %>" data-image="<%= safePublicUrl(photo.url) %>" data-variant-photo="<%= photo.index %>" title="<%= photo.label %>" aria-label="Seleccionar <%= photo.label %>" aria-pressed="<%= active %>">
+                <img src="<%= safePublicUrl(photo.url) %>" alt="">
               </button>
             <% } %>
-            <% (product.gallery || []).forEach(function(item, index) { %>
-              <% if (item.type === "image") { %>
-                <button type="button" class="thumb-btn" data-image="<%= safePublicUrl(item.url) %>" aria-label="Ver imagen <%= index + 2 %> de <%= product.name %>" aria-pressed="false">
-                  <img src="<%= safePublicUrl(item.url) %>" alt="<%= item.altText || product.name %>">
-                </button>
-              <% } %>
-            <% }) %>
+            <% for (const [index, url] of Array.from(galleryPhotos).entries()) { const active = url === safePublicUrl(defaultImage); %>
+              <button type="button" class="thumb-btn<%= active ? ' is-active' : '' %>" data-image="<%= safePublicUrl(url) %>" aria-label="Ver imagen <%= index + 1 %> de <%= product.name %>" aria-pressed="<%= active %>">
+                <img src="<%= safePublicUrl(url) %>" alt="">
+              </button>
+            <% } %>
           </div>
         <% } %>
 
@@ -817,6 +829,11 @@
           mainImage.src = variantImageUrl;
           if (expandedImage) expandedImage.src = variantImageUrl;
         }
+        if (variantImageUrl) {
+          const thumb = galleryThumbs.find(btn => btn.dataset.variantPhoto === String(index))
+            || galleryThumbs.find(btn => btn.dataset.variantPhoto === undefined && btn.dataset.image === variantImageUrl);
+          markThumb(thumb);
+        }
 
         updateBuyState(unavailable, stock);
 
@@ -831,20 +848,28 @@
         updateWhatsAppLink();
       }
 
-      document.querySelectorAll(".thumb-btn").forEach(function (button) {
+      const galleryThumbs = Array.from(document.querySelectorAll(".thumb-btn"));
+      function markThumb(active) {
+        galleryThumbs.forEach(function (btn) {
+          const selected = btn === active;
+          btn.classList.toggle("active-thumb", selected);
+          btn.classList.toggle("is-active", selected);
+          btn.setAttribute("aria-pressed", String(selected));
+        });
+      }
+      galleryThumbs.forEach(function (button) {
         button.addEventListener("click", function () {
+          if (this.dataset.variantPhoto !== undefined) {
+            selectVariantPhoto(Number(this.dataset.variantPhoto));
+            return;
+          }
           const image = this.dataset.image;
           if (image && mainImage) {
             mainImage.src = image;
             if (expandedImage) expandedImage.src = image;
           }
 
-          document.querySelectorAll(".thumb-btn").forEach(function (btn) {
-            btn.classList.remove("active-thumb", "is-active");
-            btn.setAttribute("aria-pressed", "false");
-          });
-          this.classList.add("active-thumb", "is-active");
-          this.setAttribute("aria-pressed", "true");
+          markThumb(this);
         });
       });
 
@@ -964,6 +989,19 @@
       }
 
       const activeCascadeValues = [];
+
+      function selectVariantPhoto(index) {
+        const variant = variants[index];
+        if (!variant || variantUnavailable(variant)) return;
+        if (cascadeGroups.length >= 2) {
+          const values = getVariantAttrValues(variant);
+          if (!values || values.length !== cascadeGroups.length) return;
+          values.forEach(function (value, level) { activeCascadeValues[level] = value; });
+          syncCascade();
+        } else {
+          applyVariant(variant, variantButtons.find(button => Number(button.dataset.index) === index), index);
+        }
+      }
 
       function syncCascade(fromLevel, chosenValue) {
         const indexed = variants
