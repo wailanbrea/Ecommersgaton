@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Catálogo | <%= siteSettings?.brandName || "GATON DO" %></title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="/css/app.css?v=diseno-cliente-10">
+  <link rel="stylesheet" href="/css/app.css?v=diseno-cliente-11">
   <style>
     .ref10-shop-filter-card {
       grid-template-columns: minmax(160px, 1.4fr) repeat(3, minmax(120px, 1fr)) auto !important;
@@ -157,18 +157,19 @@
         <div class="ref10-empty-state">No hay productos para mostrar con esos filtros.</div>
       <% } else { %>
         <div class="ref10-product-grid ref10-shop-product-grid">
-          <% products.forEach((product, index) => { %>
-            <% const sPricing = resolveProductDisplayPricing(product); %>
-            <a href="/product/<%= product.slug %>" class="ref10-product-card">
-              <div class="ref10-product-image">
-                <% if (product.featured || index === 0) { %><span class="ref10-product-badge"><%= product.featured ? 'Destacado' : 'Nuevo' %></span><% } %>
-                <% if (isProductUnavailable && isProductUnavailable(product)) { %><span class="ref10-product-badge danger">Agotado</span><% } %>
-                <% if (sPricing.hasOffer) { %><span class="client-product-saving">Ahorras <%= formatCurrency(sPricing.regularPrice - sPricing.salePrice) %></span><% } %>
-                <% if (product.mainImageUrl) { %>
-                  <img src="<%= safePublicUrl(product.mainImageUrl) %>" alt="<%= t(product.name) %>">
-                <% } else { %>
-                  <img src="/images/logo-gatondo-color.png" alt="GATON DO" class="ref10-product-placeholder">
-                <% } %>
+           <% products.forEach((product, index) => { %>
+             <% const sPricing = resolveProductDisplayPricing(product); %>
+             <% const unavailable = isProductUnavailable && isProductUnavailable(product); %>
+             <a href="/product/<%= product.slug %>" class="ref10-product-card">
+               <div class="ref10-product-image">
+                 <% if (product.featured || index === 0 || unavailable || sPricing.hasOffer) { %>
+                   <div class="client-product-labels">
+                     <% if (product.featured || index === 0) { %><span class="ref10-product-badge"><%= product.featured ? 'Destacado' : 'Nuevo' %></span><% } %>
+                     <% if (unavailable) { %><span class="ref10-product-badge danger">Agotado</span><% } %>
+                     <% if (sPricing.hasOffer) { %><span class="client-product-saving">Ahorras <%= formatCurrency(sPricing.regularPrice - sPricing.salePrice) %></span><% } %>
+                   </div>
+                 <% } %>
+                 <%- include("../partials/store-card-art", { imageForArt: product.mainImageUrl, categoriesForArt: inFragrances ? "fragancias" : `${categoryLabel(product)} ${product.name}` }) %>
               </div>
               <div class="ref10-product-copy">
                 <small><%= t(categoryLabel(product)) %></small>

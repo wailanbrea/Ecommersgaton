@@ -7201,3 +7201,109 @@ body.ref10-product-page .ref10-detail-main {width:min(100%,1560px);margin:0 auto
     scale: .98;
   }
 }
+
+.client-card-art {
+  --art-start: #00323d;
+  --art-end: #016b83;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-block-size: 0;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--art-start), var(--art-end));
+}
+
+.client-card-art--collares { --art-end: #5d7a4b; }
+.client-card-art--anillos { --art-start: #016b83; --art-end: #00323d; }
+.client-card-art--fragancias { --art-end: #8a7a3c; }
+
+.client-card-symbol {
+  display: block;
+  width: 48%;
+  max-height: 100%;
+  fill: none;
+  stroke: #c9a961;
+  stroke-width: 1.8;
+}
+
+.client-home .ref10-collection-card .client-card-art { position: absolute; inset: 0; }
+.client-home .ref10-collection-card .client-card-symbol {
+  position: absolute;
+  top: 14%;
+  width: 56%;
+}
+.client-home .ref10-collection-card .ref10-collection-copy p { color: #f3dc9c; }
+.client-home .ref10-collection-card .ref10-collection-copy h3 { margin-bottom: 6px; }
+
+.ref10-body .client-card-art .client-card-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 8px;
+}
+
+.client-home .ref10-collection-card .client-card-photo { padding: 10% 12% 30%; }
+.ref10-body .client-card-art .client-card-brand {
+  width: 54%;
+  height: auto;
+  object-fit: contain;
+}
+.client-home .ref10-collection-card .client-card-brand { margin-bottom: 20%; }
+
+.client-home .ref10-collection-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ref10-body .ref10-product-card .ref10-product-image {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  background: var(--ref10-dark);
+}
+.ref10-product-image .client-card-art { flex: 1; }
+.client-product-labels {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 8px 8px 0;
+}
+.ref10-body .client-product-labels :is(.ref10-product-badge, .client-product-saving) {
+  position: static;
+  margin: 0;
+  padding: 4px 8px;
+  line-height: 1.25;
+}
+.ref10-body .client-product-labels .ref10-product-badge:not(.danger) {
+  background: #c9a961;
+  color: var(--ref10-dark);
+}
+
+@media (max-width: 760px) {
+  .client-home .ref10-collection-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+
+@media (max-width: 600px) {
+  .client-home .ref10-collection-grid { gap: 12px; }
+}
+
+@media (min-width: 341px) and (max-width: 600px) {
+  .client-home :is(.ref10-products-light, .ref10-fragrances) .ref10-product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+  .client-home .ref10-product-grid > .ref10-product-card:only-child {
+    grid-column: 1 / -1;
+    width: min(280px, 100%);
+    justify-self: center;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .client-card-symbol { transition: transform .5s; }
+  .ref10-collection-card:hover .client-card-symbol { transform: scale(1.12) rotate(-4deg); }
+  .ref10-product-card:hover .client-card-symbol { transform: scale(1.1) rotate(-4deg); }
+}

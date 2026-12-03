@@ -1,0 +1,21 @@
+<%
+  const categoryText = String(categoriesForArt || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const tone = [
+    ["fragancias", /fragancia|perfume|feromona/],
+    ["collares", /collar|cadena|medalla/],
+    ["brazaletes", /brazalete|pulsera/],
+    ["anillos", /anillo/]
+  ].find(([, pattern]) => pattern.test(categoryText))?.[0];
+  const photo = safePublicUrl(imageForArt);
+%>
+<div class="client-card-art<%= tone ? ` client-card-art--${tone}` : '' %>">
+  <% if (photo) { %>
+    <img class="client-card-photo" src="<%= photo %>" alt="" loading="lazy" decoding="async">
+  <% } else if (tone) { %>
+    <svg class="client-card-symbol" viewBox="0 0 100 100" aria-hidden="true">
+      <use href="/images/store-category-icons.svg#<%= tone %>"/>
+    </svg>
+  <% } else { %>
+    <img class="client-card-brand" src="/images/logo-gatondo-white-horizontal.png" alt="" loading="lazy" decoding="async">
+  <% } %>
+</div>

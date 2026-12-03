@@ -14,6 +14,7 @@
 | WEB-01 / WEB-07 · Resto de portada | Comparación con el ZIP en Chromium a 390 px claro y 930 px oscuro: Historia con tarjeta petróleo y radio de 22 px, reseñas con radio de 16 px, FAQ y formulario con superficies del tema y pie petróleo. Sin desbordamiento horizontal. | Comprobación parcial |
 | WEB-01 / WEB-07 · Recarga y botón flotante | En portada pública, recarga normal y sin caché produjeron partículas en movimiento, animación del titular, luces e indicador. En laboratorio, el botón flotante coincidió con el ZIP en tamaño, posición, colores, sombra y fuente del aro a 390, 768 y 1280 px. Chromium verificó pausa, reanudación, entrada de Historia al desplazarse y ausencia de animación con movimiento reducido. | Comprobación parcial |
 | WEB-01 / WEB-07 · Respuesta al puntero | Navegador interno: «Personalizar ahora» y «Explorar colecciones» coinciden con el ZIP al pasar el puntero: fondo blanco, texto petróleo y elevación de 2 px. El cambio también aplica la paleta de hover a los botones estándar y los contornos de catálogo y Fragancias. | Comprobación parcial |
+| WEB-01 / WEB-02 · Imágenes de tarjetas | En el navegador interno, las cuatro colecciones usan los degradados del ZIP. Las fotos de Joyería y Fragancias cargan completas dentro del marco (`contain`), con las etiquetas en una fila independiente, sin desbordamiento en móvil. | Comprobación parcial |
 
 ## Grabado sin vista previa
 
