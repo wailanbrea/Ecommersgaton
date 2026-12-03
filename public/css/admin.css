@@ -560,3 +560,31 @@ body.admin-shell-body { min-height: 100vh; margin: 0; background: var(--admin-bg
     grid-template-columns: 1fr;
   }
 }
+.admin-catalog-thumb,
+.admin-catalog-thumb-empty {
+  box-sizing: border-box;
+  inline-size: 52px;
+  block-size: 52px;
+  flex: none;
+  border-radius: .75rem;
+}
+
+.admin-catalog-thumb {
+  display: block;
+  padding: 4px;
+  object-fit: contain;
+  background: #14262b;
+}
+
+.admin-catalog-thumb-empty {
+  display: grid;
+  place-items: center;
+  border: 1px dashed #d6d3d1;
+  background: #fafaf9;
+  color: #57534e;
+  font-size: .6875rem;
+  text-align: center;
+}
+
+.admin-catalog-thumb[hidden],
+.admin-catalog-thumb-empty[hidden] { display: none !important; }

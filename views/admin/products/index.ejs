@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Productos | Admin</title>  <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/admin-utilities.css">
-  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/admin.css?v=catalog-thumbs-1">
 </head>
 <body class="admin-shell-body">
   <%- include("../../partials/admin-shell-start") %>
@@ -66,16 +66,26 @@
               <% products.forEach(function(product) { %>
                 <tr class="border-b border-stone-100 align-top">
                   <td class="px-4 py-3">
-                    <div class="font-medium text-stone-900"><%= product.name %></div>
-                    <div class="text-xs text-stone-500 mt-1"><%= product.slug %></div>
+                    <div class="flex items-center gap-3">
+                      <% const thumbSrc = safePublicUrl(product.mainImageUrl); %>
+                      <% if (thumbSrc) { %>
+                        <img src="<%= thumbSrc %>" alt="" class="admin-catalog-thumb" width="52" height="52" loading="lazy">
+                      <% } else { %>
+                        <div class="admin-catalog-thumb-empty">Sin foto</div>
+                      <% } %>
+                      <div>
+                        <div class="font-medium text-stone-900"><%= product.name %></div>
+                        <div class="text-xs text-stone-500 mt-1"><%= product.slug %></div>
 
-                    <% if (product.hasVariants) { %>
-                      <div class="text-xs text-blue-600 mt-1">Con variantes</div>
-                    <% } %>
+                        <% if (product.hasVariants) { %>
+                          <div class="text-xs text-blue-600 mt-1">Con variantes</div>
+                        <% } %>
 
-                    <% if (product.hasCustomization) { %>
-                      <div class="text-xs text-amber-600 mt-1">Personalizable</div>
-                    <% } %>
+                        <% if (product.hasCustomization) { %>
+                          <div class="text-xs text-amber-600 mt-1">Personalizable</div>
+                        <% } %>
+                      </div>
+                    </div>
                   </td>
 
                   <td class="px-4 py-3 text-stone-600">
