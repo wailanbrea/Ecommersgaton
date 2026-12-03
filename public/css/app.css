@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@300;400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap");
 
 html {
   scroll-behavior: smooth;
@@ -3611,8 +3611,8 @@ body.ref-body,
   --ref10-gold-ink: #796022;
   --ref10-line: #d9e5e3;
   --ref10-muted: #3b5860;
-  --ref10-serif: "Cormorant Garamond", Georgia, serif;
-  --ref10-sans: Jost, Arial, sans-serif;
+  --ref10-serif: "Times New Roman", Times, serif;
+  --ref10-sans: "Open Sans", Arial, sans-serif;
 }
 
 html {
@@ -6357,17 +6357,24 @@ body.ref10-product-page .ref10-detail-main {width:min(100%,1560px);margin:0 auto
 }
 
 .client-home .ref10-hero h1 {
-  font-size: clamp(50px, 6.6vw, 96px);
-  line-height: .95;
-  font-weight: 600;
-  letter-spacing: -.02em;
+  max-inline-size: 16ch;
+  margin-inline: auto;
+  font-size: clamp(2.5rem, 1.5rem + 3.8vw, 5.5rem);
+  line-height: 1.02;
+  font-weight: 400;
+  letter-spacing: -.015em;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   color: #faf4e1;
 }
 
 .client-home .ref10-hero p {
-  max-width: 520px;
+  max-inline-size: 56ch;
   color: #d3e2e2;
-  font-size: 16px;
+  font-size: 1rem;
+  line-height: 1.65;
+  text-wrap: pretty;
   margin-top: 28px;
 }
 
@@ -6519,7 +6526,6 @@ body.ref10-product-page .ref10-detail-main {width:min(100%,1560px);margin:0 auto
 .client-faq details p { padding: 0 24px 20px; color: var(--ref10-muted); }
 
 @media (max-width: 600px) {
-  .client-home .ref10-hero h1 { font-size: clamp(46px, 13vw, 78px); }
   .client-home .ref10-hero-actions { display: grid; max-width: 340px; margin-inline: auto; }
   .client-hero-benefits { flex-direction: column; }
   .client-season .ref10-container { display: grid; }
@@ -6571,7 +6577,7 @@ body.ref10-product-page .ref10-detail-main {width:min(100%,1560px);margin:0 auto
 .client-motion-toggle {
   position: absolute;
   z-index: 3;
-  right: 14px;
+  left: 14px;
   bottom: 12px;
   padding: 5px 10px;
   border: 1px solid #bcd3d3;
@@ -6627,6 +6633,53 @@ body.ref10-product-page .ref10-detail-main {width:min(100%,1560px);margin:0 auto
 .ref10-body .ref10-cart-panel-header h2 { color: var(--ref10-teal); font-family: var(--ref10-serif); }
 .ref10-body .ref10-cart-close { color: var(--ref10-gold-ink); }
 .ref10-body .ref10-cart-backdrop { background: #001e2699; }
+
+.ref10-body .client-whatsapp-float {
+  position: fixed;
+  z-index: 40;
+  inset-inline-end: max(16px, env(safe-area-inset-right, 0px));
+  inset-block-end: max(16px, env(safe-area-inset-bottom, 0px));
+  display: grid;
+  place-items: center;
+  inline-size: clamp(60px, 8vw, 76px);
+  aspect-ratio: 1;
+  border: 1px solid var(--ref10-gold);
+  border-radius: 50%;
+  background: var(--ref10-teal);
+  color: var(--ref10-gold);
+  box-shadow: 0 12px 30px -12px #001e26d9;
+}
+
+.ref10-body .client-whatsapp-float:is(:hover, :focus-visible) {
+  background: var(--ref10-gold);
+  color: var(--ref10-teal);
+}
+
+.client-whatsapp-ring {
+  position: absolute;
+  inset: 4px;
+  inline-size: calc(100% - 8px);
+  fill: currentColor;
+  font: 600 8.4px var(--ref10-sans);
+  letter-spacing: .1em;
+}
+
+.client-whatsapp-icon {
+  inline-size: 34%;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .client-motion-enabled .client-whatsapp-ring {
+    animation: client-whatsapp-rotate 16s linear infinite;
+  }
+}
+
+@keyframes client-whatsapp-rotate { to { transform: rotate(1turn); } }
 
 @media (prefers-color-scheme: dark) {
   .client-home {
