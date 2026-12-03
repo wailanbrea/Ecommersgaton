@@ -15,6 +15,7 @@
 | WEB-01 / WEB-07 · Recarga y botón flotante | En portada pública, recarga normal y sin caché produjeron partículas en movimiento, animación del titular, luces e indicador. En laboratorio, el botón flotante coincidió con el ZIP en tamaño, posición, colores, sombra y fuente del aro a 390, 768 y 1280 px. Chromium verificó pausa, reanudación, entrada de Historia al desplazarse y ausencia de animación con movimiento reducido. | Comprobación parcial |
 | WEB-01 / WEB-07 · Respuesta al puntero | Navegador interno: «Personalizar ahora» y «Explorar colecciones» coinciden con el ZIP al pasar el puntero: fondo blanco, texto petróleo y elevación de 2 px. El cambio también aplica la paleta de hover a los botones estándar y los contornos de catálogo y Fragancias. | Comprobación parcial |
 | WEB-01 / WEB-02 · Imágenes de tarjetas | En el navegador interno, las cuatro colecciones usan los degradados del ZIP. Las fotos de Joyería y Fragancias cargan completas dentro del marco (`contain`), con las etiquetas en una fila independiente, sin desbordamiento en móvil. | Comprobación parcial |
+| WEB-01 / WEB-02 · Tono de miniaturas | En el navegador interno se comprobó el acabado petróleo con la foto pública de Orynth en la vista local. El filtro se aplica a la foto dentro del cuadro, sin cubrir etiquetas ni actuar en la galería de producto. | Comprobación parcial |
 
 ## Grabado sin vista previa
 
