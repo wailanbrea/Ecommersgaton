@@ -9,6 +9,7 @@ const Order = require("../models/Order");
 const Product = require("../models/Product");
 const adminCsrf = require("../middlewares/adminCsrf");
 const { adjustLegacyInventory, legacyVariantKey, normalizeSku } = require("../services/legacyInventory");
+const { activePlan, applyActiveSkuPlan } = require("../services/catalogSku");
 
 const router = express.Router();
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024, files: 1 } });
@@ -79,10 +80,10 @@ async function inventoryRowsWithLedger(products) {
     const variant = byLegacy.get(`${row.productId}:${legacyKey}`);
     row.variantId = variant?.id || "";
     row.sku = variant?.sku || row.sku || "";
-    row.onHand = variant ? Number(variant.on_hand || 0) : Number(row.stock || 0);
+    row.onHand = Number(variant?.on_hand ?? row.stock);
     row.reserved = Number(variant?.reserved || 0);
-    row.available = variant ? Number(variant.available || 0) : Number(row.stock || 0);
-    if (variant) row.stock = Number(variant.on_hand || 0);
+    row.available = Number(variant?.available ?? row.stock);
+    if (variant?.on_hand != null) row.stock = Number(variant.on_hand);
   }
   return rows;
 }
@@ -184,7 +185,22 @@ router.get("/inventory", async (req, res) => {
   const products = await Product.find({ active: true }).sort({ name: 1 }).lean();
   const rows = await inventoryRowsWithLedger(products);
   for (const row of rows) row.requestKey = crypto.randomBytes(16).toString("hex");
-  res.render("admin/inventory/index", { rows, importResult: req.query.imported === "1", adjusted: String(req.query.adjusted || ""), error: null });
+  res.render("admin/inventory/index", { rows, importResult: req.query.imported === "1", adjusted: String(req.query.adjusted || ""), skusAssigned: req.query.skusAssigned, error: null });
+});
+
+router.get("/inventory/sku", async (req, res) => {
+  const plan = await activePlan(pool);
+  res.render("admin/inventory/sku", { plan });
+});
+
+router.post("/inventory/sku", async (req, res) => {
+  try {
+    const count = await applyActiveSkuPlan(String(req.body.token || ""), req.session.adminId);
+    return res.redirect(`/admin/inventory?skusAssigned=${count}`);
+  } catch (error) {
+    console.error("No se asignaron los SKU:", error.message);
+    return res.status(409).send("No se asignaron los SKU. Revisa nuevamente la vista previa de Inventario.");
+  }
 });
 router.post("/inventory/adjust", async (req, res) => {
   try {

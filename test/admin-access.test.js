@@ -54,6 +54,8 @@ test("todas las rutas administrativas declaradas tienen permiso explícito por r
     ["POST", "/inventory/import/preview", "inventory.import"],
     ["POST", "/inventory/import/apply", "inventory.import"],
     ["POST", "/inventory/adjust", "inventory.adjust"],
+    ["GET", "/inventory/sku", "inventory.view"],
+    ["POST", "/inventory/sku", "inventory.adjust"],
     ["GET", "/sales", "sales.view"],
     ["POST", "/sales/orders/abc/payments", "sales.payments.record"],
     ["GET", "/sales/export.csv", "sales.export"],

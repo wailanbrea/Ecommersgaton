@@ -25,6 +25,11 @@
         Producto eliminado correctamente.
       </div>
     <% } %>
+    <% if (typeof archived !== "undefined" && archived) { %>
+      <div role="status" class="mb-6 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 px-4 py-4 text-sm">
+        El producto se archivó. Sus SKU e historial siguen guardados.
+      </div>
+    <% } %>
     <div class="mb-6 rounded-2xl bg-blue-50 border border-blue-200 text-blue-800 px-4 py-4 text-sm">
       Aquí puedes administrar el catálogo.
       Para agregar un producto nuevo usa el botón <strong>“Nuevo producto”</strong> o entra directo a:
@@ -137,10 +142,10 @@
                         Editar
                       </a>
 
-                      <form action="/admin/products/<%= product._id %>/delete" method="post" onsubmit="return confirm('¿Eliminar este producto?');">
+                      <form action="/admin/products/<%= product._id %>/delete" method="post" onsubmit="return confirm('¿Retirar este producto? Si tiene historial de inventario se archivará; si no, se eliminará.');">
                         <input type="hidden" name="_csrf" value="<%= adminCsrfToken %>">
                         <button class="rounded-lg bg-red-600 text-white px-3 py-2 text-xs font-medium hover:bg-red-700">
-                          Eliminar
+                          Retirar
                         </button>
                       </form>
                     </div>

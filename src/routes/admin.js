@@ -12,6 +12,7 @@ const Order = require("../models/Order");
 const { requireAdmin, redirectIfLoggedIn } = require("../middlewares/auth");
 const { attachAdminAccess } = require("../middlewares/adminAuthorization");
 const adminCsrf = require("../middlewares/adminCsrf");
+const { saveCatalogProduct, removeCatalogProduct } = require("../services/catalogSku");
 const slugify = require("../utils/slugify");
 const { normalizeFontOptions, MOON_CHARM_FONT_PRESET } = require("../services/engraving");
 
@@ -1010,7 +1011,8 @@ router.get("/products", requireAdmin, async (req, res) => {
     categoryMap,
     saved: req.query.saved === "1",
     created: req.query.created === "1",
-    deleted: req.query.deleted === "1"
+    deleted: req.query.deleted === "1",
+    archived: req.query.archived === "1"
   });
 });
 
@@ -1087,7 +1089,7 @@ router.post("/products/new", requireAdmin, upload.any(), adminCsrf.afterMultipar
       });
     }
 
-    await Product.create({
+    await saveCatalogProduct({
       name: String(formData.name).trim(),
       slug: finalSlug,
       shortDescription: formData.shortDescription || "",
@@ -1113,7 +1115,7 @@ router.post("/products/new", requireAdmin, upload.any(), adminCsrf.afterMultipar
       customizationFields: formData.customizationFields,
       fontOptions: formData.fontOptions,
       gallery: formData.gallery
-    });
+    }, req.session.adminId);
 
     return res.redirect("/admin/products?created=1");
   } catch (error) {
@@ -1275,7 +1277,7 @@ router.post("/products/:id/edit", requireAdmin, upload.any(), adminCsrf.afterMul
     existingProduct.fontOptions = formData.fontOptions;
     existingProduct.gallery = formData.gallery;
 
-    await existingProduct.save();
+    await saveCatalogProduct(existingProduct, req.session.adminId);
 
     return res.redirect("/admin/products?saved=1");
   } catch (error) {
@@ -1286,8 +1288,9 @@ router.post("/products/:id/edit", requireAdmin, upload.any(), adminCsrf.afterMul
 
 router.post("/products/:id/delete", requireAdmin, async (req, res) => {
   try {
-    await Product.findByIdAndDelete(req.params.id);
-    return res.redirect("/admin/products?deleted=1");
+    const result = await removeCatalogProduct(req.params.id);
+    if (result === "missing") return res.status(404).send("Producto no encontrado");
+    return res.redirect(result === "archived" ? "/admin/products?archived=1" : "/admin/products?deleted=1");
   } catch (error) {
     console.error("❌ Error eliminando producto:", error);
     return res.status(500).send("Error interno eliminando producto");

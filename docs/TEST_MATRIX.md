@@ -1,5 +1,9 @@
 # Matriz de pruebas · F0
 
+## SKU automático · 3 de diciembre de 2026
+
+`ADM-02` / `INV-01`: MariaDB en `127.0.0.1:3306`, base aislada `test_gaton_sku_20261203`. Verificados el alta con dos variantes, códigos únicos, estabilidad al reordenar, aborto sin producto parcial ante variantes indistinguibles, vista previa solo de activos, rechazo de token obsoleto, asignación sin cambiar stock y archivo que conserva los SKU. Suite de permisos e importación: 14 aprobadas. No se ejecutaron pruebas mutantes contra producción.
+
 ## Rediseño del cliente · 2 de diciembre de 2026
 
 | ID | Entorno y evidencia | Estado |

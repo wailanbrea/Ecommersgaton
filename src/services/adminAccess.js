@@ -53,6 +53,7 @@ function permissionForRequest(method, pathname) {
   if (path.startsWith("/inventory/export.")) return "inventory.export";
   if (path.startsWith("/inventory/import/")) return "inventory.import";
   if (path === "/inventory/adjust") return "inventory.adjust";
+  if (path === "/inventory/sku") return verb === "POST" ? "inventory.adjust" : "inventory.view";
   if (path.startsWith("/inventory")) return "inventory.view";
   if (path === "/products") return "products.view";
   if (path === "/products/new") return verb === "GET" ? "products.create" : "products.create";

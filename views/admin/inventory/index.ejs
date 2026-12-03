@@ -82,7 +82,7 @@
   %>
   <main class="inv-page">
     <div class="inv-top-bar">
-      <div></div>
+      <a class="admin-tool-button secondary" href="/admin/inventory/sku">Revisar SKU pendientes</a>
       <a class="admin-tool-button secondary" href="/admin/inventory/movements">Historial de movimientos</a>
     </div>
 
@@ -90,6 +90,9 @@
     <% if (importResult) { %><div class="admin-alert success">La importación se aplicó y quedó registrada en el historial.</div><% } %>
     <% if (adjusted === "1") { %><div class="admin-alert success">El ajuste de existencias se registró con su motivo y usuario responsable.</div><% } %>
     <% if (adjusted === "duplicate") { %><div class="admin-alert success">Este ajuste ya se había aplicado; no se duplicó el movimiento.</div><% } %>
+    <% if (typeof skusAssigned === "string" && /^\d+$/.test(skusAssigned)) { %>
+      <div class="admin-alert success" role="status">SKU asignados: <%= skusAssigned %>.</div>
+    <% } %>
 
     <section class="inv-card">
       <h3 class="inv-card-title">

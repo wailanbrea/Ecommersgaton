@@ -23,7 +23,7 @@ function createModel(config) {
       if (this._id) this._id = String(this._id);
     }
 
-    async save() {
+    async save(connection = pool) {
       if (!this._id) this._id = crypto.randomBytes(12).toString("hex");
       const now = new Date();
       this.createdAt = this.createdAt ? new Date(this.createdAt) : now;
@@ -44,7 +44,7 @@ function createModel(config) {
 
       const quoted = columns.map((column) => `\`${column}\``);
       const updates = quoted.slice(1).map((column) => `${column}=VALUES(${column})`);
-      await pool.execute(
+      await connection.execute(
         `INSERT INTO \`${config.table}\` (${quoted.join(",")}) VALUES (${columns.map(() => "?").join(",")}) ON DUPLICATE KEY UPDATE ${updates.join(",")}`,
         values
       );

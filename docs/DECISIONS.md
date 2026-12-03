@@ -202,6 +202,13 @@ El configurador existente usa los campos de personalización guardados en el JSO
 
 ## ADR-012 · Identidad SKU y ciclo de inventario · ESQUEMA ADITIVO IMPLEMENTADO, OPERACIÓN PENDIENTE
 
+### Propuesta de activación · 3 de diciembre de 2026
+
+- **ADM-02 / INV-01 · aprobado por el propietario el 3 de diciembre:** el inventario de producción mostró 11 productos activos, 34 líneas vendibles sin SKU y ninguna firma repetida dentro de un producto en el listado. La consulta fue de solo lectura y el propietario aprobó archivar productos vinculados.
+- Usar la tabla relacional y su índice único existentes. Generar un identificador interno `GAT-…` por variante vendible (una línea base para productos sin variantes). Conservar cualquier SKU asignado. El identificador no depende del nombre ni del orden de las variantes.
+- Antes de escribir: cotejar las identidades contra la base, generar un reporte sin escritura, comprobar un respaldo y ensayar en local altas, edición, importación y reejecución del lote. Aplicar primero a las 34 líneas activas faltantes, con auditoría; no modificar existencias, precios ni pedidos. Conciliar el resultado con el reporte, incluidos SKU existentes y referencias.
+- Riesgo: `product_variants` impide eliminar físicamente un producto referenciado. Se propone archivar desde el panel los productos que tengan SKU y conservar su historial; mantener el borrado actual para productos sin referencias. Probado el cambio, el rollback de código debe conservar los códigos ya asignados.
+
 **Fecha:** 27 de noviembre de 2026 · **Alcance:** diseño local para cumplir ADM-02/03, INV-01–05, CART-02 y MIG-02 del Master Prompt. No autoriza migración, datos nuevos de catálogo, despliegue ni escritura en producción.
 
 **Autorización posterior:** 27 de noviembre de 2026 · el propietario autorizó los cambios necesarios y subirlos al servidor. Se limita esta entrega a la migración aditiva sin backfill de productos ni SKU inventados. La migración se ejecutó primero en el esquema limpio local y el despliegue a producción queda sujeto a su respaldo automático, verificación de estado y health check.
