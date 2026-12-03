@@ -3840,11 +3840,7 @@ body.ref10-body {
   letter-spacing: .22em;
   text-transform: uppercase;
   font-weight: 800;
-  transition: transform .2s ease, background .2s ease, color .2s ease;
-}
-
-.ref10-btn:hover {
-  transform: translateY(-2px);
+  transition: background-color .25s, border-color .25s, color .25s;
 }
 
 .ref10-btn-primary,
@@ -6432,7 +6428,8 @@ body.ref10-product-page .ref10-detail-main {width:min(100%,1560px);margin:0 auto
 .client-home .ref10-hero-actions { margin-top: 30px; gap: 12px; }
 .client-home .ref10-hero-actions .ref10-btn-primary {
   background: var(--ref10-gold) !important;
-  color: var(--ref10-teal) !important;
+  border-color: var(--ref10-gold);
+  color: var(--ref10-dark) !important;
 }
 
 .client-hero-benefits {
@@ -6816,7 +6813,7 @@ body.ref10-product-page .ref10-detail-main {width:min(100%,1560px);margin:0 auto
   text-transform: uppercase;
 }
 
-.client-home .client-jewelry-filters a:is([aria-current], :hover) {
+.client-home .client-jewelry-filters a[aria-current] {
   border-color: var(--ref10-gold);
   background: var(--ref10-gold);
   color: var(--ref10-dark);
@@ -6891,7 +6888,7 @@ body.ref10-product-page .ref10-detail-main {width:min(100%,1560px);margin:0 auto
 }
 
 @media (prefers-color-scheme: dark) {
-  .client-home .client-jewelry-filters a:not([aria-current], :hover) { color: #f3f8f7; }
+  .client-home .client-jewelry-filters a:not([aria-current]) { color: #f3f8f7; }
 }
 
 .client-home {
@@ -7106,4 +7103,101 @@ body.ref10-product-page .ref10-detail-main {width:min(100%,1560px);margin:0 auto
 .client-home .ref10-contact-form :is(input, select, textarea):focus-visible {
   outline: 2px solid var(--client-link-color);
   outline-offset: 2px;
+}
+
+/* Respuesta de los controles de la tienda según el diseño del cliente. */
+.ref10-body .ref10-btn-primary { border-color: var(--ref10-teal-2); }
+
+.client-home .ref10-hero-actions .ref10-btn-outline {
+  background: transparent;
+  border-color: #ffffff80;
+  color: #fff;
+}
+
+.ref10-body :is(.client-catalog-link, .ref10-product-copy) .ref10-btn,
+.ref10-product-page .product-whatsapp-link,
+.client-step-actions [data-previous-step] {
+  background: transparent;
+  border-color: var(--ref10-teal-2);
+  color: var(--ref10-teal-2);
+}
+
+.client-home .ref10-fragrances :is(.client-catalog-link, .ref10-product-copy) .ref10-btn {
+  border-color: var(--ref10-gold);
+  color: var(--ref10-gold);
+}
+
+@media (prefers-color-scheme: dark) {
+  .client-home :is(.ref10-products-light .client-card-action, .ref10-products-light .client-catalog-link a) {
+    color: #6fc3d6;
+    border-color: #6fc3d6;
+  }
+}
+
+.ref10-body :is(.ref10-contact-form button, .product-add-to-cart, .product-whatsapp-link) {
+  transition: background-color .25s, border-color .25s, color .25s;
+}
+
+@media (hover: hover) {
+  .ref10-body .ref10-btn-primary:not(:disabled):hover,
+  .client-home .ref10-contact-form button:hover,
+  .ref10-product-page .product-add-to-cart:not(:disabled):hover {
+    background: var(--ref10-dark) !important;
+  }
+
+  .client-home .ref10-hero-actions .ref10-btn-primary:hover {
+    background: #fff !important;
+    color: var(--ref10-dark) !important;
+  }
+
+  .client-home .ref10-hero-actions .ref10-btn-outline:hover {
+    background: #fff;
+    color: var(--ref10-dark);
+  }
+
+  .ref10-body .client-catalog-link .ref10-btn:hover,
+  .ref10-body .ref10-product-card .client-card-action:hover,
+  .ref10-product-page .product-whatsapp-link:hover,
+  .client-step-actions [data-previous-step]:hover {
+    background: var(--ref10-teal-2);
+    border-color: var(--ref10-teal-2);
+    color: #fff;
+  }
+
+  .client-home .ref10-fragrances :is(.client-catalog-link .ref10-btn, .client-card-action):hover {
+    background: var(--ref10-gold);
+    border-color: var(--ref10-gold);
+    color: var(--ref10-dark);
+  }
+
+  .ref10-body .ref10-nav-side a:hover {
+    color: var(--ref10-gold);
+    opacity: 1;
+  }
+
+  .ref10-body .ref10-product-card:hover { border-color: var(--ref10-gold); }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ref10-body :is(.ref10-btn, .ref10-contact-form button, .product-add-to-cart, .product-whatsapp-link) {
+    transition: background-color .25s, border-color .25s, color .25s, transform .25s;
+  }
+  .ref10-body :is(.ref10-btn, .ref10-contact-form button, .product-add-to-cart, .product-whatsapp-link):not(:disabled):hover {
+    transform: translateY(-2px);
+  }
+  .ref10-body .ref10-product-card {
+    transition: border-color .3s, box-shadow .3s, transform .3s;
+  }
+  .ref10-body .ref10-product-card:hover { box-shadow: 0 28px 40px -28px rgba(0, 50, 61, .6); }
+  .client-home .ref10-collection-card:hover { box-shadow: 0 26px 40px -22px rgba(0, 50, 61, .7); }
+}
+
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .ref10-body :is(.ref10-product-card, .ref10-collection-card):hover { transform: none; box-shadow: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ref10-body :is(.ref10-btn, .ref10-contact-form button, .product-add-to-cart, .product-whatsapp-link):not(:disabled):active {
+    scale: .98;
+  }
 }
