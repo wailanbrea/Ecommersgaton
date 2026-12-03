@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= siteSettings?.brandName || "GATON DO" %></title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="/css/app.css?v=diseno-cliente-5">
+  <link rel="stylesheet" href="/css/app.css?v=diseno-cliente-6">
   <script src="/js/store-season.js" defer></script>
   <script src="/js/store-home-motion.js" defer></script>
   <script src="/js/store-home-filters.js" defer></script>
@@ -266,11 +266,11 @@
       </div>
     </section>
 
-    <section class="ref10-section ref10-steps">
+    <section class="ref10-section ref10-steps" id="como-funciona" aria-labelledby="client-steps-title">
       <div class="ref10-container">
         <div class="ref10-heading ref10-heading-center">
           <span><%= t(siteSettings?.stepsEyebrow, "¿Cómo funciona?") %></span>
-          <h2><%= t(siteSettings?.stepsTitle, "Tu pieza única, en solo 3 pasos.") %></h2>
+          <h2 id="client-steps-title"><%= t(siteSettings?.stepsTitle, "Tu pieza única, en solo 3 pasos.") %></h2>
         </div>
         <%
           const defaultSteps = [
@@ -282,7 +282,11 @@
         %>
         <div class="ref10-steps-grid">
           <% stepsToShow.forEach((step, index) => { %>
-            <article><em><%= t(step.number, String(index + 1).padStart(2, "0")) %></em><h3><%= t(step.title, defaultSteps[index]?.title || "Paso") %></h3><p><%= t(step.text, defaultSteps[index]?.text || "") %></p></article>
+            <article>
+              <span class="ref10-step-number"><%= t(step.number, String(index + 1).padStart(2, "0")) %></span>
+              <h3><%= t(step.title, defaultSteps[index]?.title || "Paso") %></h3>
+              <p><%= t(step.text, defaultSteps[index]?.text || "") %></p>
+            </article>
           <% }) %>
         </div>
       </div>

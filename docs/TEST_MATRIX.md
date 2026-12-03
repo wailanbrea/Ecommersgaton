@@ -10,6 +10,7 @@
 | WEB-01 / WEB-07 · efectos | Chromium local verificó que el lienzo pinta partículas y que el título tiene entrada y brillo; «Pausar efectos» detuvo la animación y «Reanudar efectos» la restableció. Compilaron seis EJS; 18 pruebas seleccionadas pasaron y una adicional se omitió. | Comprobación parcial |
 | WEB-01 / WEB-07 · ajuste visual | Chromium local confirmó Times New Roman y Open Sans, tres líneas centradas sin desbordamiento a 320, 390 y 930 px, y acceso flotante visible con URL de WhatsApp y giro que responde a la pausa. | Comprobación parcial |
 | WEB-01 / WEB-02 · Colección y Fragancias | Chromium local confirmó el orden de secciones y filtros, fondo petróleo `#00323D`, título blanco y etiqueta `#C9A961` en Fragancias. El filtro Anillos mostró únicamente las tarjetas coincidentes en portada y Todo restauró la vista. | Comprobación parcial |
+| WEB-01 / WEB-07 · Cómo funciona | Comparación directa con el ZIP en Chromium: misma superficie, fondo y radio de tarjetas, separación y círculo dorado de 56 px; una columna a 390 px en claro y tres a 930 px en oscuro, sin desbordamiento. | Comprobación parcial |
 
 ## Grabado sin vista previa
 
