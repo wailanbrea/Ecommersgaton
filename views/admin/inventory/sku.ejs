@@ -11,11 +11,11 @@
   <%- include("../../partials/admin-shell-start") %>
   <main class="max-w-7xl mx-auto px-4 py-8">
     <a href="/admin/inventory">Volver a Inventario</a>
-    <h1>SKU pendientes de productos activos</h1>
+    <h1>SKU de productos activos</h1>
     <% if (!plan.lines.length) { %>
-      <p>Todos los productos activos y sus variantes tienen SKU.</p>
+      <p>No quedan SKU pendientes ni códigos automáticos largos en los productos activos.</p>
     <% } else { %>
-      <p>Hay <strong><%= plan.lines.length %></strong> líneas pendientes. La asignación conserva los SKU existentes y no cambia el stock.</p>
+      <p>Hay <strong><%= plan.lines.length %></strong> líneas por actualizar. Solo se asignan los SKU faltantes o se acortan los códigos automáticos anteriores. El stock se conserva.</p>
       <div class="overflow-x-auto" role="region" aria-label="Detalle de SKU propuestos" tabindex="0">
         <table class="min-w-full text-sm">
           <thead>
@@ -23,15 +23,17 @@
               <th scope="col" class="text-left px-4 py-3">Producto</th>
               <th scope="col" class="text-left px-4 py-3">Variante</th>
               <th scope="col" class="text-left px-4 py-3">Stock</th>
+              <th scope="col" class="text-left px-4 py-3">SKU actual</th>
               <th scope="col" class="text-left px-4 py-3">SKU propuesto</th>
             </tr>
           </thead>
           <tbody>
-            <% for (const { product, variant, signature, sku } of plan.lines) { %>
+            <% for (const { product, variant, signature, row, sku } of plan.lines) { %>
               <tr class="border-b border-stone-200">
                 <td class="px-4 py-3"><%= product.name %></td>
                 <td class="px-4 py-3"><%= variant ? variant.label || signature : "Producto base" %></td>
                 <td class="px-4 py-3"><%= variant ? variant.stock : product.stock %></td>
+                <td class="px-4 py-3"><code><%= row?.sku || "Sin SKU" %></code></td>
                 <td class="px-4 py-3"><code><%= sku %></code></td>
               </tr>
             <% } %>
@@ -42,7 +44,7 @@
         <form method="post" action="/admin/inventory/sku" class="mt-6">
           <input type="hidden" name="_csrf" value="<%= adminCsrfToken %>">
           <input type="hidden" name="token" value="<%= plan.token %>">
-          <button type="submit" class="rounded-xl bg-stone-900 text-white px-4 py-2">Asignar SKU pendientes</button>
+          <button type="submit" class="rounded-xl bg-stone-900 text-white px-4 py-2">Aplicar cambios de SKU</button>
         </form>
       <% } %>
     <% } %>

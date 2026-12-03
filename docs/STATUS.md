@@ -1,5 +1,9 @@
 # Gatón DO · Auditoría F0 del 24 de noviembre de 2026
 
+## SKU del catálogo · 3 de diciembre de 2026
+
+`ADM-02` / `INV-01`: Auto-Deploy activó `db955fb` y registró el respaldo previo. Desde Inventario se aplicó el primer lote autorizado: 34 SKU únicos para las 34 líneas de 11 productos activos. El cotejo del listado antes/después confirmó los mismos saldos por línea: 68 unidades, 0 reservadas y 68 disponibles. El alta automática y el archivo de productos vinculados se probaron en la base aislada. La asignación no cierra los requisitos de reservas o devoluciones.
+
 ## Rediseño del cliente · 2 de diciembre de 2026
 
 Tras comparar con la tienda publicada, el propietario prefirió recuperar Times New Roman y Open Sans. Se centró el titular en tres líneas y se añadió el acceso flotante a WhatsApp, con el aro animado en portada y enlazado al número configurado.

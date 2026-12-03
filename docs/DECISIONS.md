@@ -204,6 +204,8 @@ El configurador existente usa los campos de personalización guardados en el JSO
 
 ### Propuesta de activación · 3 de diciembre de 2026
 
+**Convención ajustada y aprobada el 3 de diciembre:** `GAT-0001` en adelante, con contador persistente y bloqueo transaccional. El lote cambia solo los códigos automáticos largos del catálogo activo que coinciden con su generación anterior, o completa SKU ausentes. Conserva los identificadores internos de variante y registra el valor anterior en auditoría. Los SKU manuales se mantienen. Un archivo que identifica líneas únicamente por los códigos sustituidos debe volver a exportarse.
+
 - **ADM-02 / INV-01 · aprobado por el propietario el 3 de diciembre:** el inventario de producción mostró 11 productos activos, 34 líneas vendibles sin SKU y ninguna firma repetida dentro de un producto en el listado. La consulta fue de solo lectura y el propietario aprobó archivar productos vinculados.
 - Usar la tabla relacional y su índice único existentes. Generar un identificador interno `GAT-…` por variante vendible (una línea base para productos sin variantes). Conservar cualquier SKU asignado. El identificador no depende del nombre ni del orden de las variantes.
 - Antes de escribir: cotejar las identidades contra la base, generar un reporte sin escritura, comprobar un respaldo y ensayar en local altas, edición, importación y reejecución del lote. Aplicar primero a las 34 líneas activas faltantes, con auditoría; no modificar existencias, precios ni pedidos. Conciliar el resultado con el reporte, incluidos SKU existentes y referencias.
