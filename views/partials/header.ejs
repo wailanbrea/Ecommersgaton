@@ -44,8 +44,7 @@
     || (ref10PersonalizedCategory ? `/shop?category=${encodeURIComponent(ref10PersonalizedCategory.slug)}` : "/shop?q=personalizado");
 
   const ref10CartCount = typeof cartCount !== "undefined" ? cartCount : (typeof cartItemCount !== "undefined" ? cartItemCount : 0);
-  const ref10Logo = safePublicUrl(siteSettings?.logoUrl, "/images/logo-gatondo-header.png?v=2026-logos");
-  const ref10MobileLogo = safePublicUrl(siteSettings?.logoUrl, "/images/logo-gatondo-header.png?v=2026-logos");
+  const ref10Logo = safePublicUrl(siteSettings?.logoUrl, "/images/logo-gatondo-white-horizontal.png");
 %>
 
 <header class="ref10-header" id="top">
@@ -87,7 +86,7 @@
     </button>
 
     <a href="/" class="ref10-mobile-logo" aria-label="GATON DO inicio">
-      <img src="<%= ref10MobileLogo %>" alt="<%= ref10Text(siteSettings?.brandName, 'GATON DO') %>">
+      <img src="<%= ref10Logo %>" alt="<%= ref10Text(siteSettings?.brandName, 'GATON DO') %>">
     </a>
 
     <div class="ref10-mobile-actions">

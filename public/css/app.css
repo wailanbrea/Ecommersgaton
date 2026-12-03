@@ -6317,12 +6317,16 @@ body.ref10-product-page .ref10-detail-main {width:min(100%,1560px);margin:0 auto
 /* Identidad de la referencia del cliente. */
 .ref10-body .ref10-header,
 .ref10-body .ref10-nav {
-  background: var(--ref10-cream);
+  background: var(--ref10-dark) !important;
 }
 
 .ref10-body .ref10-topbar { height: 34px; }
 .ref10-body .ref10-nav-desktop { min-height: 72px; }
-.ref10-body .ref10-nav-side a { color: var(--ref10-teal); font-size: 11px; }
+.ref10-body .ref10-nav-side a,
+.ref10-body .ref10-nav .ref10-icon-link { color: #fff; }
+.ref10-body .ref10-nav-side a { font-size: 11px; }
+.ref10-body .ref10-nav .ref10-menu-btn span { background: #fff !important; }
+.ref10-body .ref10-nav :focus-visible { outline-color: var(--ref10-gold); }
 .ref10-body .ref10-cart-count { color: var(--ref10-teal); }
 .ref10-body .ref10-footer { border-top: 1px solid var(--ref10-gold); }
 .ref10-body .ref10-btn-primary,
@@ -6713,11 +6717,6 @@ body.ref10-product-page .ref10-detail-main {width:min(100%,1560px);margin:0 auto
   .client-home .ref10-product-copy p,
   .client-home .ref10-cart-panel,
   .client-home .ref10-cart-panel-header h2 { color: var(--ref10-muted); }
-  .client-home .ref10-header :is(.ref10-logo-center, .ref10-mobile-logo) img {
-    background: #f3f8f7;
-    border-radius: 4px;
-  }
-  .client-home .ref10-menu-btn span { background: #b7cdd2; }
   .client-home .ref10-product-bottom strong,
   .client-home .client-catalog-link { color: var(--ref10-gold); }
 }
