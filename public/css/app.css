@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Jost:wght@600&family=Open+Sans:wght@400;500;600;700;800&display=swap");
 
 html {
   scroll-behavior: smooth;
@@ -6676,24 +6676,25 @@ body.ref10-product-page .ref10-detail-main {width:min(100%,1560px);margin:0 auto
 .ref10-body .ref10-cart-backdrop { background: #001e2699; }
 
 .ref10-body .client-whatsapp-float {
+  --client-whatsapp-gold: #c9a961;
   position: fixed;
   z-index: 40;
   inset-inline-end: max(16px, env(safe-area-inset-right, 0px));
   inset-block-end: max(16px, env(safe-area-inset-bottom, 0px));
   display: grid;
   place-items: center;
-  inline-size: clamp(60px, 8vw, 76px);
+  inline-size: 76px;
   aspect-ratio: 1;
-  border: 1px solid var(--ref10-gold);
+  border: 1px solid var(--client-whatsapp-gold);
   border-radius: 50%;
-  background: var(--ref10-teal);
-  color: var(--ref10-gold);
-  box-shadow: 0 12px 30px -12px #001e26d9;
+  background: var(--ref10-dark);
+  color: var(--client-whatsapp-gold);
+  box-shadow: 0 18px 36px -12px rgba(0, 30, 38, .85);
 }
 
 .ref10-body .client-whatsapp-float:is(:hover, :focus-visible) {
-  background: var(--ref10-gold);
-  color: var(--ref10-teal);
+  background: var(--client-whatsapp-gold);
+  color: var(--ref10-dark);
 }
 
 .client-whatsapp-ring {
@@ -6701,12 +6702,13 @@ body.ref10-product-page .ref10-detail-main {width:min(100%,1560px);margin:0 auto
   inset: 4px;
   inline-size: calc(100% - 8px);
   fill: currentColor;
-  font: 600 8.4px var(--ref10-sans);
+  font: 600 8.4px Jost, Arial, sans-serif;
   letter-spacing: .1em;
 }
 
 .client-whatsapp-icon {
-  inline-size: 34%;
+  position: relative;
+  inline-size: 26px;
   fill: none;
   stroke: currentColor;
   stroke-linecap: round;
@@ -6718,9 +6720,22 @@ body.ref10-product-page .ref10-detail-main {width:min(100%,1560px);margin:0 auto
   .client-motion-enabled .client-whatsapp-ring {
     animation: client-whatsapp-rotate 16s linear infinite;
   }
+  .client-motion-enabled .client-whatsapp-float {
+    transition: background-color .3s, color .3s, transform .3s;
+  }
+  .client-motion-enabled .client-whatsapp-float:hover { transform: scale(1.07); }
 }
 
 @keyframes client-whatsapp-rotate { to { transform: rotate(1turn); } }
+
+@media (max-width: 600px) {
+  .ref10-body .client-whatsapp-float {
+    inset-inline-end: max(12px, env(safe-area-inset-right, 0px));
+    inset-block-end: max(12px, env(safe-area-inset-bottom, 0px));
+    inline-size: 60px;
+  }
+  .client-whatsapp-icon { inline-size: 22px; }
+}
 
 @media (prefers-color-scheme: dark) {
   .client-home {

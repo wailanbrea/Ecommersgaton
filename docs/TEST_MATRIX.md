@@ -12,6 +12,7 @@
 | WEB-01 / WEB-02 · Colección y Fragancias | Chromium local confirmó el orden de secciones y filtros, fondo petróleo `#00323D`, título blanco y etiqueta `#C9A961` en Fragancias. El filtro Anillos mostró únicamente las tarjetas coincidentes en portada y Todo restauró la vista. | Comprobación parcial |
 | WEB-01 / WEB-07 · Cómo funciona | Comparación directa con el ZIP en Chromium: misma superficie, fondo y radio de tarjetas, separación y círculo dorado de 56 px; una columna a 390 px en claro y tres a 930 px en oscuro, sin desbordamiento. | Comprobación parcial |
 | WEB-01 / WEB-07 · Resto de portada | Comparación con el ZIP en Chromium a 390 px claro y 930 px oscuro: Historia con tarjeta petróleo y radio de 22 px, reseñas con radio de 16 px, FAQ y formulario con superficies del tema y pie petróleo. Sin desbordamiento horizontal. | Comprobación parcial |
+| WEB-01 / WEB-07 · Recarga y botón flotante | En portada pública, recarga normal y sin caché produjeron partículas en movimiento, animación del titular, luces e indicador. En laboratorio, el botón flotante coincidió con el ZIP en tamaño, posición, colores, sombra y fuente del aro a 390, 768 y 1280 px. Chromium verificó pausa, reanudación, entrada de Historia al desplazarse y ausencia de animación con movimiento reducido. | Comprobación parcial |
 
 ## Grabado sin vista previa
 
