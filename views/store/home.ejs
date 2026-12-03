@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= siteSettings?.brandName || "GATON DO" %></title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="/css/app.css?v=diseno-cliente-6">
+  <link rel="stylesheet" href="/css/app.css?v=diseno-cliente-7">
   <script src="/js/store-season.js" defer></script>
   <script src="/js/store-home-motion.js" defer></script>
   <script src="/js/store-home-filters.js" defer></script>
@@ -246,7 +246,7 @@
           <% if (siteSettings?.aboutImageUrl) { %>
             <img src="<%= safePublicUrl(siteSettings.aboutImageUrl) %>" alt="Historia GATON DO">
           <% } else { %>
-            <img src="/images/logo-gatondo-color.png?v=2026-logos" alt="GATON DO" class="ref10-story-logo">
+            <img src="/images/logo-gatondo-white.png?v=2026-logos" alt="GATON DO" class="ref10-story-logo">
           <% } %>
           <em>EST · 2024</em>
         </div>
@@ -350,9 +350,9 @@
           </dl>
         </div>
 
-        <form class="ref10-contact-form" onsubmit="event.preventDefault(); window.open(this.dataset.whatsapp + encodeURIComponent('Hola GATON DO, mi nombre es ' + this.nombre.value + '. Teléfono: ' + this.telefono.value + '. Me interesa: ' + this.interes.value + '. Mensaje: ' + this.mensaje.value), '_blank');" data-whatsapp="<%= whatsappDigits ? ('https://wa.me/' + whatsappDigits + '?text=') : 'https://wa.me/?text=' %>">
-          <label>Nombre<input type="text" name="nombre" placeholder="Tu nombre" required></label>
-          <label>Teléfono / WhatsApp<input type="tel" name="telefono" placeholder="(809) 000-0000" required></label>
+        <form class="ref10-contact-form" onsubmit="event.preventDefault(); window.open(this.dataset.whatsapp + encodeURIComponent('Hola GATON DO, mi nombre es ' + this.nombre.value + '. Teléfono: ' + this.telefono.value + '. Me interesa: ' + this.interes.value + '. Mensaje: ' + this.mensaje.value), '_blank', 'noopener');" data-whatsapp="<%= whatsappDigits ? ('https://wa.me/' + whatsappDigits + '?text=') : 'https://wa.me/?text=' %>">
+          <label>Nombre<input type="text" name="nombre" placeholder="Tu nombre" autocomplete="name" required></label>
+          <label>Teléfono / WhatsApp<input type="tel" name="telefono" placeholder="(809) 000-0000" autocomplete="tel" required></label>
           <label>Me interesa<select name="interes"><option>Joya personalizada</option><option>Collares</option><option>Anillos</option><option>Fragancias</option><option>Consulta general</option></select></label>
           <label>Mensaje<textarea name="mensaje" rows="5" placeholder="Cuéntanos qué tienes en mente..."></textarea></label>
           <button type="submit">Enviar por WhatsApp</button>

@@ -6,6 +6,8 @@ Tras comparar con la tienda publicada, el propietario prefirió recuperar Times 
 
 En la revisión siguiente se confirmó el logo horizontal blanco sobre encabezado petróleo. Se corrigieron las superficies, tarjetas y acentos de Colección, Joyería y Fragancias; la banda precede a la temporada y los filtros de joyería siguen el orden del ZIP. Se conservan las categorías, las rutas configuradas y los precios reales.
 
+La revisión completa de la portada añadió los círculos de Cómo funciona y ajustó la composición de Nuestra filosofía, Clientes, Preguntas frecuentes, Contáctanos y el pie. Se cotejaron la distribución y las superficies en modos claro y oscuro sin cambiar los textos administrables ni el destino del formulario.
+
 `WEB-01`, `WEB-02`, `WEB-03`, `WEB-07` y `CUS-02` avanzan con la referencia `gaton-do-sitio.zip`: portada, tipografías, paleta de tienda, temporada, FAQ, tarjetas, orden de catálogo y presentación del grabado en tres pasos. La portada incorpora partículas, luces, destellos, entrada de secciones, pausa de efectos y modo oscuro según el sistema. El carrito lateral adopta los colores y el ancho de la referencia; sus reglas comerciales siguen en el servidor. Se conservan los logos oficiales/configurados y las rutas, precios y productos reales. Se autorizó la publicación para cotejar con el ZIP. La paridad integral y la aceptación del cliente siguen pendientes.
 
 ## Estado vigente · seguimiento reconciliado · 27 de noviembre de 2026
