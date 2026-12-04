@@ -209,7 +209,6 @@
           <p><%= t(siteSettings?.fragranceText, "Descubre feromonas, perfumes y accesorios para fragancias cuidadosamente seleccionados para complementar tu estilo, expresar tu personalidad y dejar una impresión inolvidable.") %></p>
         </div>
 
-        <p class="client-fragrance-link"><a href="<%= safePublicUrl(siteSettings?.fragranceButtonUrl, '/shop?category=fragancias') %>"><%= t(siteSettings?.fragranceButtonText, "Explorar Fragancias") %></a></p>
         <% if (fragranceList.length) { %>
           <div class="ref10-product-grid ref10-dark-product-grid">
             <% fragranceList.forEach((product, index) => { %>
