@@ -7585,7 +7585,7 @@ body.ref10-product-page .ref10-detail-main {
   font-size: clamp(26px, 2.6vw, 32px);
 }
 .ref10-product-page .product-detail-compare {
-  color: rgba(255, 255, 255, .52);
+  color: rgba(255, 255, 255, .72) !important;
 }
 .ref10-product-page .product-detail-stock,
 .ref10-product-page .product-price-breakdown {
@@ -7648,24 +7648,35 @@ body.ref10-product-page .ref10-detail-main {
 .ref10-product-page .workshop-notes {
   min-height: 42px;
   padding: 9px 12px;
-  border: 1px solid rgba(255, 255, 255, .22);
-  background: rgba(0, 16, 22, .72);
-  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, .28) !important;
+  background: rgba(0, 16, 22, .78) !important;
+  color: #ffffff !important;
 }
 .ref10-product-page .product-customization-input-wrap input::placeholder,
 .ref10-product-page .workshop-notes::placeholder {
-  color: rgba(255, 255, 255, .48);
+  color: rgba(255, 255, 255, .62) !important;
 }
 .ref10-product-page .product-customization-input-wrap input:focus,
 .ref10-product-page .workshop-notes:focus {
-  border-color: #c9a961;
+  border-color: #c9a961 !important;
   outline: 2px solid rgba(201, 169, 97, .55);
 }
-.ref10-product-page .product-character-count,
+.ref10-product-page .product-character-count {
+  color: rgba(255, 255, 255, .78) !important;
+}
 .ref10-product-page .font-selected-preview,
 .ref10-product-page .product-customization-note,
 .ref10-product-page .product-photo-upload small {
-  color: rgba(255, 255, 255, .66);
+  color: rgba(255, 255, 255, .74) !important;
+}
+.ref10-product-page .product-photo-upload > label {
+  color: #f5f2eb !important;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.ref10-product-page .product-photo-upload > label span {
+  color: rgba(255, 255, 255, .72) !important;
+  font-weight: 400;
 }
 .ref10-product-page .product-customization-live-preview {
   padding: 9px 12px;
