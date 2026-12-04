@@ -6487,19 +6487,21 @@ body.ref10-product-page .ref10-detail-main {width:min(100%,1560px);margin:0 auto
 .client-home .ref10-product-card:not(.ref10-dark-product-card) small { color: var(--ref10-gold-ink); }
 
 .client-season {
-  padding: 26px clamp(20px, 5vw, 48px);
-  background: #9db88129;
-  border-block: 1px solid #9db88180;
+  padding: 28px clamp(20px, 5vw, 48px);
+  background: linear-gradient(120deg, #001e26 0%, #00323d 55%, #074c5c 100%);
+  border-block: 1px solid rgba(201, 169, 97, .32);
+  color: #ffffff;
 }
 .client-season .ref10-container { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 24px; }
 .client-season .ref10-container > div > span {
-  color: var(--ref10-gold-ink);
+  color: #c9a961;
   font-size: 11px;
+  font-weight: 600;
   letter-spacing: .22em;
   text-transform: uppercase;
 }
-.client-season h2 { font: 500 clamp(30px, 4vw, 44px)/1.1 var(--ref10-serif); }
-.client-season p { flex: 1 1 200px; color: var(--ref10-muted); }
+.client-season h2 { font: 500 clamp(30px, 4vw, 44px)/1.1 var(--ref10-serif); color: #ffffff; }
+.client-season p { flex: 1 1 200px; color: rgba(255, 255, 255, .86); }
 .client-home .ref10-collection-card { aspect-ratio: 3 / 4; min-height: 0; border-radius: 14px; }
 :is(.client-home, .ref10-shop-page) .ref10-product-card { border-radius: 16px; border-color: var(--ref10-line); }
 :is(.client-home, .ref10-shop-page) .ref10-product-image { aspect-ratio: 1; height: auto; }
