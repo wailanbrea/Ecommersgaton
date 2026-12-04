@@ -84,12 +84,31 @@
       <a href="#homeSections">Colecciones y pasos</a>
       <a href="#seasonSection">Fecha especial</a>
       <a href="#contactSection">Contacto y redes</a>
+      <a href="#faqSection">Preguntas frecuentes</a>
       <a href="#defaultFontsSection">Tipografías predeterminadas</a>
       <a href="#shippingSection">Envíos</a>
     </nav>
 
     <form action="/admin/settings" method="post" enctype="multipart/form-data" class="space-y-6">
       <input type="hidden" name="_csrf" value="<%= adminCsrfToken %>">
+      <section id="faqSection" class="set-card">
+        <details><summary>Preguntas frecuentes</summary>
+          <div class="set-card-head"><div><h3>Preguntas frecuentes</h3><p>Edita las preguntas y respuestas que aparecen en la portada. Guarda para aplicar los cambios. Para quitar una pregunta también puedes vaciar ambos campos.</p></div></div>
+          <input type="hidden" name="faqPresent" value="1">
+          <div id="faqItems">
+            <% (formData.faqItems || []).forEach((item) => { %>
+              <fieldset class="set-media-box faq-item">
+                <legend>Pregunta frecuente</legend>
+                <label class="set-field">Pregunta <input type="text" name="faqQuestion" maxlength="200" value="<%= item.question %>"></label>
+                <label class="set-field">Respuesta <textarea name="faqAnswer" maxlength="2000" rows="3"><%= item.answer %></textarea></label>
+                <button type="button" class="set-clear-btn faq-remove">Quitar pregunta</button>
+              </fieldset>
+            <% }) %>
+          </div>
+          <button type="button" id="faqAdd" class="set-clear-btn">Añadir pregunta</button>
+          <template id="faqTemplate"><fieldset class="set-media-box faq-item"><legend>Pregunta frecuente</legend><label class="set-field">Pregunta <input type="text" name="faqQuestion" maxlength="200"></label><label class="set-field">Respuesta <textarea name="faqAnswer" maxlength="2000" rows="3"></textarea></label><button type="button" class="set-clear-btn faq-remove">Quitar pregunta</button></fieldset></template>
+        </details>
+      </section>
 
       <%
         const season = formData.seasonBanner || {};
@@ -559,6 +578,16 @@
 
   <script>
     const settingsNav = document.querySelector('.set-nav');
+    document.getElementById('faqAdd')?.addEventListener('click', function () {
+      const items = document.getElementById('faqItems');
+      if (items.children.length >= 30) return;
+      items.append(document.getElementById('faqTemplate').content.cloneNode(true));
+      items.lastElementChild.querySelector('input').focus();
+    });
+    document.getElementById('faqItems')?.addEventListener('click', function (event) {
+      const button = event.target.closest('.faq-remove');
+      if (button) { button.closest('.faq-item').remove(); document.getElementById('faqAdd').focus(); }
+    });
     const settingsLinks = Array.from(settingsNav?.querySelectorAll('a[href^="#"]') || []);
     const settingsSections = settingsLinks.map(link => document.getElementById(link.hash.slice(1))).filter(Boolean);
     function openSettingsSection(hash) {

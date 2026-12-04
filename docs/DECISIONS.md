@@ -1,5 +1,9 @@
 # Decisiones y plan de implementación
 
+## ADR-016 · Descripciones y FAQ administrables
+
+El propietario aprobó mostrar la descripción de la categoría seleccionada y permitir editar, añadir y quitar preguntas frecuentes desde Configuración. Se conserva el contenido anterior cuando no existe configuración de FAQ; una lista vacía guardada permanece vacía. La lista se almacena en el payload existente de `site_settings`, sin migración. Rollback: revertir código; los datos guardados permanecen en el payload, pero la versión anterior muestra las preguntas originales. Riesgos: validar persistencia, errores y conservación de otros campos en laboratorio aislado antes de publicar. El ejemplo de Anillos se debe aplicar solo si la descripción está vacía, con respaldo y verificación previos; no sobrescribir datos.
+
 ## ADR-015 · Entrega antes de datos del cliente
 
 El propietario aprobó replicar el carrito lateral y mostrar los métodos de entrega antes de solicitar datos; los importes cero se presentan como «A coordinar». Se reutilizan las opciones activas y los importes configurados, sin cambiar datos existentes. La selección se transmite a checkout y se vuelve a validar con la configuración vigente en el servidor al confirmar; el navegador no determina el precio del pedido. Las cantidades conservan la validación de inventario existente. Riesgos: los precios pueden cambiar entre pasos y deben revalidarse; verificación con datos sintéticos y sin pedidos reales. Rollback: revertir el código, sin migración de datos.

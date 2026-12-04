@@ -8,6 +8,7 @@ const Product = require("../models/Product");
 const Category = require("../models/Category");
 const Review = require("../models/Review");
 const SiteSettings = require("../models/SiteSettings");
+const defaultFaq = require("../services/default-faq");
 const Order = require("../models/Order");
 const { requireAdmin, redirectIfLoggedIn } = require("../middlewares/auth");
 const { attachAdminAccess } = require("../middlewares/adminAuthorization");
@@ -531,6 +532,7 @@ function resolveDefaultFonts(settings = {}) {
 
 function settingsFormDataFromSettings(settings = {}) {
   return {
+    faqItems: Array.isArray(settings.faqItems) ? settings.faqItems : defaultFaq,
     brandName: settings?.brandName || "",
     slogan: settings?.slogan || "",
     collectionLinkText: settings?.collectionLinkText || "",
@@ -600,6 +602,10 @@ function settingsFormDataFromSettings(settings = {}) {
 
 function settingsFormDataFromBody(body = {}, req = null) {
   return {
+    faqItems: ensureArray(body.faqQuestion).map((question, index) => ({
+      question: String(question || "").trim().slice(0, 200),
+      answer: String(ensureArray(body.faqAnswer)[index] || "").trim().slice(0, 2000)
+    })).filter(item => item.question || item.answer),
     brandName: body.brandName || "",
     slogan: body.slogan || "",
     collectionLinkText: body.collectionLinkText || "",
@@ -1442,6 +1448,13 @@ router.get("/settings", requireAdmin, async (req, res) => {
 router.post("/settings", requireAdmin, upload.any(), adminCsrf.afterMultipart, async (req, res) => {
   try {
     const formData = settingsFormDataFromBody(req.body, req);
+    if (req.body.faqPresent && (formData.faqItems.length > 30 || formData.faqItems.some(item => !item.question || !item.answer))) {
+      return res.status(400).render("admin/settings/edit", {
+        error: "Cada pregunta frecuente necesita una pregunta y una respuesta. Se permiten hasta 30.",
+        success: false,
+        formData
+      });
+    }
     if (req.body.seasonMode !== undefined) {
       const text = (value, max) => String(value || "").trim().slice(0, max);
       const seasonBanner = {
@@ -1475,6 +1488,7 @@ router.post("/settings", requireAdmin, upload.any(), adminCsrf.afterMultipart, a
     }
 
     siteSettings.brandName = formData.brandName;
+    if (req.body.faqPresent) siteSettings.faqItems = formData.faqItems;
     siteSettings.slogan = formData.slogan;
     siteSettings.collectionLinkText = formData.collectionLinkText;
     siteSettings.fragranceButtonText = formData.fragranceButtonText;

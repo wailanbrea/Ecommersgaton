@@ -1,5 +1,9 @@
 # Matriz de pruebas · F0
 
+## FAQ y descripción de categoría
+
+`WEB-01 / WEB-02`: pruebas locales sin base de datos compilan plantillas y comprueban que los cinco textos predeterminados coinciden y que la categoría usa su descripción escapada. La persistencia, validación completa, interacción visual y el ejemplo de Anillos siguen pendientes; no se ha modificado producción. Estado: IN_PROGRESS.
+
 ## Ajustes del PDF · 3 de diciembre de 2026
 
 `WEB-02 / CUS-01`: precios de variantes cubiertos por la prueba de pricing; instrucciones por producto renderizadas escapadas; cambio de precio en entrada y envío del checkout probado con modelos simulados, sin conexión a base real: retorna al carrito con aviso y subtotal actualizado. Verificación integral de edición y navegación visual queda pendiente.

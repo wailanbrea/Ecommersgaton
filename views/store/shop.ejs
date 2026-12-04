@@ -33,7 +33,7 @@
     const title = showAllCategories ? "Catálogo completo" : t(selectedCategory?.name, inFragrances ? "Fragancias" : t(siteSettings?.catalogTitle, "Joyería"));
     const description = showAllCategories
       ? "Todas nuestras piezas y fragancias en un solo lugar."
-      : inFragrances
+      : selectedCategory?.description ? t(selectedCategory.description) : inFragrances
         ? t(siteSettings?.fragranceText, "Descubre feromonas, perfumes y accesorios para fragancias cuidadosamente seleccionados para complementar tu estilo, expresar tu personalidad y dejar una impresión inolvidable.")
         : t(siteSettings?.catalogText, "Descubre piezas elegantes para cada ocasión.");
     const knownCategories = new Map(catalogCategories.map(category => [category.slug, category]));

@@ -330,11 +330,17 @@
           <span>Preguntas frecuentes</span>
           <h2>Resolvemos tus dudas</h2>
         </div>
+        <% if (Array.isArray(siteSettings?.faqItems)) { %>
+          <% siteSettings.faqItems.forEach(item => { %>
+            <details><summary><%= item.question %></summary><p><%= item.answer %></p></details>
+          <% }) %>
+        <% } else { %>
         <details><summary>¿Qué puedo grabar en mi pieza?</summary><p>Según la pieza, puedes grabar nombres, iniciales, fechas, frases, fotografías, logos y diseños. Consulta las opciones en la ficha de cada producto.</p></details>
         <details><summary>¿De qué material son las joyas?</summary><p>Consulta el material en la ficha de la pieza. Si tienes dudas, podemos asesorarte por WhatsApp.</p></details>
         <details><summary>¿Cuánto tarda en llegar mi pedido?</summary><p>El plazo depende de la personalización y del destino. Confirma la fecha de entrega con la tienda por WhatsApp.</p></details>
         <details><summary>¿Hacen envíos?</summary><p>Realizamos envíos en República Dominicana. Consulta las opciones para tu destino antes de confirmar el pedido.</p></details>
         <details><summary>¿Cómo hago mi pedido?</summary><p>Elige una pieza, personalízala si aplica y agrégala al carrito. También puedes escribirnos por WhatsApp para recibir asesoría.</p></details>
+        <% } %>
       </div>
     </section>
 
