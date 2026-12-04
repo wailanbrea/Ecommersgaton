@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Anton&family=Dancing+Script&family=Great+Vibes&family=Life+Savers&family=Libre+Baskerville&family=Lobster&family=Roboto+Slab&family=Satisfy&display=swap">
-  <link rel="stylesheet" href="/css/app.css?v=fondo-galeria-gaton-1">
+  <link rel="stylesheet" href="/css/app.css?v=ficha-paleta-gaton-1">
   <script src="/js/store-product-steps.js" defer></script>
   <style>
     .product-gallery-stage {
@@ -151,8 +151,8 @@
     <% const isBraceletPlateImage = isCustomizable && product.mainImageUrl === '/images/muestras-carrito/brazaletes-4.jpeg'; %>
     <nav class="product-detail-breadcrumb" aria-label="Ruta de navegación">
       <a href="/">Inicio</a><span aria-hidden="true">/</span>
-      <% if (!isFragranceCategory) { %><a href="/shop">Joyería</a><% } %>
-      <% if (category) { %><% if (!isFragranceCategory) { %><span aria-hidden="true">/</span><% } %><a href="/shop?category=<%= category.slug %>"><%= category.name %></a><% } %>
+      <% const showJewelryCrumb = !isFragranceCategory && (!category || category.slug !== 'joyeria'); %><% if (showJewelryCrumb) { %><a href="/shop">Joyería</a><% } %>
+      <% if (category) { %><% if (showJewelryCrumb) { %><span aria-hidden="true">/</span><% } %><a href="/shop?category=<%= category.slug %>"><%= category.name %></a><% } %>
       <% if (isCustomizable && (!category || category.slug !== 'personalizados')) { %><span aria-hidden="true">/</span><a href="/shop?category=personalizados">Personalizados</a><% } %>
       <span aria-hidden="true">/</span><span aria-current="page"><%= product.name %></span>
     </nav>
@@ -235,9 +235,9 @@
         <% } %>
 
         <% if (product.videoUrl) { %>
-          <div class="lux-card p-4 mt-6">
-            <div class="moon-title mb-3">Video del producto</div>
-            <video controls class="w-full rounded-[1.25rem] bg-black"><source src="<%= safePublicUrl(product.videoUrl) %>"></video>
+          <div class="product-video-card">
+            <div class="product-video-title">Video del producto</div>
+            <video controls playsinline class="product-video-player"><source src="<%= safePublicUrl(product.videoUrl) %>"></video>
           </div>
         <% } %>
       </div>
