@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= selectedCategory?.name || (isFragranceSection ? "Fragancias" : "Catálogo") %> | <%= siteSettings?.brandName || "GATON DO" %></title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="/css/app.css?v=filtros-centrados-1">
+  <link rel="stylesheet" href="/css/app.css?v=catalogo-alineado-1">
 </head>
 <body class="ref10-body ref10-shop-page client-catalog">
   <%
@@ -97,11 +97,12 @@
           <% } %>
         </form>
       </div>
-      <p class="client-catalog-count"><%= products.length %> <%= products.length === 1 ? 'pieza' : 'piezas' %></p>
       <% if (!products.length) { %>
+        <p class="client-catalog-count">0 piezas</p>
         <div class="ref10-empty-state">No hay productos para mostrar con esos filtros.</div>
       <% } else { %>
         <div class="ref10-product-grid client-catalog-grid">
+           <p class="client-catalog-count"><%= products.length %> <%= products.length === 1 ? 'pieza' : 'piezas' %></p>
            <% products.forEach((product, index) => { %>
              <% const sPricing = resolveProductDisplayPricing(product); %>
              <% const unavailable = isProductUnavailable && isProductUnavailable(product); %>
