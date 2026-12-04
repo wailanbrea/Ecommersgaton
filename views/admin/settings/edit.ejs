@@ -45,6 +45,25 @@
     .set-clear-btn { border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c; border-radius: .6rem; padding: .35rem .7rem; font-size: .76rem; font-weight: 700; cursor: pointer; }
     .set-clear-btn:hover { background: #fee2e2; }
     .set-save-bar { position: sticky; bottom: .75rem; z-index: 20; background: rgba(28,25,23,.95); color: #fff; border-radius: 1rem; padding: .85rem 1.2rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; box-shadow: 0 12px 30px rgba(0,0,0,.18); }
+    @media (max-width: 600px) {
+      html { scroll-padding-block: 5rem 7rem; }
+      .set-page { min-width: 0; padding: 1rem .75rem 3rem; gap: .85rem; }
+      .set-nav { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; top: .25rem; padding: .5rem; }
+      .set-nav a { flex: 0 0 auto; min-height: 44px; padding-inline: .9rem; }
+      .set-card { min-width: 0; padding: 1rem; scroll-margin-top: 5rem; }
+      .set-card-head h3 { text-wrap: balance; }
+      .set-grid > *, .set-field, .set-media-box { min-width: 0; }
+      .set-field :is(input[type="text"], input[type="email"], input[type="date"], input[type="file"], textarea, select) { min-width: 0; max-width: 100%; font-size: 1rem; }
+      .set-field :is(input:not([type="checkbox"]), select) { min-height: 44px; }
+      .shipping-row input[type="text"] { min-width: 0; max-width: 100%; min-height: 44px; font-size: 1rem; }
+      .shipping-row label, .default-font-item label:has(input[type="checkbox"]) { min-height: 44px; }
+      .set-media-actions button, .set-card-head button, .remove-default-font { min-height: 44px; }
+      .set-save-bar { bottom: .25rem; padding: .6rem; gap: .4rem; }
+      .set-save-bar > span { display: none; }
+      .set-save-bar > div { width: 100%; }
+      .set-save-bar :is(a, button) { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+      .set-save-bar button { flex: 1; }
+    }
   </style>
 </head>
 <body class="admin-shell-body">
@@ -58,7 +77,7 @@
       <div role="status" class="rounded-2xl bg-green-50 border border-green-200 text-green-800 px-4 py-3 text-sm font-medium">Configuración guardada correctamente.</div>
     <% } %>
 
-    <nav class="set-nav" aria-label="Secciones de configuración">
+    <nav class="set-nav" aria-label="Secciones de configuración" tabindex="0">
       <a href="#heroSection">Portada principal</a>
       <a href="#identitySection">Identidad y textos</a>
       <a href="#storySection">Historia / Esencia</a>
