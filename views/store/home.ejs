@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= siteSettings?.brandName || "GATON DO" %></title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="/css/app.css?v=diseno-cliente-15">
+  <link rel="stylesheet" href="/css/app.css?v=ajustes-cliente-1">
   <script src="/js/store-season.js?v=2" defer></script>
   <script src="/js/store-home-motion.js" defer></script>
   <script src="/js/store-home-filters.js" defer></script>
@@ -191,7 +191,7 @@
                 <div class="ref10-product-bottom">
                   <% if (pPricing.hasOffer) { %><del><%= formatCurrency(pPricing.regularPrice) %></del><% } %><strong><%= formatCurrency ? formatCurrency(pPricing.salePrice || 0) : ('RD$ ' + Number(pPricing.salePrice || 0).toLocaleString('en-US')) %></strong>
                 </div>
-                <span class="ref10-btn client-card-action">Ver pieza</span>
+                <span class="ref10-btn client-card-action">Personalizar</span>
               </div>
             </a>
           <% }) %>
@@ -231,7 +231,7 @@
                   <div class="ref10-product-bottom">
                      <% if (fragrancePricing.hasOffer) { %><del><%= formatCurrency(fragrancePricing.regularPrice) %></del><% } %><strong><%= formatCurrency(fragrancePricing.salePrice) %></strong>
                   </div>
-                  <span class="ref10-btn client-card-action">Ver fragancia</span>
+                  <span class="ref10-btn client-card-action">Ver detalles</span>
                 </div>
               </a>
             <% }) %>

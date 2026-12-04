@@ -1,5 +1,11 @@
 # Decisiones y plan de implementación
 
+## ADR-014 · Instrucciones y revisión de precio
+
+**Solicitud:** ajustes del PDF aprobados por el propietario; conservar «Pausar efectos». Las instrucciones se guardan como texto opcional en el payload existente de cada producto, sin migración ni cambio de inventario. Se muestran escapadas en la ficha de productos personalizables.
+
+El aviso de precio deja de aparecer en datos del cliente: ante una diferencia detectada al entrar o enviar checkout, el sistema devuelve al carrito con el aviso existente y el total actualizado para que el cliente lo revise antes de volver a continuar. El control de recotización del servidor permanece activo. Riesgo: requiere verificación integral en laboratorio de los dos momentos de detección. Rollback: revertir código; el campo de texto adicional permanece inerte.
+
 ## ADR-013 · Etiquetas comerciales independientes
 
 **Fecha:** 3 de diciembre de 2026. **Estado:** aprobada por el propietario para implementar y publicar tras pruebas.

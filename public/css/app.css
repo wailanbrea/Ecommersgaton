@@ -7245,13 +7245,24 @@ body.ref10-product-page .ref10-detail-main {width:min(100%,1560px);margin:0 auto
 }
 
 .client-home .ref10-collection-card:has(.client-card-photo) .ref10-collection-shade {
-  background: none;
+  background: linear-gradient(180deg, transparent 35%, rgba(0, 30, 38, .78) 100%);
 }
 .client-home .ref10-collection-card:has(.client-card-photo) .ref10-collection-copy {
   inset: auto 0 0;
   padding: 12px 16px;
-  background: var(--ref10-dark);
+  background: transparent;
 }
+.ref10-footer .client-footer-social { display: flex; flex-direction: column; align-items: flex-start; }
+.ref10-product-page .product-whatsapp-link {
+  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px;
+  border: 1px solid var(--ref10-teal); border-radius: .75rem; padding: .8rem 1rem;
+  text-decoration: none; font-weight: 700;
+}
+.product-customization-instructions {
+  margin-bottom: 1rem; padding: 1rem; border: 1px solid #c9a961;
+  border-radius: .85rem; white-space: pre-wrap;
+}
+.product-customization-instructions summary { cursor: pointer; font-weight: 700; }
 .ref10-body .client-card-art .client-card-brand {
   width: 54%;
   height: auto;

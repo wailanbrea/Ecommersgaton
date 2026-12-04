@@ -16,8 +16,6 @@
       <h1 class="text-4xl font-semibold mt-2">Completa tu pedido</h1>
     </section>
 
-    <% if (pricesUpdated) { %><div role="status" class="mb-6 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 text-sm">El precio de una personalización cambió. Revisa el nuevo total y vuelve a confirmar tu pedido.</div><% } %>
-
     <div class="grid grid-cols-1 lg:grid-cols-[1.2fr,0.8fr] gap-8">
       <section class="bg-white border border-stone-200 rounded-3xl p-6 shadow-sm">
         <form action="/checkout" method="post" id="checkoutForm" class="space-y-6">

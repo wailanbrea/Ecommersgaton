@@ -62,6 +62,16 @@ test("la galería muestra miniaturas seleccionables de variantes disponibles", (
   assert.equal((html.match(/data-image="\/dorado.jpg"/g) || []).length, 1);
 });
 
+test("las instrucciones personalizadas se muestran como texto escapado", () => {
+  const html = renderProductDetail({
+    name: "Pieza", slug: "pieza", hasCustomization: true,
+    customizationInstructions: "Grabar <frente>", variants: [], gallery: []
+  });
+  assert.match(html, /Instrucciones para personalizar/);
+  assert.match(html, /Grabar &lt;frente&gt;/);
+  assert.doesNotMatch(html, /Grabar <frente>/);
+});
+
 test("renderiza dos selectores enlazados (Color -> Tamaño) cuando las variantes tienen segunda opción", () => {
   const html = renderProductDetail({
     name: "Brazalete Orynth",

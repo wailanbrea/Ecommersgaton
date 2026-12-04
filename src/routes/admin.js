@@ -711,6 +711,7 @@ function productFormDataFromBody(body = {}, req = null) {
     outOfStock: toBoolean(body.outOfStock),
     hasVariants: toBoolean(body.hasVariants),
     hasCustomization: toBoolean(body.hasCustomization),
+    customizationInstructions: String(body.customizationInstructions || "").trim().slice(0, 3000),
     allowPhotoCustomization: toBoolean(body.allowPhotoCustomization),
     allowPhotoPerField: toBoolean(body.allowPhotoPerField),
     variants: buildVariantsFromBody(body, req),
@@ -1115,6 +1116,7 @@ router.post("/products/new", requireAdmin, upload.any(), adminCsrf.afterMultipar
       outOfStock: formData.outOfStock,
       hasVariants: formData.hasVariants,
       hasCustomization: formData.hasCustomization,
+      customizationInstructions: formData.customizationInstructions,
       allowPhotoCustomization: formData.allowPhotoCustomization,
       allowPhotoPerField: formData.allowPhotoPerField,
       variants: formData.variants,
@@ -1278,6 +1280,7 @@ router.post("/products/:id/edit", requireAdmin, upload.any(), adminCsrf.afterMul
     existingProduct.outOfStock = formData.outOfStock;
     existingProduct.hasVariants = formData.hasVariants;
     existingProduct.hasCustomization = formData.hasCustomization;
+    existingProduct.customizationInstructions = formData.customizationInstructions;
     existingProduct.allowPhotoCustomization = formData.allowPhotoCustomization;
     existingProduct.allowPhotoPerField = formData.allowPhotoPerField;
     existingProduct.variants = formData.variants;

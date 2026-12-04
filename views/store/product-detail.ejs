@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Anton&family=Dancing+Script&family=Great+Vibes&family=Life+Savers&family=Libre+Baskerville&family=Lobster&family=Roboto+Slab&family=Satisfy&display=swap">
-  <link rel="stylesheet" href="/css/app.css?v=diseno-cliente-10">
+  <link rel="stylesheet" href="/css/app.css?v=ajustes-cliente-1">
   <script src="/js/store-product-steps.js" defer></script>
   <style>
     .product-gallery-stage {
@@ -270,6 +270,12 @@
                </ol>
              <% } %>
              <div class="client-product-step" data-product-step>
+              <% if (isCustomizable && product.customizationInstructions) { %>
+                <details class="product-customization-instructions" open>
+                  <summary>Instrucciones para personalizar</summary>
+                  <p><%= product.customizationInstructions %></p>
+                </details>
+              <% } %>
 
             <%
               function splitMulti(text) {
@@ -581,7 +587,7 @@
               <div class="p-5">
                 <h3 class="font-semibold text-stone-900"><%= item.name %></h3>
                 <div class="mt-2 text-stone-900 font-medium">
-                  RD$ <%= Number(item.basePrice || 0).toFixed(2) %>
+                  <%= formatCurrency(resolveProductDisplayPricing(item).salePrice) %>
                 </div>
               </div>
             </a>

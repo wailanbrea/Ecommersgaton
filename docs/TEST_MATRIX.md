@@ -1,5 +1,9 @@
 # Matriz de pruebas · F0
 
+## Ajustes del PDF · 3 de diciembre de 2026
+
+`WEB-02 / CUS-01`: precios de variantes cubiertos por la prueba de pricing; instrucciones por producto renderizadas escapadas; cambio de precio en entrada y envío del checkout probado con modelos simulados, sin conexión a base real: retorna al carrito con aviso y subtotal actualizado. Verificación integral de edición y navegación visual queda pendiente.
+
 ## Etiquetas comerciales · 3 de diciembre de 2026
 
 `ADM-02 / WEB-02`: pruebas de render con las cuatro combinaciones de Best Seller y Nuevo, incluyendo producto destacado y primera posición; compilación de los formularios de alta y edición. Suite relacionada: 18 pruebas aprobadas. La persistencia completa mediante el panel queda pendiente de comprobación funcional; no se modificaron productos de producción para probar.

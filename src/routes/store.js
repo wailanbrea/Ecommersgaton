@@ -980,7 +980,7 @@ router.get("/cart", async (req, res) => {
     subtotal,
     hasStockIssues: cart.some((item) => item.stockUnavailable || Number(item.quantity || 1) > Number(item.availableStock || 0)),
     hasCustomizationIssues: cart.some((item) => item.customizationUnavailable),
-    pricesUpdated: cart.some((item) => item.priceChanged)
+    pricesUpdated: cart.some((item) => item.priceChanged) || req.query.prices === "updated"
   });
 });
 
@@ -1050,6 +1050,9 @@ router.get("/checkout", async (req, res) => {
   }
 
   if (cart.some((item) => item.customizationUnavailable)) return res.redirect("/cart?customization=changed");
+  if (cart.some((item) => item.priceChanged) || req.query.prices === "updated") {
+    return res.redirect("/cart?prices=updated");
+  }
 
   const subtotal = calculateCartSubtotal(cart);
 
@@ -1058,7 +1061,7 @@ router.get("/checkout", async (req, res) => {
     subtotal,
     shippingOptions: activeShippingOptions(siteSettings),
     checkoutToken: req.session.checkoutToken || (req.session.checkoutToken = crypto.randomBytes(32).toString("hex")),
-    pricesUpdated: cart.some((item) => item.priceChanged) || req.query.prices === "updated"
+    pricesUpdated: false
   });
 });
 
@@ -1089,7 +1092,7 @@ router.post("/checkout", async (req, res) => {
 
     if (cart.some((item) => item.priceChanged)) {
       req.session.cart = stripCartEnrichment(cart);
-      return res.redirect("/checkout?prices=updated");
+      return res.redirect("/cart?prices=updated");
     }
 
     const customerName = String(req.body.customerName || "").trim();
