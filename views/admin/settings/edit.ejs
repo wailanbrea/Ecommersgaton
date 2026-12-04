@@ -61,7 +61,23 @@
     <form action="/admin/settings" method="post" enctype="multipart/form-data" class="space-y-6">
       <input type="hidden" name="_csrf" value="<%= adminCsrfToken %>">
 
-      <% const season = formData.seasonBanner || {}; %>
+      <%
+        const season = formData.seasonBanner || {};
+        const seasonDestinations = [
+          ["#inicio", "Inicio"],
+          ["#coleccion", "Colecciones"],
+          ["#joyeria", "Joyería"],
+          ["#fragancias", "Fragancias"],
+          ["#historia", "Nuestra historia"],
+          ["#como-funciona", "Cómo funciona"],
+          ["#clientes", "Opiniones de clientes"],
+          ["#faq", "Preguntas frecuentes"],
+          ["#contacto", "Contacto"],
+          ["/shop?category=todo", "Catálogo completo"],
+          ["/shop?category=fragancias", "Catálogo de fragancias"]
+        ];
+        const seasonDestination = season.buttonUrl || "#joyeria";
+      %>
       <section id="seasonSection" class="set-card">
         <div class="set-card-head">
           <div>
@@ -82,7 +98,16 @@
           <label class="set-field">Etiqueta superior <input type="text" name="seasonEyebrow" maxlength="100" value="<%= season.eyebrow || '' %>" placeholder="Próxima fecha especial"></label>
           <label class="set-field set-full">Mensaje junto a la cuenta regresiva <textarea name="seasonMessage" maxlength="300" rows="2" placeholder="Pide con tiempo y confirma tu fecha de entrega por WhatsApp."><%= season.message || '' %></textarea></label>
           <label class="set-field">Texto del botón <input type="text" name="seasonButtonText" maxlength="60" value="<%= season.buttonText || '' %>" placeholder="Regalar una joya"></label>
-          <label class="set-field">Destino del botón <input type="text" name="seasonButtonUrl" maxlength="500" value="<%= season.buttonUrl || '' %>" placeholder="#joyeria"></label>
+          <label class="set-field">Destino del botón
+            <select name="seasonButtonUrl">
+              <% if (!seasonDestinations.some(([url]) => url === seasonDestination)) { %>
+                <option value="<%= seasonDestination %>" selected>Conservar destino actual (<%= seasonDestination %>)</option>
+              <% } %>
+              <% for (const [url, label] of seasonDestinations) { %>
+                <option value="<%= url %>" <%= seasonDestination === url ? "selected" : "" %>><%= label %></option>
+              <% } %>
+            </select>
+          </label>
         </div>
       </section>
 
