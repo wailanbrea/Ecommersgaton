@@ -32,6 +32,7 @@ function normalizeComparable(value = "") {
 
 const isGenderCategory = require("../utils/hiddenCategory");
 const safePublicUrl = require("../utils/safePublicUrl");
+const activeShippingOptions = require("../utils/shipping-options");
 const { resolveEffectivePricing, resolveProductDisplayPricing } = require("../utils/pricing");
 
 function displayText(value = "") {
@@ -158,6 +159,7 @@ module.exports = async function globals(req, res, next) {
     res.locals.adminPendingReviewsCount = adminPendingReviewsCount;
     res.locals.cartCount = cartCount;
     res.locals.basketLines = cart;
+    res.locals.basketShippingOptions = activeShippingOptions(settings || {});
 
     next();
   } catch (error) {
@@ -178,6 +180,7 @@ module.exports = async function globals(req, res, next) {
     res.locals.currentAdminEmail = req.session?.adminEmail || null;
     res.locals.cartCount = cartCount;
     res.locals.basketLines = cart;
+    res.locals.basketShippingOptions = activeShippingOptions();
 
     next();
   }

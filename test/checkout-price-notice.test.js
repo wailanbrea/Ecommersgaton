@@ -33,3 +33,25 @@ test("cambio de precio vuelve al carrito con aviso antes y durante checkout", as
     SiteSettings.findOne = oldSettings;
   }
 });
+
+test("checkout acepta solo el método activo elegido en el carrito", async () => {
+  const oldFind = Product.find, oldSettings = SiteSettings.findOne;
+  Product.find = () => ({ lean: async () => [{ _id: "fixture", active: true, stock: 5, basePrice: 200, hasCustomization: false }] });
+  SiteSettings.findOne = () => ({ lean: async () => ({ shippingOptions: [
+    { name: "Interior", price: 250, active: true },
+    { name: "Desactivado", price: 5, active: false }
+  ] }) });
+  const handler = router.stack.find(layer => layer.route?.path === "/checkout" && layer.route.methods.get).route.stack.at(-1).handle;
+  try {
+    for (const [method, expected] of [["Interior", "Interior"], ["Desactivado", ""], ["Inventado", ""]]) {
+      const req = { session: { cart: [{ productId: "fixture", quantity: 1, unitPrice: 200, lineTotal: 200 }] }, query: { shippingMethod: method } };
+      let result;
+      await handler(req, { render: (view, data) => { result = data; }, redirect: dest => { throw new Error(dest); } });
+      assert.equal(result.selectedShipping, expected);
+      assert.equal(result.shippingOptions[0].price, 250);
+    }
+  } finally {
+    Product.find = oldFind;
+    SiteSettings.findOne = oldSettings;
+  }
+});

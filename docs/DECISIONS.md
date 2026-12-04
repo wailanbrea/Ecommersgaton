@@ -1,5 +1,9 @@
 # Decisiones y plan de implementación
 
+## ADR-015 · Entrega antes de datos del cliente
+
+El propietario aprobó replicar el carrito lateral y mostrar los métodos de entrega antes de solicitar datos; los importes cero se presentan como «A coordinar». Se reutilizan las opciones activas y los importes configurados, sin cambiar datos existentes. La selección se transmite a checkout y se vuelve a validar con la configuración vigente en el servidor al confirmar; el navegador no determina el precio del pedido. Las cantidades conservan la validación de inventario existente. Riesgos: los precios pueden cambiar entre pasos y deben revalidarse; verificación con datos sintéticos y sin pedidos reales. Rollback: revertir el código, sin migración de datos.
+
 ## ADR-014 · Instrucciones y revisión de precio
 
 **Solicitud:** ajustes del PDF aprobados por el propietario; conservar «Pausar efectos». Las instrucciones se guardan como texto opcional en el payload existente de cada producto, sin migración ni cambio de inventario. Se muestran escapadas en la ficha de productos personalizables.

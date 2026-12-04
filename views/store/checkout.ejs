@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Checkout | <%= siteSettings?.brandName || "GATON DO" %></title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="/css/app.css?v=redes-verticales-2">
+  <link rel="stylesheet" href="/css/app.css?v=carrito-entrega-1">
 </head>
 <body class="ref10-body ref10-checkout-page bg-[#f8f6f2] text-stone-900">
   <%- include("../partials/header") %>
@@ -48,9 +48,10 @@
               <% shippingOptions.forEach(option => { %>
                 <option
                   value="<%= option.name %>"
+                  <%= typeof selectedShipping !== "undefined" && selectedShipping === option.name ? "selected" : "" %>
                   data-price="<%= Number(option.price || 0) %>"
                   data-description="<%= option.description || '' %>">
-                  <%= option.name %> - RD$ <%= Number(option.price || 0).toFixed(2) %>
+                  <%= option.name %> - <%= Number(option.price || 0) > 0 ? formatCurrency(option.price) : 'A coordinar' %>
                 </option>
               <% }) %>
             </select>
@@ -142,7 +143,7 @@
         const shippingPrice = option ? Number(option.dataset.price || 0) : 0;
         const description = option ? (option.dataset.description || "") : "";
 
-        shippingText.textContent = "RD$ " + shippingPrice.toFixed(2);
+        shippingText.textContent = shippingPrice > 0 ? "RD$ " + shippingPrice.toFixed(2) : "A coordinar";
         totalText.textContent = "RD$ " + (subtotal + shippingPrice).toFixed(2);
         shippingDescription.textContent = description;
       }

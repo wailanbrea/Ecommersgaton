@@ -1,31 +1,66 @@
 <dialog id="basket-panel" aria-labelledby="basket-title">
-<header><h2 id="basket-title">Tu carrito</h2><form method="dialog"><button aria-label="Cerrar carrito">×</button></form></header>
-<% const lines = typeof basketLines === 'undefined' ? [] : basketLines; if (!lines.length) { %>
-<section class="basket-empty"><img src="/images/logo-gatondo-color.png" alt=""><h3>Tu carrito está vacío</h3><p>Agrega tus piezas favoritas para comenzar.</p></section>
-<% } else { %>
-  <% lines.forEach(item => { %>
-    <article class="basket-line">
-      <% if (item.imageUrl) { %>
-        <img class="basket-thumb" src="<%= safePublicUrl(item.imageUrl) %>" alt="<%= item.productName %>" width="64" height="64">
-      <% } else { %>
-        <span class="basket-thumb">Sin foto</span>
-      <% } %>
-      <div>
-        <strong><%= item.productName %></strong>
-        <p><%= item.quantity %> × <%= formatCurrency(item.unitPrice) %></p>
-        <p>Subtotal del producto <%= formatCurrency(item.quantity * item.unitPrice) %></p>
+  <header><h2 id="basket-title">Tu carrito</h2><form method="dialog"><button aria-label="Cerrar carrito">×</button></form></header>
+  <% const lines = typeof basketLines === 'undefined' ? [] : basketLines;
+     const options = typeof basketShippingOptions === 'undefined' ? [] : basketShippingOptions;
+     const subtotal = lines.reduce((sum, item) => sum + Number(item.quantity || 0) * Number(item.unitPrice || 0), 0); %>
+  <% if (!lines.length) { %>
+    <section class="basket-empty"><img src="/images/logo-gatondo-color.png" alt=""><h3>Tu carrito está vacío</h3><p>Agrega tus piezas favoritas para comenzar.</p></section>
+  <% } else { %>
+    <div class="basket-items">
+      <% lines.forEach(item => { const qty = Number(item.quantity || 1); %>
+        <article class="basket-line">
+          <div class="basket-item-heading"><strong><%= item.productName %></strong><span><%= formatCurrency(qty * Number(item.unitPrice || 0)) %></span></div>
+          <p><%= [item.variantLabel || item.variantOptionValue, item.customizationSummary, item.fontName].filter(Boolean).join(' · ') %></p>
+          <div class="basket-item-actions">
+            <form action="/cart/update/<%= encodeURIComponent(item.cartKey) %>" method="post">
+              <input type="hidden" name="returnToBasket" value="1">
+              <button type="submit" name="quantity" value="<%= Math.max(1, qty - 1) %>" aria-label="Reducir cantidad de <%= item.productName %>" <%= qty <= 1 ? 'disabled' : '' %>>−</button>
+              <span><%= qty %></span>
+              <button type="submit" name="quantity" value="<%= qty + 1 %>" aria-label="Aumentar cantidad de <%= item.productName %>">+</button>
+            </form>
+            <form action="/cart/remove/<%= encodeURIComponent(item.cartKey) %>" method="post">
+              <input type="hidden" name="returnToBasket" value="1"><button type="submit" class="basket-remove">Quitar</button>
+            </form>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+    <form action="/checkout" method="get" class="basket-delivery">
+      <fieldset><legend>Método de entrega</legend>
+        <% options.forEach((option, index) => { const price = Number(option.price || 0); %>
+          <label class="basket-delivery-option">
+            <input type="radio" name="shippingMethod" value="<%= option.name %>" data-price="<%= price %>" required <%= index === 0 ? 'checked' : '' %>>
+            <span><strong><%= option.name %></strong><small><%= option.description || '' %></small></span>
+            <b><%= price > 0 ? formatCurrency(price) : 'A coordinar' %></b>
+          </label>
+        <% }) %>
+      </fieldset>
+      <div class="basket-totals" data-subtotal="<%= subtotal %>">
+        <p><span>Subtotal</span><span><%= formatCurrency(subtotal) %></span></p>
+        <p><span>Envío</span><span data-basket-shipping><%= Number(options[0]?.price || 0) > 0 ? formatCurrency(options[0].price) : 'A coordinar' %></span></p>
+        <p class="basket-grand-total"><span>Total</span><strong data-basket-total><%= formatCurrency(subtotal + Math.max(0, Number(options[0]?.price || 0))) %></strong></p>
       </div>
-    </article>
-  <% }) %>
-  <%- include("basket-summary", { amount: lines.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0) }) %>
-  <a href="/cart">Editar carrito</a> · <a href="/checkout">Finalizar pedido</a>
-<% } %>
+      <button type="submit" class="basket-continue">Continuar a datos del cliente</button>
+      <a href="/cart" class="basket-review">Revisar carrito completo</a>
+    </form>
+  <% } %>
 </dialog>
 <script>
 (() => {
  const panel=document.getElementById('basket-panel');
- document.querySelectorAll('[data-open-basket]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();panel.showModal()}));
+ document.querySelectorAll('[data-open-basket]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();if(!panel.open)panel.showModal()}));
  panel.addEventListener('click',event=>{if(event.target===panel && event.clientX<panel.getBoundingClientRect().left)panel.close()});
- if(new URLSearchParams(location.search).get('cart')==='added')panel.showModal();
+ const query=new URLSearchParams(location.search);
+ if(query.get('cart')==='added'||query.get('basket')==='open')panel.showModal();
+ const form=panel.querySelector('.basket-delivery'), totals=panel.querySelector('.basket-totals');
+ function updateTotals() {
+   const selected=form?.querySelector('input[name="shippingMethod"]:checked');
+   if(!selected||!totals)return;
+   const price=Math.max(0,Number(selected.dataset.price)||0);
+   const money=value=>'RD$ '+value.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+   totals.querySelector('[data-basket-shipping]').textContent=price?money(price):'A coordinar';
+   totals.querySelector('[data-basket-total]').textContent=money(Number(totals.dataset.subtotal)+price);
+ }
+ form?.addEventListener('change',updateTotals);updateTotals();
 })();
 </script>

@@ -249,17 +249,7 @@ const GENDER_OPTIONS = [
   { value: "animales", label: "Animales" }
 ];
 
-const DEFAULT_SHIPPING_OPTIONS = [
-  { name: "Retiro en tienda", description: "Coordinamos el retiro por WhatsApp.", price: 0, active: true },
-  { name: "Delivery Santo Domingo", description: "Entrega local dentro de Santo Domingo.", price: 0, active: true },
-  { name: "Envío al interior", description: "Envío a otras provincias de República Dominicana.", price: 0, active: true }
-];
-
-function activeShippingOptions(settings = {}) {
-  const options = Array.isArray(settings?.shippingOptions) ? settings.shippingOptions : [];
-  const active = options.filter((option) => option && option.active !== false && option.name);
-  return active.length ? active : DEFAULT_SHIPPING_OPTIONS;
-}
+const activeShippingOptions = require("../utils/shipping-options");
 
 const isGenderCategory = require("../utils/hiddenCategory");
 
@@ -1022,13 +1012,13 @@ router.post("/cart/update/:cartKey", async (req, res) => {
   req.session.cart = cart;
   if (customizationChanged) return res.redirect("/cart?customization=changed");
   if (priceChanged) return res.redirect("/cart?prices=updated");
-  return res.redirect("/cart");
+  return res.redirect(req.body.returnToBasket === "1" ? "/cart?basket=open" : "/cart");
 });
 
 router.post("/cart/remove/:cartKey", (req, res) => {
   const cart = getSessionCart(req);
   req.session.cart = cart.filter((entry) => entry.cartKey !== req.params.cartKey);
-  return res.redirect("/cart");
+  return res.redirect(req.body.returnToBasket === "1" ? "/cart?basket=open" : "/cart");
 });
 
 router.post("/cart/clear", (req, res) => {
@@ -1060,6 +1050,7 @@ router.get("/checkout", async (req, res) => {
     cart,
     subtotal,
     shippingOptions: activeShippingOptions(siteSettings),
+    selectedShipping: activeShippingOptions(siteSettings).some(option => option.name === req.query.shippingMethod) ? req.query.shippingMethod : "",
     checkoutToken: req.session.checkoutToken || (req.session.checkoutToken = crypto.randomBytes(32).toString("hex")),
     pricesUpdated: false
   });
