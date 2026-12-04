@@ -705,6 +705,8 @@ function productFormDataFromBody(body = {}, req = null) {
     videoUrl: req ? resolveUploadedOrBody(req, "videoFile", body.videoUrl) : body.videoUrl || "",
     stock: body.stock || 0,
     featured: toBoolean(body.featured),
+    bestSeller: toBoolean(body.bestSeller),
+    isNew: toBoolean(body.isNew),
     active: body.active === undefined ? true : toBoolean(body.active),
     outOfStock: toBoolean(body.outOfStock),
     hasVariants: toBoolean(body.hasVariants),
@@ -1107,6 +1109,8 @@ router.post("/products/new", requireAdmin, upload.any(), adminCsrf.afterMultipar
       videoUrl: formData.videoUrl || "",
       stock: toNumber(formData.stock, 0),
       featured: formData.featured,
+      bestSeller: formData.bestSeller,
+      isNew: formData.isNew,
       active: formData.active,
       outOfStock: formData.outOfStock,
       hasVariants: formData.hasVariants,
@@ -1268,6 +1272,8 @@ router.post("/products/:id/edit", requireAdmin, upload.any(), adminCsrf.afterMul
     existingProduct.videoUrl = formData.videoUrl || "";
     existingProduct.stock = toNumber(formData.stock, 0);
     existingProduct.featured = formData.featured;
+    existingProduct.bestSeller = formData.bestSeller;
+    existingProduct.isNew = formData.isNew;
     existingProduct.active = formData.active;
     existingProduct.outOfStock = formData.outOfStock;
     existingProduct.hasVariants = formData.hasVariants;

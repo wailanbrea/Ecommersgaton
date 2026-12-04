@@ -110,9 +110,10 @@
              <% const unavailable = isProductUnavailable && isProductUnavailable(product); %>
              <a href="/product/<%= product.slug %>" class="ref10-product-card">
                <div class="ref10-product-image">
-                 <% if (product.featured || index === 0 || unavailable || sPricing.hasOffer) { %>
+                 <% if (product.bestSeller || product.isNew || unavailable || sPricing.hasOffer) { %>
                    <div class="client-product-labels">
-                     <% if (product.featured || index === 0) { %><span class="ref10-product-badge"><%= product.featured ? 'Destacado' : 'Nuevo' %></span><% } %>
+                     <% if (product.bestSeller) { %><span class="ref10-product-badge">Best seller</span><% } %>
+                     <% if (product.isNew) { %><span class="ref10-product-badge">Nuevo</span><% } %>
                      <% if (unavailable) { %><span class="ref10-product-badge danger">Agotado</span><% } %>
                      <% if (sPricing.hasOffer) { %><span class="client-product-saving">Ahorras <%= formatCurrency(sPricing.regularPrice - sPricing.salePrice) %></span><% } %>
                    </div>

@@ -175,9 +175,10 @@
             <% const pPricing = resolveProductDisplayPricing(product); %>
             <a href="/product/<%= product.slug %>" class="ref10-product-card" data-jewelry-categories="<%= productCategoryIds(product).join(' ') %>">
               <div class="ref10-product-image">
-                <% if (product.featured || index === 0 || pPricing.hasOffer) { %>
+                <% if (product.bestSeller || product.isNew || pPricing.hasOffer) { %>
                   <div class="client-product-labels">
-                    <% if (product.featured || index === 0) { %><span class="ref10-product-badge">Best seller</span><% } %>
+                    <% if (product.bestSeller) { %><span class="ref10-product-badge">Best seller</span><% } %>
+                    <% if (product.isNew) { %><span class="ref10-product-badge">Nuevo</span><% } %>
                     <% if (pPricing.hasOffer) { %><span class="client-product-saving">Ahorras <%= formatCurrency(pPricing.regularPrice - pPricing.salePrice) %></span><% } %>
                   </div>
                 <% } %>
@@ -215,9 +216,10 @@
               <% const fragrancePricing = resolveProductDisplayPricing(product); %>
               <a href="/product/<%= product.slug %>" class="ref10-product-card ref10-dark-product-card">
                 <div class="ref10-product-image">
-                  <% if (index === 0 || fragrancePricing.hasOffer) { %>
+                  <% if (product.bestSeller || product.isNew || fragrancePricing.hasOffer) { %>
                     <div class="client-product-labels">
-                      <% if (index === 0) { %><span class="ref10-product-badge gold">Edición limitada</span><% } %>
+                      <% if (product.bestSeller) { %><span class="ref10-product-badge">Best seller</span><% } %>
+                      <% if (product.isNew) { %><span class="ref10-product-badge">Nuevo</span><% } %>
                       <% if (fragrancePricing.hasOffer) { %><span class="client-product-saving">Ahorras <%= formatCurrency(fragrancePricing.regularPrice - fragrancePricing.salePrice) %></span><% } %>
                     </div>
                   <% } %>

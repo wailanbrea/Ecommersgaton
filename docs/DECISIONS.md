@@ -1,5 +1,13 @@
 # Decisiones y plan de implementación
 
+## ADR-013 · Etiquetas comerciales independientes
+
+**Fecha:** 3 de diciembre de 2026. **Estado:** aprobada por el propietario para implementar y publicar tras pruebas.
+
+Las tarjetas mostraban etiquetas por posición y confundían «Destacado» con Best Seller. Se añaden `bestSeller` e `isNew` al payload JSON existente del producto, sin alterar el esquema ni ejecutar migraciones; ausencia equivale a falso. Las casillas son independientes entre sí y de `featured`, que conserva su orden y selección en portada. Las etiquetas se muestran en portada y catálogo únicamente cuando se marcan.
+
+Riesgos: productos existentes perderán las etiquetas automáticas que no representaban una selección real; el propietario debe marcar los que corresponda. Las tarjetas pueden mostrar ambas etiquetas y el ahorro simultáneamente. Rollback: revertir el código; los campos adicionales permanecen inertes en el payload y no afectan inventario ni precios.
+
 ## ADR-009 · Precio configurable y tipografía independiente por campo · Desplegada
 
 **Fecha:** 26 de noviembre de 2026. **Solicitud:** permitir que cada campo del configurador sea obligatorio u opcional y gratuito o de pago; ejemplo: pulsera a RD$1,290, grabado frontal incluido y grabado trasero opcional con recargo de RD$200. Cada cara conserva su selección tipográfica; el selector trasero aparece solo cuando se introduce texto trasero. **Estado:** aprobada por el usuario, implementada y desplegada a producción; código activo `4282cc7`.

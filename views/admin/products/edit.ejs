@@ -119,6 +119,14 @@
             <input type="checkbox" name="featured" <%= formData.featured ? "checked" : "" %>>
             <span class="text-sm text-stone-700">Destacado</span>
           </label>
+          <label class="inline-flex items-center gap-3">
+            <input type="checkbox" name="bestSeller" <%= formData.bestSeller ? "checked" : "" %>>
+            <span class="text-sm text-stone-700">Best Seller</span>
+          </label>
+          <label class="inline-flex items-center gap-3">
+            <input type="checkbox" name="isNew" <%= formData.isNew ? "checked" : "" %>>
+            <span class="text-sm text-stone-700">Nuevo</span>
+          </label>
 
           <label class="inline-flex items-center gap-3">
             <input type="checkbox" name="active" <%= formData.active ? "checked" : "" %>>

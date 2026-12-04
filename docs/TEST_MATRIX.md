@@ -1,5 +1,9 @@
 # Matriz de pruebas · F0
 
+## Etiquetas comerciales · 3 de diciembre de 2026
+
+`ADM-02 / WEB-02`: pruebas de render con las cuatro combinaciones de Best Seller y Nuevo, incluyendo producto destacado y primera posición; compilación de los formularios de alta y edición. Suite relacionada: 18 pruebas aprobadas. La persistencia completa mediante el panel queda pendiente de comprobación funcional; no se modificaron productos de producción para probar.
+
 ## Fecha especial editable · 3 de diciembre de 2026
 
 `WEB-06`: compilación de vistas y prueba de cuenta regresiva con reloj simulado: medianoche de Santo Domingo, día anterior, día del evento y regreso al calendario automático al vencer la fecha personalizada. La edición desde el panel aún no se ha comprobado en producción.
