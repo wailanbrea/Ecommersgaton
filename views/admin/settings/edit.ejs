@@ -184,6 +184,7 @@
             <div class="set-field">
               <label for="heroImageFile">Subir nueva imagen de portada (JPG, PNG, WEBP)</label>
               <input id="heroImageFile" type="file" name="heroImageFile" accept="image/jpeg,image/png,image/webp,image/gif" data-preview-target="heroImage">
+              <small>Recomendado: 1920 × 1080 px, horizontal. En celular puede recortarse; mantén lo importante en el centro.</small>
             </div>
             <div class="set-field">
               <label for="heroImageUrl">URL / ruta guardada</label>
@@ -270,17 +271,17 @@
           <div class="set-field">
             <label>Logo de portada (URL)</label>
             <input type="text" name="heroLogoUrl" value="<%= formData.heroLogoUrl || '' %>" placeholder="Vacío = usa el logo blanco oficial (/images/logo-gatondo-white.png)">
-            <small class="text-xs text-stone-500">Déjalo vacío para usar el logo blanco actualizado de la portada.</small>
+            <small class="text-xs text-stone-500">Déjalo vacío para usar el logo oficial. Si usas otro, se recomienda PNG transparente de unos 700 × 375 px.</small>
           </div>
           <div class="set-field">
             <label>Logo del pie (URL)</label>
             <input type="text" name="footerLogoUrl" value="<%= formData.footerLogoUrl || '' %>" placeholder="Vacío = usa el logo blanco oficial (/images/logo-gatondo-white.png)">
-            <small class="text-xs text-stone-500">Déjalo vacío para usar el logo blanco actualizado del pie de página.</small>
+            <small class="text-xs text-stone-500">Déjalo vacío para usar el logo oficial. Si usas otro, se recomienda PNG transparente de unos 700 × 375 px.</small>
           </div>
           <div class="set-field">
             <label>Logo del menú superior (URL opcional)</label>
             <input type="text" name="logoUrl" value="<%= formData.logoUrl || '' %>" placeholder="Vacío = usa el logo horizontal blanco oficial para fondo oscuro">
-            <small class="text-xs text-stone-500">Déjalo vacío para usar el logo horizontal a color de la barra superior.</small>
+            <small class="text-xs text-stone-500">Déjalo vacío para usar el logo oficial. Para una URL personalizada, usa un logo horizontal con fondo transparente y buena resolución.</small>
           </div>
           <div class="set-field">
             <label>Texto enlace de tarjetas</label>
@@ -350,6 +351,7 @@
             <div class="set-field">
               <label for="aboutImageFile">Subir nueva imagen</label>
               <input id="aboutImageFile" type="file" name="aboutImageFile" accept="image/jpeg,image/png,image/webp,image/gif" data-preview-target="aboutImage">
+              <small>Recomendado: 1200 × 1200 px, cuadrada, con el sujeto centrado; la imagen puede recortarse según la pantalla.</small>
             </div>
             <div class="set-field">
               <label for="aboutImageUrl">URL / ruta guardada</label>
@@ -503,6 +505,7 @@
                 </div>
                 <div class="set-field">
                   <label>Imagen de vista previa (opcional)</label>
+                  <small>Recomendado: 600 × 200 px, horizontal y con el texto centrado.</small>
                   <input type="hidden" name="fontPreviewImageUrl" value="<%= font.previewImageUrl || '' %>">
                   <input type="file" name="fontPreviewImageFile<%= index %>" accept="image/*" data-default-font-prefix="fontPreviewImageFile">
                   <% if (font.previewImageUrl) { %>
@@ -569,6 +572,7 @@
         </div>
         <div class="set-field">
           <label>Imagen de vista previa (opcional)</label>
+          <small>Recomendado: 600 × 200 px, horizontal y con el texto centrado.</small>
           <input type="hidden" name="fontPreviewImageUrl">
           <input type="file" name="fontPreviewImageFile0" accept="image/*" data-default-font-prefix="fontPreviewImageFile">
         </div>
