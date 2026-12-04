@@ -41,9 +41,9 @@
           <% cart.forEach(item => { %>
             <div class="bg-white border border-stone-200 rounded-3xl p-5 shadow-sm">
               <div class="grid grid-cols-1 md:grid-cols-[120px,1fr] gap-5">
-                <div class="aspect-square bg-stone-100 rounded-2xl overflow-hidden">
+                <div class="aspect-square rounded-2xl overflow-hidden" style="background: radial-gradient(ellipse at 20% 30%, #0a5468, #00323d 65%, #001e26);">
                   <% if (item.imageUrl) { %>
-                    <img src="<%= safePublicUrl(item.imageUrl) %>" alt="<%= item.productName %>" class="w-full h-full object-cover">
+                    <img src="<%= safePublicUrl(item.imageUrl) %>" alt="<%= item.productName %>" class="w-full h-full object-contain">
                   <% } else { %>
                     <div class="w-full h-full flex items-center justify-center text-stone-400 text-sm">Sin imagen</div>
                   <% } %>

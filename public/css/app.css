@@ -7361,6 +7361,12 @@ body.ref10-product-page .ref10-detail-main {width:min(100%,1560px);margin:0 auto
   }
 }
 
+.ref10-product-page .product-image-dialog-stage:not(.product-image-dialog-stage--bracelet-plate) {
+  background: radial-gradient(ellipse at 20% 30%, #0a5468, #00323d 65%, #001e26) !important;
+}
+.ref10-product-page .product-image-dialog-stage:not(.product-image-dialog-stage--bracelet-plate) > img {
+  object-fit: contain !important;
+}
 .ref10-product-page .product-personalization-form,
 .ref10-product-page .client-product-step {
   grid-template-columns: minmax(0, 1fr);
