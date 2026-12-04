@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= selectedCategory?.name || (isFragranceSection ? "Fragancias" : "Catálogo") %> | <%= siteSettings?.brandName || "GATON DO" %></title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="/css/app.css?v=carrito-entrega-1">
+  <link rel="stylesheet" href="/css/app.css?v=filtros-centrados-1">
 </head>
 <body class="ref10-body ref10-shop-page client-catalog">
   <%
@@ -78,22 +78,19 @@
               <option value="name" <%= currentSort === "name" ? "selected" : "" %>>Nombre A–Z</option>
             </select>
           </label>
-          <details class="client-catalog-extra" <%= currentGender ? "open" : "" %>>
-            <summary>Más filtros</summary>
-            <% if (fragranceSubcategories.length) { %>
-              <label>Subcategoría<select name="category">
-                <option value="<%= activeCategory %>">Todas</option>
-                <% for (const category of fragranceSubcategories) { %>
-                  <option value="<%= category.slug %>" <%= currentCategorySlug === category.slug ? "selected" : "" %>><%= t(category.name) %></option>
-                <% } %>
-              </select></label>
-            <% } %>
-            <label>Género<select name="gender">
-              <% for (const option of genderOptions) { %>
-                <option value="<%= option.value %>" <%= currentGender === option.value ? "selected" : "" %>><%= option.label %></option>
+          <% if (fragranceSubcategories.length) { %>
+            <label>Subcategoría<select name="category">
+              <option value="<%= activeCategory %>">Todas</option>
+              <% for (const category of fragranceSubcategories) { %>
+                <option value="<%= category.slug %>" <%= currentCategorySlug === category.slug ? "selected" : "" %>><%= t(category.name) %></option>
               <% } %>
             </select></label>
-          </details>
+          <% } %>
+          <label>Género<select name="gender">
+            <% for (const option of genderOptions) { %>
+              <option value="<%= option.value %>" <%= currentGender === option.value ? "selected" : "" %>><%= option.label %></option>
+            <% } %>
+          </select></label>
           <button class="ref10-btn ref10-btn-primary" type="submit"><%= siteSettings?.filterLabel || "Filtrar" %></button>
           <% if (currentQuery || currentSort || currentGender) { %>
             <a class="client-catalog-clear" href="<%= currentCategorySlug ? '/shop?category=' + encodeURIComponent(currentCategorySlug) : '/shop' %>"><%= siteSettings?.clearLabel || "Limpiar" %></a>
