@@ -6589,6 +6589,8 @@ body.ref10-product-page .ref10-detail-main {width:min(100%,1560px);margin:0 auto
 .client-faq details p { padding: 0 24px 20px; color: var(--ref10-muted); }
 
 @media (max-width: 600px) {
+  .client-home .ref10-hero { height: auto !important; }
+  .client-home .ref10-hero-content { padding-block: 32px 48px !important; transform: none !important; }
   .client-home .ref10-hero-actions { display: grid; max-width: 340px; margin-inline: auto; }
   .client-hero-benefits { flex-direction: column; }
   .client-season .ref10-container { display: grid; }
