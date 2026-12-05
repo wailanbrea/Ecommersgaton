@@ -162,6 +162,7 @@
           <div class="space-y-3">
             <label class="block text-sm font-medium text-stone-700">Imagen principal</label>
             <input type="file" name="mainImageFile" accept="image/jpeg,image/png,image/webp,image/gif" class="w-full rounded-xl border border-stone-300 px-4 py-3 bg-white">
+            <p class="text-xs text-stone-600">Recomendado: 1200 × 1200 px (1:1). JPG, PNG, WEBP o GIF; máximo 25 MiB por archivo.</p>
             <input type="text" name="mainImageUrl" value="<%= formData.mainImageUrl %>" placeholder="O pega/conserva una URL existente" class="w-full rounded-xl border border-stone-300 px-4 py-3">
             <% if (formData.mainImageUrl) { %>
               <div class="text-xs text-stone-500 break-all">Actual: <%= formData.mainImageUrl %></div>
@@ -171,6 +172,7 @@
           <div class="space-y-3">
             <label class="block text-sm font-medium text-stone-700">Video / GIF</label>
             <input type="file" name="videoFile" accept="video/mp4,video/webm,video/quicktime,image/gif" class="w-full rounded-xl border border-stone-300 px-4 py-3 bg-white">
+            <p class="text-xs text-stone-600">Recomendado: 1080 × 1080 px (1:1), 10–30 segundos. MP4, WEBM, MOV o GIF; máximo 25 MiB por archivo.</p>
             <input type="text" name="videoUrl" value="<%= formData.videoUrl %>" placeholder="O pega/conserva una URL existente" class="w-full rounded-xl border border-stone-300 px-4 py-3">
             <% if (formData.videoUrl) { %>
               <div class="text-xs text-stone-500 break-all">Actual: <%= formData.videoUrl %></div>
@@ -219,6 +221,7 @@
         <div class="mt-5 rounded-2xl border border-dashed border-stone-300 bg-stone-50 p-4">
           <label class="block text-sm font-medium text-stone-700 mb-2">Subir varias fotos / videos a la galería (frente, reverso, ángulos)</label>
           <input type="file" name="galleryFiles" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" class="w-full rounded-xl border border-stone-300 bg-white px-4 py-3">
+          <p class="text-xs text-stone-600 mt-2">Fotos: 1200 × 1200 px (1:1), JPG, PNG, WEBP o GIF. Videos: 1080 × 1080 px (1:1), 10–30 segundos, MP4, WEBM o MOV. Máximo 25 MiB por archivo.</p>
           <p class="text-xs text-stone-500 mt-2">Puedes seleccionar varias imágenes a la vez (por ejemplo, fotos de cada lado de la pieza); se agregarán sin borrar las existentes.</p>
         </div>
       </section>
@@ -274,6 +277,7 @@
                     <label class="block text-sm font-medium mb-2">Imagen de la variante</label>
                     <input type="hidden" name="variantImageUrl" value="<%= variant.imageUrl || '' %>">
                     <input type="file" name="variantImageFile<%= index %>" accept="image/*" data-upload-prefix="variantImageFile" class="w-full rounded-xl border border-stone-300 px-4 py-3 bg-white">
+                    <p class="text-xs text-stone-600">Recomendado: 1200 × 1200 px (1:1). JPG, PNG, WEBP o GIF; máximo 25 MiB.</p>
                     <% if (variant.imageUrl) { %>
                       <p class="text-xs text-stone-500 mt-2">Imagen actual: <%= variant.imageUrl %></p>
                     <% } %>
@@ -421,6 +425,7 @@
                     <label class="block text-sm font-medium mb-2">Archivo de fuente (.ttf, .otf, .woff2)</label>
                     <input type="hidden" name="fontFileUrl" value="<%= font.fontFileUrl || '' %>">
                     <input type="file" name="fontFile<%= index %>" accept=".ttf,.otf,.woff2,.woff" data-upload-prefix="fontFile" class="w-full rounded-xl border border-stone-300 px-4 py-3 bg-white">
+                    <p class="text-xs text-stone-600">Fuente TTF, OTF, WOFF o WOFF2; máximo 25 MiB.</p>
                     <% if (font.fontFileUrl) { %>
                       <p class="text-xs text-stone-500 mt-2">Fuente actual: <%= font.fontFileUrl %></p>
                     <% } %>
@@ -429,6 +434,7 @@
                     <label class="block text-sm font-medium mb-2">Imagen de vista previa (opcional)</label>
                     <input type="hidden" name="fontPreviewImageUrl" value="<%= font.previewImageUrl || '' %>">
                     <input type="file" name="fontPreviewImageFile<%= index %>" accept="image/*" data-upload-prefix="fontPreviewImageFile" class="w-full rounded-xl border border-stone-300 px-4 py-3 bg-white">
+                    <p class="text-xs text-stone-600">Recomendado: 600 × 200 px (3:1). JPG, PNG, WEBP o GIF; máximo 25 MiB.</p>
                     <% if (font.previewImageUrl) { %>
                       <p class="text-xs text-stone-500 mt-2">Imagen actual: <%= font.previewImageUrl %></p>
                     <% } %>
@@ -515,6 +521,7 @@
           <label class="block text-sm font-medium mb-2">Imagen de la variante</label>
           <input type="hidden" name="variantImageUrl">
           <input type="file" name="variantImageFile0" accept="image/*" data-upload-prefix="variantImageFile" class="w-full rounded-xl border border-stone-300 px-4 py-3 bg-white">
+          <p class="text-xs text-stone-600">Recomendado: 1200 × 1200 px (1:1). JPG, PNG, WEBP o GIF; máximo 25 MiB.</p>
         </div>
         <div>
           <label class="block text-sm font-medium mb-2">Estado</label>
@@ -598,11 +605,13 @@
           <label class="block text-sm font-medium mb-2">Archivo de fuente (.ttf, .otf, .woff2)</label>
           <input type="hidden" name="fontFileUrl">
           <input type="file" name="fontFile0" accept=".ttf,.otf,.woff2,.woff" data-upload-prefix="fontFile" class="w-full rounded-xl border border-stone-300 px-4 py-3 bg-white">
+          <p class="text-xs text-stone-600">Fuente TTF, OTF, WOFF o WOFF2; máximo 25 MiB.</p>
         </div>
         <div>
           <label class="block text-sm font-medium mb-2">Imagen de vista previa (opcional)</label>
           <input type="hidden" name="fontPreviewImageUrl">
           <input type="file" name="fontPreviewImageFile0" accept="image/*" data-upload-prefix="fontPreviewImageFile" class="w-full rounded-xl border border-stone-300 px-4 py-3 bg-white">
+          <p class="text-xs text-stone-600">Recomendado: 600 × 200 px (3:1). JPG, PNG, WEBP o GIF; máximo 25 MiB.</p>
         </div>
       </div>
     </div>

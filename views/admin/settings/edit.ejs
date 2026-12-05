@@ -184,7 +184,7 @@
             <div class="set-field">
               <label for="heroImageFile">Subir nueva imagen de portada (JPG, PNG, WEBP)</label>
               <input id="heroImageFile" type="file" name="heroImageFile" accept="image/jpeg,image/png,image/webp,image/gif" data-preview-target="heroImage">
-              <small>Recomendado: 1920 × 1080 px, horizontal. En celular puede recortarse; mantén lo importante en el centro.</small>
+              <small>Recomendado: 1920 × 1080 px (16:9), JPG, PNG, WEBP o GIF; máximo 25 MiB. En celular puede recortarse: mantén lo importante en el centro.</small>
             </div>
             <div class="set-field">
               <label for="heroImageUrl">URL / ruta guardada</label>
@@ -204,6 +204,7 @@
             <div class="set-field">
               <label for="heroVideoFile">Subir video o GIF (MP4, WEBM, MOV, GIF)</label>
               <input id="heroVideoFile" type="file" name="heroVideoFile" accept="video/mp4,video/webm,video/quicktime,image/gif">
+              <small>Recomendado: 1920 × 1080 px (16:9), 10–30 segundos. MP4, WEBM, MOV o GIF; máximo 25 MiB por archivo. En celular puede recortarse.</small>
             </div>
             <div class="set-field">
               <label for="heroVideoUrl">URL / ruta guardada</label>
@@ -351,7 +352,7 @@
             <div class="set-field">
               <label for="aboutImageFile">Subir nueva imagen</label>
               <input id="aboutImageFile" type="file" name="aboutImageFile" accept="image/jpeg,image/png,image/webp,image/gif" data-preview-target="aboutImage">
-              <small>Recomendado: 1200 × 1200 px, cuadrada, con el sujeto centrado; la imagen puede recortarse según la pantalla.</small>
+              <small>Recomendado: 1200 × 1200 px (1:1), JPG, PNG, WEBP o GIF; máximo 25 MiB. Mantén el sujeto centrado: puede recortarse según la pantalla.</small>
             </div>
             <div class="set-field">
               <label for="aboutImageUrl">URL / ruta guardada</label>
@@ -499,13 +500,14 @@
                   <label>Archivo de fuente (.ttf, .otf, .woff2)</label>
                   <input type="hidden" name="fontFileUrl" value="<%= font.fontFileUrl || '' %>">
                   <input type="file" name="fontFile<%= index %>" accept=".ttf,.otf,.woff2,.woff" data-default-font-prefix="fontFile">
+                  <small>Fuente TTF, OTF, WOFF o WOFF2; máximo 25 MiB.</small>
                   <% if (font.fontFileUrl) { %>
                     <p class="text-xs text-stone-500 break-all">Fuente actual: <%= font.fontFileUrl %></p>
                   <% } %>
                 </div>
                 <div class="set-field">
                   <label>Imagen de vista previa (opcional)</label>
-                  <small>Recomendado: 600 × 200 px, horizontal y con el texto centrado.</small>
+                  <small>Recomendado: 600 × 200 px (3:1), JPG, PNG, WEBP o GIF; máximo 25 MiB.</small>
                   <input type="hidden" name="fontPreviewImageUrl" value="<%= font.previewImageUrl || '' %>">
                   <input type="file" name="fontPreviewImageFile<%= index %>" accept="image/*" data-default-font-prefix="fontPreviewImageFile">
                   <% if (font.previewImageUrl) { %>
@@ -569,10 +571,11 @@
           <label>Archivo de fuente (.ttf, .otf, .woff2)</label>
           <input type="hidden" name="fontFileUrl">
           <input type="file" name="fontFile0" accept=".ttf,.otf,.woff2,.woff" data-default-font-prefix="fontFile">
+          <small>Fuente TTF, OTF, WOFF o WOFF2; máximo 25 MiB.</small>
         </div>
         <div class="set-field">
           <label>Imagen de vista previa (opcional)</label>
-          <small>Recomendado: 600 × 200 px, horizontal y con el texto centrado.</small>
+          <small>Recomendado: 600 × 200 px (3:1), JPG, PNG, WEBP o GIF; máximo 25 MiB.</small>
           <input type="hidden" name="fontPreviewImageUrl">
           <input type="file" name="fontPreviewImageFile0" accept="image/*" data-default-font-prefix="fontPreviewImageFile">
         </div>
