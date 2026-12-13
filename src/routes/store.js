@@ -476,16 +476,18 @@ router.get("/", async (req, res) => {
     return /fragancia|perfume|feromona/.test(normText(product.name || ""));
   }
 
-  const fragranceProducts = allActiveProducts.filter(isFragranceProduct).slice(0, 4);
-  const nonFragranceProducts = allActiveProducts.filter((p) => !isFragranceProduct(p));
+  const homePriorityScore = (p) => (p.isNew ? 4 : 0) + (p.featured ? 2 : 0) + (p.bestSeller ? 1 : 0);
+  const sortHomePriority = (list) => [...list].sort((a, b) => (homePriorityScore(b) - homePriorityScore(a)) || (new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()));
+  const fragranceProducts = sortHomePriority(allActiveProducts.filter(isFragranceProduct)).slice(0, 8);
+  const nonFragranceProducts = sortHomePriority(allActiveProducts.filter((p) => !isFragranceProduct(p)));
   const featuredJewelry = nonFragranceProducts.filter((p) => p.featured).slice(0, 8);
-  const jewelryProducts = (featuredJewelry.length ? featuredJewelry : nonFragranceProducts).slice(0, 8);
+  const jewelryProducts = nonFragranceProducts;
   const featuredProducts = featuredJewelry;
   const latestProducts = nonFragranceProducts.slice(0, 8);
 
   const publicCategories = categories.filter((category) => !isGenderCategory(category));
   const featuredCollectionCategories = publicCategories
-    .filter((category) => category.collectionFeatured && !category.parentId)
+    .filter((category) => category.collectionFeatured)
     .slice(0, 4);
   const preferredSlugs = ["collares", "brazaletes", "anillos", "fragancias", "personalizados"];
   const fallbackCollectionCategories = preferredSlugs

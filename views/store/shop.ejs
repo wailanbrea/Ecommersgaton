@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= selectedCategory?.name || (isFragranceSection ? "Fragancias" : "Catálogo") %> | <%= siteSettings?.brandName || "GATON DO" %></title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="/css/app.css?v=ahorro-sobre-imagen-1">
+  <link rel="stylesheet" href="/css/app.css?v=pdf-cambios-1">
+  <script src="/js/store-home-filters.js?v=2" defer></script>
 </head>
 <body class="ref10-body ref10-shop-page client-catalog">
   <%
@@ -106,29 +107,29 @@
            <% products.forEach((product, index) => { %>
              <% const sPricing = resolveProductDisplayPricing(product); %>
              <% const unavailable = isProductUnavailable && isProductUnavailable(product); %>
-             <a href="/product/<%= product.slug %>" class="ref10-product-card">
+             <article class="ref10-product-card"><a href="/product/<%= product.slug %>" class="ref10-product-card-media-link" aria-label="<%= t(product.name) %>">
                <div class="ref10-product-image">
                  <% if (product.bestSeller || product.isNew || unavailable || sPricing.hasOffer) { %>
                    <div class="client-product-labels">
-                     <% if (product.bestSeller) { %><span class="ref10-product-badge">Best seller</span><% } %>
+                     <% if (product.bestSeller) { %><span class="ref10-product-badge">Más vendido</span><% } %>
                      <% if (product.isNew) { %><span class="ref10-product-badge">Nuevo</span><% } %>
                      <% if (unavailable) { %><span class="ref10-product-badge danger">Agotado</span><% } %>
                      <% if (sPricing.hasOffer) { %><span class="client-product-saving">Ahorras <%= formatCurrency(sPricing.regularPrice - sPricing.salePrice) %></span><% } %>
                    </div>
                  <% } %>
                  <%- include("../partials/store-card-art", { imageForArt: product.mainImageUrl, categoriesForArt: inFragrances ? "fragancias" : `${categoryLabel(product)} ${product.name}` }) %>
-              </div>
+              </div></a>
               <div class="ref10-product-copy">
                 <small><%= t(categoryLabel(product)) %></small>
-                <h3><%= t(product.name) %></h3>
-                <% if (product.shortDescription) { %><p><%= t(product.shortDescription) %></p><% } %>
+                <a href="/product/<%= product.slug %>" class="client-card-title-link"><h3><%= t(product.name) %></h3></a>
+                <% if (product.shortDescription) { %><button type="button" class="client-desc-toggle" data-desc-toggle aria-expanded="false">Descripción</button><p class="client-card-desc" hidden><%= t(product.shortDescription) %></p><% } %>
                 <div class="ref10-product-bottom">
                   <% if (sPricing.hasOffer) { %><del><%= formatCurrency(sPricing.regularPrice) %></del><% } %>
                   <strong><%= formatCurrency(sPricing.salePrice) %></strong>
                 </div>
-                 <span class="ref10-btn client-card-action"><%= product.hasCustomization ? "Personalizar" : "Ver detalles" %></span>
+                 <a href="/product/<%= product.slug %>" class="ref10-btn client-card-action"><%= product.hasCustomization ? "Personalizar" : "Ver detalles" %></a>
               </div>
-            </a>
+            </article>
           <% }) %>
         </div>
       <% } %>

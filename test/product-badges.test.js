@@ -15,7 +15,7 @@ test("las etiquetas dependen de la selección y no de la posición ni de destaca
     const section = source.slice(start, source.indexOf(end, start));
     for (const [bestSeller, isNew] of [[false, false], [true, false], [false, true], [true, true]]) {
       const html = ejs.render(section, { product: { bestSeller, isNew, featured: true }, index: 0, unavailable: false, pPricing: {}, fragrancePricing: {}, sPricing: {}, formatCurrency: String });
-      assert.equal(html.includes("Best seller"), bestSeller);
+      assert.equal(html.includes("Más vendido"), bestSeller);
       assert.equal(html.includes("Nuevo"), isNew);
     }
   }

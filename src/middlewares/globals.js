@@ -17,9 +17,9 @@ const GENDER_WORDS = [
   "nina",
   "ninas",
   "niña",
-  "niñas",
-  "animal",
-  "animales"
+  "niñas"
+
+
 ];
 
 function normalizeComparable(value = "") {

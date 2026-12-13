@@ -4,15 +4,15 @@
       .replace(/&aacute;/g, "á").replace(/&eacute;/g, "é").replace(/&iacute;/g, "í").replace(/&oacute;/g, "ó").replace(/&uacute;/g, "ú")
       .replace(/&Aacute;/g, "Á").replace(/&Eacute;/g, "É").replace(/&Iacute;/g, "Í").replace(/&Oacute;/g, "Ó").replace(/&Uacute;/g, "Ú")
       .replace(/&ntilde;/g, "ñ").replace(/&Ntilde;/g, "Ñ").replace(/&amp;/g, "&")
-      .replace(/cat�logo/gi, "catálogo")
-      .replace(/colecci�n/gi, "colección")
-      .replace(/intenci�n/gi, "intención")
-      .replace(/dise�os/gi, "diseños")
-      .replace(/env�os/gi, "envíos")
-      .replace(/joyer�a/gi, "joyería")
-      .replace(/fraganc�as/gi, "fragancias")
-      .replace(/pa�s/gi, "país")
-      .replace(/pr�xima/gi, "próxima");
+      .replace(/catlogo/gi, "catálogo")
+      .replace(/coleccin/gi, "colección")
+      .replace(/intencin/gi, "intención")
+      .replace(/diseos/gi, "diseños")
+      .replace(/envos/gi, "envíos")
+      .replace(/joyera/gi, "joyería")
+      .replace(/fragancas/gi, "fragancias")
+      .replace(/pas/gi, "país")
+      .replace(/prxima/gi, "próxima");
   }
 
   function ref10Comparable(value = "") {
@@ -24,7 +24,7 @@
   }
 
   function ref10IsGender(value = "") {
-    return ["hombre", "hombres", "mujer", "mujeres", "nino", "ninos", "nina", "ninas", "animal", "animales", "ni@s", "nin@s"].includes(ref10Comparable(value));
+    return ["hombre", "hombres", "mujer", "mujeres", "nino", "ninos", "nina", "ninas", "ni@s", "nin@s"].includes(ref10Comparable(value));
   }
 
   const ref10Topbar = ref10Text(
@@ -35,8 +35,7 @@
   const ref10CategorySource = (typeof headerCategories !== "undefined" && headerCategories) || (typeof publicCategories !== "undefined" && publicCategories) || (typeof categories !== "undefined" && categories) || [];
   const ref10MenuCategories = ref10CategorySource
     .filter((category) => category && category.slug && category.active !== false)
-    .filter((category) => !ref10IsGender(category.slug) && !ref10IsGender(category.name))
-    ;
+    .filter((category) => !ref10IsGender(category.slug) && !ref10IsGender(category.name));
   const ref10PersonalizedCategory = ref10MenuCategories.find((category) =>
     ref10Comparable(category.slug) === "personalizados" || ref10Comparable(category.name) === "personalizados"
   );
@@ -57,17 +56,15 @@
   </div>
 
   <div class="ref10-nav ref10-nav-desktop">
-    <nav class="ref10-nav-side ref10-nav-left" aria-label="Navegación principal izquierda">
-      <a href="/#coleccion">Colección</a>
-      <a href="/#fragancias">Fragancias</a>
-      <a href="/#historia">Historia</a>
-    </nav>
-
-    <a href="/" class="ref10-logo-center" aria-label="GATON DO inicio">
+    <a href="/" class="ref10-logo-center ref10-logo-left" aria-label="GATON DO inicio">
       <img src="<%= ref10Logo %>" alt="<%= ref10Text(siteSettings?.brandName, 'GATON DO') %>">
     </a>
 
-    <nav class="ref10-nav-side ref10-nav-right" aria-label="Navegación principal derecha">
+    <nav class="ref10-nav-side ref10-nav-right" aria-label="Navegación principal">
+      <a href="/#coleccion">Colección</a>
+      <a href="/#fragancias">Fragancias</a>
+      <a href="<%= safePublicUrl(ref10PersonalizedUrl, '/shop?q=personalizado') %>">Personalizados</a>
+      <a href="/#historia">Historia</a>
       <a href="/#clientes">Clientes</a>
       <a href="/#contacto">Contacto</a>
       <a href="/shop" class="ref10-icon-link" aria-label="Buscar">
