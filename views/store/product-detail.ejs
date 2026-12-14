@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Anton&family=Dancing+Script&family=Great+Vibes&family=Life+Savers&family=Libre+Baskerville&family=Lobster&family=Roboto+Slab&family=Satisfy&display=swap">
-  <link rel="stylesheet" href="/css/app.css?v=v3-estructura-1">
-  <script src="/js/store-product-steps.js?v=2" defer></script>
+  <link rel="stylesheet" href="/css/app.css?v=v3-audio2-1">
+  <script src="/js/store-product-steps.js?v=3" defer></script>
   <style>
     .product-gallery-stage {
       aspect-ratio: 1 / 1 !important;
@@ -222,26 +222,46 @@
         </div>
 
         <%
-          const variantPhotos = (product.variants || []).map((variant, index) => ({
-            index,
-            url: safePublicUrl(variant.imageUrl),
-            label: variant.label || variant.attributes?.map(attribute => attribute.value).filter(Boolean).join(" · ") || variant.optionValue || `Variante ${index + 1}`,
-            available: !isVariantUnavailable(variant)
-          })).filter(photo => photo.url && photo.available);
+          const variantPhotos = (product.variants || []).map((variant, index) => {
+            const fullLabel = variant.label || variant.attributes?.map(attribute => attribute.value).filter(Boolean).join(" · ") || variant.optionValue || `Variante ${index + 1}`;
+            const shortLabel = variant.attributes?.[0]?.value || variant.optionValue || fullLabel.split("·")[0].trim() || fullLabel;
+            return {
+              index,
+              url: safePublicUrl(variant.imageUrl),
+              label: fullLabel,
+              shortLabel,
+              available: !isVariantUnavailable(variant)
+            };
+          }).filter(photo => photo.url && photo.available);
           const variantPhotoUrls = new Set(variantPhotos.map(photo => photo.url));
+          const examplePhotos = [];
+          for (const image of (product.gallery || []).filter(item => item.type === "image").map(item => item.url)) {
+            const url = safePublicUrl(image);
+            if (url && !variantPhotoUrls.has(url) && !examplePhotos.includes(url)) examplePhotos.push(url);
+          }
           const galleryPhotos = new Set();
-          for (const image of [defaultImage, ...(product.gallery || []).filter(item => item.type === "image").map(item => item.url)]) {
+          for (const image of [defaultImage, ...examplePhotos]) {
             const url = safePublicUrl(image);
             if (url && !variantPhotoUrls.has(url)) galleryPhotos.add(url);
           }
+          const activeVariantPhoto = variantPhotos.find(p => p.index === defaultVariantIndex) || variantPhotos[0];
         %>
-        <% if (variantPhotos.length || galleryPhotos.size) { %>
-          <div class="product-gallery-thumbnails" aria-label="Imágenes del producto">
+        <% if (variantPhotos.length) { %>
+          <div class="product-variant-thumbs-head">
+            <strong>Elige tu modelo</strong>
+            <span id="activeVariantModelName" aria-live="polite"><%= activeVariantPhoto ? activeVariantPhoto.shortLabel : '' %></span>
+          </div>
+          <div class="product-gallery-thumbnails is-variant-models" aria-label="Imágenes del producto">
             <% for (const photo of variantPhotos) { const active = photo.index === defaultVariantIndex; %>
-              <button type="button" class="thumb-btn<%= active ? ' is-active' : '' %>" data-image="<%= safePublicUrl(photo.url) %>" data-variant-photo="<%= photo.index %>" title="<%= photo.label %>" aria-label="Seleccionar <%= photo.label %>" aria-pressed="<%= active %>">
+              <button type="button" class="thumb-btn thumb-btn--variant<%= active ? ' is-active' : '' %>" data-image="<%= safePublicUrl(photo.url) %>" data-variant-photo="<%= photo.index %>" data-variant-label="<%= photo.shortLabel %>" title="<%= photo.label %>" aria-label="Seleccionar <%= photo.label %>" aria-pressed="<%= active %>">
                 <img src="<%= safePublicUrl(photo.url) %>" alt="">
+                <span class="thumb-variant-name"><%= photo.shortLabel %></span>
+                <span class="thumb-variant-check" aria-hidden="true">✓</span>
               </button>
             <% } %>
+          </div>
+        <% } else if (galleryPhotos.size) { %>
+          <div class="product-gallery-thumbnails" aria-label="Imágenes del producto">
             <% for (const [index, url] of Array.from(galleryPhotos).entries()) { const active = url === safePublicUrl(defaultImage); %>
               <button type="button" class="thumb-btn<%= active ? ' is-active' : '' %>" data-image="<%= safePublicUrl(url) %>" aria-label="Ver imagen <%= index + 1 %> de <%= product.name %>" aria-pressed="<%= active %>">
                 <img src="<%= safePublicUrl(url) %>" alt="">
@@ -257,12 +277,20 @@
           </details>
         <% } %>
 
-        <% if (product.videoUrl) { %>
+        <% if (product.videoUrl || examplePhotos.length) { %>
           <div class="product-media-extra">
-            <button type="button" class="product-media-btn" data-open-product-video>
-              <span class="product-media-play" aria-hidden="true">▶</span>
-              <span><strong>Video del producto</strong><small>Ver detalles en movimiento</small></span>
-            </button>
+            <% if (examplePhotos.length) { %>
+              <button type="button" class="product-media-btn" data-open-product-examples>
+                <img src="<%= safePublicUrl(examplePhotos[0]) %>" alt="" class="product-media-btn-thumb">
+                <span><strong>Ejemplos de grabado</strong><small><%= examplePhotos.length %> <%= examplePhotos.length === 1 ? 'foto de muestra' : 'fotos de muestra' %></small></span>
+              </button>
+            <% } %>
+            <% if (product.videoUrl) { %>
+              <button type="button" class="product-media-btn" data-open-product-video>
+                <span class="product-media-play" aria-hidden="true">▶</span>
+                <span><strong>Video del producto</strong><small>Ver detalles en movimiento</small></span>
+              </button>
+            <% } %>
           </div>
         <% } %>
 
@@ -387,52 +415,50 @@
                     </div>
 
                     <% if (engraving.fonts.length) { %>
-                      <fieldset class="product-customization-group product-font-group" data-font-group-for="<%= field.inputName %>">
-                        <legend>Tipografía · <%= field.label %></legend>
-                        <div class="product-font-options" id="fontPicker-<%= index %>">
-                          <% engraving.fonts.forEach(function(font, fontIndex) { %>
-                            <label class="product-font-option">
-                              <input type="radio" name="<%= field.fontInputName %>" value="<%= font.name %>" class="font-option" data-font-for="<%= index %>" data-preview-style="<%= font.sampleStyle %>" data-custom-font-family="<%= font.customFontFamily || '' %>" <%= fontIndex === 0 ? 'checked' : '' %>>
-                              <% if (font.previewImageUrl) { %><img src="<%= safePublicUrl(font.previewImageUrl) %>" alt=""><% } else { %><span class="product-font-sample product-font-sample--<%= font.sampleStyle %>" <% if (font.customFontFamily) { %>style="font-family: '<%= font.customFontFamily %>', Georgia, serif;"<% } %> aria-hidden="true"><%= font.previewText || 'Aa' %></span><% } %>
-                              <span><%= font.name %></span>
-                            </label>
-                          <% }) %>
-                        </div>
-                      </fieldset>
-                    <% } %>
-                    <% if (engraving.photoPerField && field.allowPhoto) { %>
-                      <% const fieldPhotoId = 'customizationPhoto-' + index; %>
-                      <div class="mt-3" data-photo-dropzone>
-                        <label for="<%= fieldPhotoId %>" class="block text-sm font-medium text-stone-700 mb-2">Imagen · <%= field.label %> <span class="text-stone-500 font-normal">(opcional)</span></label>
-                        <div class="gaton-dropzone">
-                          <input id="<%= fieldPhotoId %>" type="file" name="<%= field.photoInputName %>" accept="image/jpeg,image/png,image/webp" class="gaton-dropzone-input" data-dropzone-input>
-                          <label for="<%= fieldPhotoId %>" class="gaton-dropzone-btn">Añadir archivo</label>
-                          <div class="gaton-dropzone-preview" data-dropzone-preview hidden>
-                            <img src="" alt="Vista previa" data-dropzone-img>
-                            <span data-dropzone-name></span>
-                            <button type="button" class="gaton-dropzone-clear" data-dropzone-clear aria-label="Quitar imagen">×</button>
-                          </div>
-                        </div>
-                        <p class="gaton-dropzone-note">No grabamos imágenes de baja calidad, en blanco y negro o pixeladas.</p>
-                      </div>
+                      <input type="hidden" name="<%= field.fontInputName %>" value="<%= engraving.fonts[0].name %>" data-synced-font-input>
                     <% } %>
                     <% if (isOptionalExtra) { %></div><% } %>
                   </div>
                 <% }) %>
+
+                <% if (engraving.fonts.length) { %>
+                  <fieldset class="product-customization-group product-font-group" data-font-group-global data-font-group-for="<%= engraving.fields[0]?.inputName || 'engraving_0' %>">
+                    <legend>Tipografía para tu grabado</legend>
+                    <div class="product-font-options" id="fontPicker-0">
+                      <% engraving.fonts.forEach(function(font, fontIndex) { %>
+                        <label class="product-font-option">
+                          <input type="radio" name="_selectedEngravingFont" value="<%= font.name %>" class="font-option" data-font-global="true" data-preview-style="<%= font.sampleStyle %>" data-custom-font-family="<%= font.customFontFamily || '' %>" <%= fontIndex === 0 ? 'checked' : '' %>>
+                          <% if (font.previewImageUrl) { %><img src="<%= safePublicUrl(font.previewImageUrl) %>" alt=""><% } else { %><span class="product-font-sample product-font-sample--<%= font.sampleStyle %>" <% if (font.customFontFamily) { %>style="font-family: '<%= font.customFontFamily %>', Georgia, serif;"<% } %> aria-hidden="true"><%= font.previewText || 'Aa' %></span><% } %>
+                          <span><%= font.name %></span>
+                        </label>
+                      <% }) %>
+                    </div>
+                  </fieldset>
+                <% } %>
               </fieldset>
             <% } %>
 
-            <% if (engraving.photo && !engraving.photoPerField) { %>
-              <div class="product-customization-field" data-photo-dropzone>
-                <label for="customizationPhoto">Imagen <span class="text-stone-500 font-normal">(opcional)</span></label>
+            <%
+              const photoSlots = engraving.photo
+                ? (engraving.photoPerField
+                    ? engraving.fields.filter(f => f.allowPhoto).map(f => ({ name: f.photoInputName, label: f.label }))
+                    : [{ name: "customizationPhoto", label: "Imagen" }])
+                : [];
+            %>
+            <% if (photoSlots.length) { %>
+              <div class="product-customization-field" data-unified-photo-zone>
+                <label for="unifiedPhotoPicker">
+                  <%= photoSlots.length > 1 ? ('Imágenes para grabar (hasta ' + photoSlots.length + ' archivos)') : 'Imagen para grabar' %>
+                  <span class="text-stone-500 font-normal"> (opcional)</span>
+                </label>
                 <div class="gaton-dropzone">
-                  <input id="customizationPhoto" type="file" name="customizationPhoto" accept="image/jpeg,image/png,image/webp" class="gaton-dropzone-input" data-dropzone-input>
-                  <label for="customizationPhoto" class="gaton-dropzone-btn">Añadir archivo</label>
-                  <div class="gaton-dropzone-preview" data-dropzone-preview hidden>
-                    <img src="" alt="Vista previa" data-dropzone-img>
-                    <span data-dropzone-name></span>
-                    <button type="button" class="gaton-dropzone-clear" data-dropzone-clear aria-label="Quitar imagen">×</button>
-                  </div>
+                  <input id="unifiedPhotoPicker" type="file" <%= photoSlots.length > 1 ? 'multiple' : '' %> accept="image/jpeg,image/png,image/webp" class="gaton-dropzone-input" data-unified-photo-input data-max-files="<%= photoSlots.length %>">
+                  <% photoSlots.forEach(function(slot, slotIdx) { %>
+                    <input type="file" name="<%= slot.name %>" accept="image/jpeg,image/png,image/webp" class="gaton-dropzone-input" data-photo-slot data-slot-label="<%= slot.label %>" tabindex="-1" aria-hidden="true">
+                  <% }) %>
+                  <label for="unifiedPhotoPicker" class="gaton-dropzone-btn">Añadir archivo<%= photoSlots.length > 1 ? 's' : '' %></label>
+                  <div class="gaton-dropzone-list" data-unified-photo-list hidden></div>
+                  <p class="gaton-dropzone-error" data-unified-photo-error role="alert"></p>
                 </div>
                 <p class="gaton-dropzone-note">No grabamos imágenes de baja calidad, en blanco y negro o pixeladas.</p>
               </div>
@@ -497,6 +523,20 @@
           <button type="button" class="product-video-dialog-close" data-close-product-video aria-label="Cerrar video">×</button>
         </div>
         <video controls playsinline id="productVideoPlayer" class="product-video-player"><source src="<%= safePublicUrl(product.videoUrl) %>"></video>
+      </dialog>
+    <% } %>
+
+    <% if (examplePhotos.length) { %>
+      <dialog class="product-video-dialog product-examples-dialog" id="productExamplesDialog" aria-label="Ejemplos de grabado de <%= product.name %>">
+        <div class="product-video-dialog-head">
+          <strong>Ejemplos de grabado</strong>
+          <button type="button" class="product-video-dialog-close" data-close-product-examples aria-label="Cerrar ejemplos">×</button>
+        </div>
+        <div class="product-examples-grid">
+          <% examplePhotos.forEach(function(url, idx) { %>
+            <img src="<%= safePublicUrl(url) %>" alt="Ejemplo de grabado <%= idx + 1 %> de <%= product.name %>" loading="lazy">
+          <% }) %>
+        </div>
       </dialog>
     <% } %>
 
@@ -710,7 +750,7 @@
 
       function updateEngravingPreviews() {
         customizationInputs.forEach(function (input, index) {
-          const selectedFont = document.querySelector('.font-option[data-font-for="' + index + '"]:checked');
+          const selectedFont = document.querySelector('.font-option[data-font-for="' + index + '"]:checked') || document.querySelector('.font-option[data-font-global]:checked');
           const previewStyle = selectedFont?.dataset.previewStyle || "serif";
           const safeStyle = /^[a-z0-9-]{1,40}$/i.test(previewStyle) ? previewStyle : "serif";
           const customFamily = selectedFont?.dataset.customFontFamily || "";
@@ -739,7 +779,7 @@
           const label = input.dataset.label || "Dato";
           if (value) {
             parts.push(label + ": " + value);
-            const selectedFont = document.querySelector('.font-option[data-font-for="' + index + '"]:checked');
+            const selectedFont = document.querySelector('.font-option[data-font-for="' + index + '"]:checked') || document.querySelector('.font-option[data-font-global]:checked');
             if (selectedFont) parts.push("Tipografía " + label + ": " + selectedFont.value);
           }
         });

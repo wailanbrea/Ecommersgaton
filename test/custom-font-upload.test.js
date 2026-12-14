@@ -115,9 +115,10 @@ test("product-detail.ejs emite @font-face y muestra selector de tipografía visi
   assert.match(html, /url\('\/uploads\/fonts\/mi-fuente-1\.woff2'\)/);
   assert.match(html, /data-custom-font-family="gaton-custom-font-0"/);
   assert.doesNotMatch(html, /Desactivada/);
-  assert.match(html, /data-font-group-for="engraving_0">/);
-  assert.match(html, /data-font-group-for="engraving_1">/);
-  assert.doesNotMatch(html, /data-font-group-for="engraving_1"\s+hidden/);
+  assert.match(html, /data-font-group-global/);
+  assert.match(html, /name="engravingFont_0"/);
+  assert.match(html, /name="engravingFont_1"/);
+  assert.doesNotMatch(html, /data-font-group-for="engraving_1"/);
 });
 
 test("engravingOptions y product-detail.ejs soportan 1 imagen por lado o 1 imagen general con boton Añadir archivo", () => {

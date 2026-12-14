@@ -1,5 +1,5 @@
 (() => {
-  // 1. Optional engraving side switches (e.g. Grabado Interior / Lados 2-4)
+  // 1. Optional engraving side switches (e.g. Reverso / Grabado Interior / Lados 2-4)
   document.querySelectorAll("[data-optional-side-toggle]").forEach((toggle) => {
     const container = toggle.closest("[data-optional-side]");
     const body = container?.querySelector("[data-optional-side-body]");
@@ -14,17 +14,99 @@
             input.dispatchEvent(new Event("input", { bubbles: true }));
           }
         });
-        body.querySelectorAll("[data-dropzone-clear]").forEach((btn) => {
-          const preview = btn.closest("[data-photo-dropzone]")?.querySelector("[data-dropzone-preview]");
-          if (preview && !preview.hidden) btn.click();
-        });
       }
     };
     toggle.addEventListener("change", sync);
     sync();
   });
 
-  // 2. Compact Video Modal
+  // 2. Single global font selector -> sync hidden per-field font inputs
+  const globalFontRadios = document.querySelectorAll(".font-option[data-font-global]");
+  const syncedFontInputs = document.querySelectorAll("input[data-synced-font-input]");
+  if (globalFontRadios.length && syncedFontInputs.length) {
+    const syncFonts = () => {
+      const checked = document.querySelector(".font-option[data-font-global]:checked");
+      if (!checked) return;
+      syncedFontInputs.forEach((hiddenInput) => {
+        hiddenInput.value = checked.value;
+      });
+    };
+    globalFontRadios.forEach((radio) => radio.addEventListener("change", syncFonts));
+    syncFonts();
+  }
+
+  // 3. Unified multi-file photo uploader -> sync to hidden real file slots
+  document.querySelectorAll("[data-unified-photo-zone]").forEach((zone) => {
+    const picker = zone.querySelector("[data-unified-photo-input]");
+    const listEl = zone.querySelector("[data-unified-photo-list]");
+    const errEl = zone.querySelector("[data-unified-photo-error]");
+    const slots = [...zone.querySelectorAll("input[data-photo-slot]")];
+    const maxFiles = Math.max(1, Number(picker?.dataset.maxFiles || slots.length || 1));
+    if (!picker || !listEl || !slots.length) return;
+
+    let selectedFiles = [];
+
+    function syncSlotsAndRender() {
+      // Populate hidden real file inputs via DataTransfer
+      slots.forEach((slot, idx) => {
+        const dt = new DataTransfer();
+        if (selectedFiles[idx]) dt.items.add(selectedFiles[idx]);
+        slot.files = dt.files;
+      });
+
+      listEl.replaceChildren();
+      listEl.hidden = selectedFiles.length === 0;
+      selectedFiles.forEach((file, idx) => {
+        const row = document.createElement("div");
+        row.className = "gaton-dropzone-preview";
+        const img = document.createElement("img");
+        img.alt = "Vista previa";
+        img.src = URL.createObjectURL(file);
+        const name = document.createElement("span");
+        const slotLabel = slots[idx]?.dataset.slotLabel;
+        name.textContent = slotLabel && maxFiles > 1 ? `${slotLabel}: ${file.name}` : file.name;
+        const rm = document.createElement("button");
+        rm.type = "button";
+        rm.className = "gaton-dropzone-clear";
+        rm.setAttribute("aria-label", "Quitar imagen");
+        rm.textContent = "×";
+        rm.addEventListener("click", () => {
+          URL.revokeObjectURL(img.src);
+          selectedFiles.splice(idx, 1);
+          if (errEl) errEl.textContent = "";
+          syncSlotsAndRender();
+        });
+        row.append(img, name, rm);
+        listEl.append(row);
+      });
+    }
+
+    picker.addEventListener("change", () => {
+      const incoming = [...(picker.files || [])];
+      picker.value = "";
+      if (!incoming.length) return;
+      if (errEl) errEl.textContent = "";
+
+      for (const file of incoming) {
+        if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) {
+          if (errEl) errEl.textContent = "Solo se permiten imágenes JPG, PNG o WEBP.";
+          continue;
+        }
+        if (selectedFiles.length >= maxFiles) {
+          if (maxFiles === 1) {
+            selectedFiles = [file];
+          } else if (errEl) {
+            errEl.textContent = `Puedes cargar hasta ${maxFiles} imágenes para esta pieza.`;
+          }
+          break;
+        }
+        selectedFiles.push(file);
+      }
+      syncSlotsAndRender();
+    });
+  });
+
+  // 4. Compact Video Modal & Examples Modal
   const videoOpen = document.querySelector("[data-open-product-video]");
   const videoDialog = document.getElementById("productVideoDialog");
   const videoClose = document.querySelector("[data-close-product-video]");
@@ -40,7 +122,29 @@
     videoDialog.addEventListener("close", () => { if (videoPlayer) videoPlayer.pause(); });
   }
 
-  // 3. Collapsible "Deja tu opinión" review form toggle
+  const examplesOpen = document.querySelector("[data-open-product-examples]");
+  const examplesDialog = document.getElementById("productExamplesDialog");
+  const examplesClose = document.querySelector("[data-close-product-examples]");
+  if (examplesOpen && examplesDialog) {
+    examplesOpen.addEventListener("click", () => examplesDialog.showModal());
+    if (examplesClose) examplesClose.addEventListener("click", () => examplesDialog.close());
+    examplesDialog.addEventListener("click", (e) => { if (e.target === examplesDialog) examplesDialog.close(); });
+  }
+
+  // 5. Sync active variant label above variant thumbnails
+  const activeModelLabel = document.getElementById("activeVariantModelName");
+  if (activeModelLabel) {
+    const updateActiveLabel = () => {
+      const activeThumb = document.querySelector(".thumb-btn.is-active[data-variant-label]");
+      if (activeThumb) activeModelLabel.textContent = activeThumb.dataset.variantLabel;
+    };
+    document.addEventListener("click", (e) => {
+      if (e.target.closest(".thumb-btn, .variant-btn")) setTimeout(updateActiveLabel, 0);
+    });
+    updateActiveLabel();
+  }
+
+  // 6. Collapsible "Deja tu opinión" review form toggle
   const reviewToggle = document.querySelector("[data-toggle-review-form]");
   const reviewWrap = document.getElementById("productReviewFormWrap");
   if (reviewToggle && reviewWrap) {
@@ -53,7 +157,7 @@
     });
   }
 
-  // 4. Multi-step customization flow (synced with single top stepper)
+  // 7. Multi-step customization flow (synced with single top stepper)
   const form = document.querySelector("[data-product-steps]");
   if (!form) return;
 
@@ -83,14 +187,21 @@
       const selection = group.querySelector(".active-variant");
       if (selection) addReviewItem(group.querySelector("legend").textContent, selection.textContent.trim());
     });
+    const globalFont = form.querySelector(".font-option[data-font-global]:checked");
+    let hasEngravingText = false;
     form.querySelectorAll(".customization-input").forEach((input) => {
       if (!input.value.trim()) return;
-      const font = input.closest(".product-customization-field")?.querySelector(".font-option:checked");
+      hasEngravingText = true;
+      const localFont = input.closest(".product-customization-field")?.querySelector(".font-option:checked");
+      const font = localFont || globalFont;
       addReviewItem(input.dataset.label, font ? `${input.value} · ${font.value}` : input.value);
     });
-    form.querySelectorAll("input[type=file]").forEach((input) => {
+    if (!hasEngravingText && globalFont && form.querySelectorAll(".customization-input").length) {
+      // no text entered yet
+    }
+    form.querySelectorAll("input[type=file][data-photo-slot], input[type=file][data-dropzone-input]").forEach((input) => {
       if (input.files && input.files.length) {
-        const labelText = input.labels?.[0]?.textContent?.trim() || "Imagen";
+        const labelText = input.dataset.slotLabel || input.labels?.[0]?.textContent?.trim() || "Imagen";
         addReviewItem(labelText, input.files[0].name);
       }
     });
