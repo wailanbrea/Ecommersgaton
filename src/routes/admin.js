@@ -3,6 +3,7 @@ const path = require("path");
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const multer = require("multer");
+const sharp = require("sharp");
 const AdminUser = require("../models/AdminUser");
 const Product = require("../models/Product");
 const Category = require("../models/Category");
@@ -123,6 +124,31 @@ const upload = multer({
     return cb(null, true);
   }
 });
+
+async function optimizeUploadedImages(req, _res, next) {
+  const files = Array.isArray(req.files) ? req.files : [];
+  for (const file of files) {
+    const mime = String(file?.mimetype || "").toLowerCase();
+    if (!file?.path || !["image/png", "image/jpeg", "image/webp"].includes(mime)) continue;
+    try {
+      const pipeline = sharp(file.path, { failOn: "none" })
+        .rotate()
+        .resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true });
+      const buffer = mime === "image/png"
+        ? await pipeline.png({ compressionLevel: 9, palette: true, quality: 85 }).toBuffer()
+        : mime === "image/webp"
+          ? await pipeline.webp({ quality: 82 }).toBuffer()
+          : await pipeline.jpeg({ quality: 82, mozjpeg: true }).toBuffer();
+      if (buffer.length > 0 && buffer.length < file.size) {
+        fs.writeFileSync(file.path, buffer);
+        file.size = buffer.length;
+      }
+    } catch (_err) {
+      // Keep original uploaded file if optimization fails
+    }
+  }
+  return next();
+}
 
 function uploadedFilePath(file) {
   if (!file) return "";
@@ -840,7 +866,7 @@ router.get("/categories/new", requireAdmin, async (req, res) => {
   });
 });
 
-router.post("/categories/new", requireAdmin, upload.any(), adminCsrf.afterMultipart, async (req, res) => {
+router.post("/categories/new", requireAdmin, upload.any(), optimizeUploadedImages, adminCsrf.afterMultipart, async (req, res) => {
   try {
     const {
       name,
@@ -930,7 +956,7 @@ router.get("/categories/:id/edit", requireAdmin, async (req, res) => {
   });
 });
 
-router.post("/categories/:id/edit", requireAdmin, upload.any(), adminCsrf.afterMultipart, async (req, res) => {
+router.post("/categories/:id/edit", requireAdmin, upload.any(), optimizeUploadedImages, adminCsrf.afterMultipart, async (req, res) => {
   try {
     const existingCategory = await Category.findById(req.params.id);
 
@@ -1065,7 +1091,7 @@ router.get("/products/new", requireAdmin, async (req, res) => {
   });
 });
 
-router.post("/products/new", requireAdmin, upload.any(), adminCsrf.afterMultipart, async (req, res) => {
+router.post("/products/new", requireAdmin, upload.any(), optimizeUploadedImages, adminCsrf.afterMultipart, async (req, res) => {
   try {
     const formData = productFormDataFromBody(req.body, req)
     const allCategories = await Category.find().sort({ sortOrder: 1, name: 1 }).lean();
@@ -1226,7 +1252,7 @@ router.get("/products/:id/edit", requireAdmin, async (req, res) => {
   });
 });
 
-router.post("/products/:id/edit", requireAdmin, upload.any(), adminCsrf.afterMultipart, async (req, res) => {
+router.post("/products/:id/edit", requireAdmin, upload.any(), optimizeUploadedImages, adminCsrf.afterMultipart, async (req, res) => {
   try {
     const existingProduct = await Product.findById(req.params.id);
     const allCategories = await Category.find().sort({ sortOrder: 1, name: 1 }).lean();
@@ -1445,7 +1471,7 @@ router.get("/settings", requireAdmin, async (req, res) => {
   });
 });
 
-router.post("/settings", requireAdmin, upload.any(), adminCsrf.afterMultipart, async (req, res) => {
+router.post("/settings", requireAdmin, upload.any(), optimizeUploadedImages, adminCsrf.afterMultipart, async (req, res) => {
   try {
     const formData = settingsFormDataFromBody(req.body, req);
     if (req.body.faqPresent && (formData.faqItems.length > 30 || formData.faqItems.some(item => !item.question || !item.answer))) {

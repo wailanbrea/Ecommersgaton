@@ -8525,6 +8525,40 @@ body.ref10-body {
   margin: 4px 0 0;
 }
 
+/* QA fixes: marquesina pausada sin cortes, ocultar línea vertical dorada en móvil y aire en botón WhatsApp */
+.client-home:not(.client-motion-enabled) :is(.ref10-topbar-track, .ref10-marquee-track) {
+  animation: none !important;
+  transform: none !important;
+  width: 100% !important;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding-inline: 12px;
+  text-align: center;
+}
+.client-home:not(.client-motion-enabled) .ref10-topbar-track span:nth-child(n+2),
+.client-home:not(.client-motion-enabled) .ref10-marquee-track > :nth-child(n+9) {
+  display: none;
+}
+.client-home:not(.client-motion-enabled) .ref10-marquee-band {
+  height: auto !important;
+  min-height: 48px;
+  padding-block: 10px;
+}
+@media (max-width: 760px) {
+  .client-hero-cue {
+    display: none !important;
+  }
+  .ref10-body .client-whatsapp-float {
+    inset-inline-end: max(16px, env(safe-area-inset-right, 0px)) !important;
+    inset-block-end: max(16px, env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .ref10-product-page .client-whatsapp-float {
+    right: 16px !important;
+    bottom: 82px !important;
+  }
+}
+
 @media (max-width: 760px) {
   .client-home .ref10-collection-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 }

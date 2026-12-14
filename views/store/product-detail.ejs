@@ -11,7 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Anton&family=Dancing+Script&family=Great+Vibes&family=Life+Savers&family=Libre+Baskerville&family=Lobster&family=Roboto+Slab&family=Satisfy&display=swap">
-  <link rel="stylesheet" href="/css/app.css?v=v3-audio2-1">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="/css/app.css?v=qa-fixes-1">
   <script src="/js/store-product-steps.js?v=3" defer></script>
   <style>
     .product-gallery-stage {
@@ -198,7 +199,8 @@
             <span id="productCompareAt" class="product-detail-compare <%= defaultCompareAt && defaultCompareAt > defaultPrice ? '' : 'hidden' %>">RD$ <%= Number(defaultCompareAt || 0).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></span>
           </div>
         </div>
-        <% if (product.shortDescription) { %><p class="product-detail-short-description"><%= product.shortDescription %></p><% } %>
+        <% const dt = (v) => (typeof displayText === 'function' ? displayText(v) : String(v || '').replace(/\*\*([^*\n]+)\*\*/g, '$1')); %>
+        <% if (product.shortDescription) { %><p class="product-detail-short-description"><%= dt(product.shortDescription) %></p><% } %>
         <% if (engraving.fields.length) { %><p class="product-price-breakdown" id="productPriceBreakdown">Precio base <span id="productBasePriceText">RD$ <%= Number(defaultPrice || 0).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></span> · Personalización adicional <span id="productCustomizationSurcharge">RD$ 0.00</span></p><% } %>
         <div class="product-v3-meta-row">
           <a class="product-reviews-jump" href="#opiniones">Opiniones (<%= Array.isArray(reviews) ? reviews.length : 0 %>)</a>
@@ -545,9 +547,9 @@
         <div class="moon-title">Detalles del producto</div>
         <h2 class="brand-serif text-3xl mt-3 mb-4 text-stone-900">Sobre <%= product.name %></h2>
         <% if (product.description) { %>
-          <p class="leading-7 whitespace-pre-line"><%= product.description %></p>
+          <p class="leading-7 whitespace-pre-line"><%= dt(product.description) %></p>
         <% } else if (product.shortDescription) { %>
-          <p class="leading-7 whitespace-pre-line"><%= product.shortDescription %></p>
+          <p class="leading-7 whitespace-pre-line"><%= dt(product.shortDescription) %></p>
         <% } else { %>
           <p class="leading-7">Pieza diseñada y personalizada por GATÓN DO con materiales seleccionados.</p>
         <% } %>

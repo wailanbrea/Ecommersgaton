@@ -24,6 +24,7 @@ const GENDER_WORDS = [
 
 function normalizeComparable(value = "") {
   return String(value || "")
+    .replace(/\*\*([^*\n]+)\*\*/g, "$1")
     .trim()
     .toLowerCase()
     .normalize("NFD")
@@ -37,6 +38,7 @@ const { resolveEffectivePricing, resolveProductDisplayPricing } = require("../ut
 
 function displayText(value = "") {
   return String(value || "")
+    .replace(/\*\*([^*\n]+)\*\*/g, "$1")
     .replace(/cat�logo/g, "catálogo")
     .replace(/Cat�logo/g, "Catálogo")
     .replace(/CAT�LOGO/g, "CATÁLOGO")
