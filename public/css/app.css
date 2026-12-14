@@ -8526,24 +8526,32 @@ body.ref10-body {
 }
 
 /* QA fixes: marquesina pausada sin cortes, ocultar línea vertical dorada en móvil y aire en botón WhatsApp */
+.client-home:not(.client-motion-enabled) :is(.ref10-topbar, .ref10-marquee-band) {
+  height: auto !important;
+  min-height: 36px;
+  padding-block: 8px !important;
+}
 .client-home:not(.client-motion-enabled) :is(.ref10-topbar-track, .ref10-marquee-track) {
   animation: none !important;
   transform: none !important;
   width: 100% !important;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-  padding-inline: 12px;
-  text-align: center;
+  max-width: 100% !important;
+  white-space: normal !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px 12px !important;
+  padding-inline: 12px !important;
+  text-align: center !important;
+  box-sizing: border-box !important;
+}
+.client-home:not(.client-motion-enabled) :is(.ref10-topbar-track span, .ref10-marquee-track span) {
+  white-space: normal !important;
+  max-width: 100% !important;
+  line-height: 1.45 !important;
 }
 .client-home:not(.client-motion-enabled) .ref10-topbar-track span:nth-child(n+2),
 .client-home:not(.client-motion-enabled) .ref10-marquee-track > :nth-child(n+9) {
-  display: none;
-}
-.client-home:not(.client-motion-enabled) .ref10-marquee-band {
-  height: auto !important;
-  min-height: 48px;
-  padding-block: 10px;
+  display: none !important;
 }
 @media (max-width: 760px) {
   .client-hero-cue {
