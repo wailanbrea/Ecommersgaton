@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Anton&family=Dancing+Script&family=Great+Vibes&family=Life+Savers&family=Libre+Baskerville&family=Lobster&family=Roboto+Slab&family=Satisfy&display=swap">
   <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/css/app.css?v=qa-fixes-1">
-  <script src="/js/store-product-steps.js?v=3" defer></script>
+  <link rel="stylesheet" href="/css/app.css?v=pdf-cambios-2">
+  <script src="/js/store-product-steps.js?v=4" defer></script>
   <style>
     .product-gallery-stage {
       aspect-ratio: 1 / 1 !important;
@@ -201,7 +201,8 @@
         </div>
         <% const dt = (v) => (typeof displayText === 'function' ? displayText(v) : String(v || '').replace(/\*\*([^*\n]+)\*\*/g, '$1')); %>
         <% if (product.shortDescription) { %><p class="product-detail-short-description"><%= dt(product.shortDescription) %></p><% } %>
-        <% if (engraving.fields.length) { %><p class="product-price-breakdown" id="productPriceBreakdown">Precio base <span id="productBasePriceText">RD$ <%= Number(defaultPrice || 0).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></span> · Personalización adicional <span id="productCustomizationSurcharge">RD$ 0.00</span></p><% } %>
+        <% const hasAnyPaidPhotoSlot = Array.isArray(engraving.photoSlots) && engraving.photoSlots.some(s => Number(s.priceDeltaMinor || 0) > 0); %>
+        <% if (engraving.fields.length || hasAnyPaidPhotoSlot) { %><p class="product-price-breakdown" id="productPriceBreakdown"><span class="price-breakdown-item">Precio base <span id="productBasePriceText" class="price-breakdown-amount">RD$ <%= Number(defaultPrice || 0).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></span></span><span class="price-breakdown-sep" aria-hidden="true"> · </span><span class="price-breakdown-item">Personalización adicional <span id="productCustomizationSurcharge" class="price-breakdown-amount">RD$ 0.00</span></span></p><% } %>
         <div class="product-v3-meta-row">
           <a class="product-reviews-jump" href="#opiniones">Opiniones (<%= Array.isArray(reviews) ? reviews.length : 0 %>)</a>
           <div class="product-detail-stock <%= productUnavailable ? 'is-unavailable' : '' %>" id="stockState">
@@ -440,30 +441,52 @@
               </fieldset>
             <% } %>
 
-            <%
-              const photoSlots = engraving.photo
-                ? (engraving.photoPerField
-                    ? engraving.fields.filter(f => f.allowPhoto).map(f => ({ name: f.photoInputName, label: f.label }))
-                    : [{ name: "customizationPhoto", label: "Imagen" }])
-                : [];
-            %>
+            <% const photoSlots = Array.isArray(engraving.photoSlots) ? engraving.photoSlots : []; %>
             <% if (photoSlots.length) { %>
-              <div class="product-customization-field" data-unified-photo-zone>
-                <label for="unifiedPhotoPicker">
-                  <%= photoSlots.length > 1 ? ('Imágenes para grabar (hasta ' + photoSlots.length + ' archivos)') : 'Imagen para grabar' %>
-                  <span class="text-stone-500 font-normal"> (opcional)</span>
-                </label>
-                <div class="gaton-dropzone">
-                  <input id="unifiedPhotoPicker" type="file" <%= photoSlots.length > 1 ? 'multiple' : '' %> accept="image/jpeg,image/png,image/webp" class="gaton-dropzone-input" data-unified-photo-input data-max-files="<%= photoSlots.length %>">
+              <fieldset class="product-customization-group product-photo-slots-group">
+                <legend><%= photoSlots.length > 1 ? 'Imágenes para grabar (1 imagen por casilla)' : 'Imagen para grabar' %></legend>
+                <div class="product-photo-slots">
                   <% photoSlots.forEach(function(slot, slotIdx) { %>
-                    <input type="file" name="<%= slot.name %>" accept="image/jpeg,image/png,image/webp" class="gaton-dropzone-input" data-photo-slot data-slot-label="<%= slot.label %>" tabindex="-1" aria-hidden="true">
+                    <%
+                      const slotInputId = 'photo-slot-' + slotIdx;
+                      const slotCostMinor = Number(slot.priceDeltaMinor || 0);
+                      const slotCostLabel = slotCostMinor > 0 ? ('+RD$ ' + (slotCostMinor / 100).toFixed(2)) : 'Incluido';
+                      const showSideBadge = slot.side && !String(slot.label || '').toLowerCase().includes(String(slot.side || '').toLowerCase());
+                    %>
+                    <div class="product-photo-slot-card" data-photo-dropzone>
+                      <div class="product-photo-slot-head">
+                        <label for="<%= slotInputId %>" class="product-photo-slot-title">
+                          <span><%= slot.label %></span>
+                          <% if (showSideBadge) { %><span class="product-photo-slot-side"><%= slot.side %></span><% } %>
+                          <span class="text-stone-500 font-normal">(opcional)</span>
+                        </label>
+                        <span class="product-photo-slot-cost"><%= slotCostLabel %></span>
+                      </div>
+                      <div class="gaton-dropzone">
+                        <input
+                          id="<%= slotInputId %>"
+                          type="file"
+                          name="<%= slot.inputName %>"
+                          accept="image/jpeg,image/png,image/webp"
+                          class="gaton-dropzone-input"
+                          data-dropzone-input
+                          data-photo-slot
+                          data-slot-label="<%= slot.label %>"
+                          data-slot-side="<%= slot.side || '' %>"
+                          data-price-delta-minor="<%= slotCostMinor %>">
+                        <label for="<%= slotInputId %>" class="gaton-dropzone-btn" data-dropzone-trigger>Añadir archivo</label>
+                        <div class="gaton-dropzone-preview" data-dropzone-preview hidden>
+                          <img alt="Vista previa" data-dropzone-img>
+                          <span data-dropzone-name></span>
+                          <button type="button" class="gaton-dropzone-clear" data-dropzone-clear aria-label="Quitar imagen">×</button>
+                        </div>
+                        <p class="gaton-dropzone-error" data-dropzone-error role="alert"></p>
+                      </div>
+                    </div>
                   <% }) %>
-                  <label for="unifiedPhotoPicker" class="gaton-dropzone-btn">Añadir archivo<%= photoSlots.length > 1 ? 's' : '' %></label>
-                  <div class="gaton-dropzone-list" data-unified-photo-list hidden></div>
-                  <p class="gaton-dropzone-error" data-unified-photo-error role="alert"></p>
                 </div>
-                <p class="gaton-dropzone-note">No grabamos imágenes de baja calidad, en blanco y negro o pixeladas.</p>
-              </div>
+                <p class="gaton-dropzone-note">Sube 1 sola imagen por casilla. No grabamos imágenes de baja calidad, en blanco y negro o pixeladas.</p>
+              </fieldset>
             <% } %>
 
              </div>
@@ -544,15 +567,28 @@
 
     <div class="product-info-grid">
       <section class="lux-card p-6 product-details-block" id="detalles">
-        <div class="moon-title">Detalles del producto</div>
-        <h2 class="brand-serif text-3xl mt-3 mb-4 text-stone-900">Sobre <%= product.name %></h2>
-        <% if (product.description) { %>
-          <p class="leading-7 whitespace-pre-line"><%= dt(product.description) %></p>
-        <% } else if (product.shortDescription) { %>
-          <p class="leading-7 whitespace-pre-line"><%= dt(product.shortDescription) %></p>
-        <% } else { %>
-          <p class="leading-7">Pieza diseñada y personalizada por GATÓN DO con materiales seleccionados.</p>
-        <% } %>
+        <details class="product-details-disclosure">
+          <summary class="product-details-summary">
+            <div>
+              <div class="moon-title">Detalles del producto</div>
+              <h2 class="brand-serif text-3xl mt-2 text-stone-900">Sobre <%= product.name %></h2>
+            </div>
+            <span class="product-details-toggle-pill" aria-hidden="true">
+              <span class="when-closed">Ver descripción</span>
+              <span class="when-open">Ocultar</span>
+              <i>▾</i>
+            </span>
+          </summary>
+          <div class="product-details-body">
+            <% if (product.description) { %>
+              <p class="leading-7 whitespace-pre-line"><%= dt(product.description) %></p>
+            <% } else if (product.shortDescription) { %>
+              <p class="leading-7 whitespace-pre-line"><%= dt(product.shortDescription) %></p>
+            <% } else { %>
+              <p class="leading-7">Pieza diseñada y personalizada por GATÓN DO con materiales seleccionados.</p>
+            <% } %>
+          </div>
+        </details>
       </section>
 
       <section class="lux-card p-6 product-reviews-block" id="opiniones">
@@ -576,7 +612,10 @@
             <% }) %>
           </div>
         <% } else { %>
-          <div class="text-stone-500">Aún no hay reseñas aprobadas para este producto.</div>
+          <div class="product-empty-reviews">
+            <div class="product-empty-stars" aria-hidden="true">☆☆☆☆☆</div>
+            <div class="text-stone-500">Aún no hay reseñas aprobadas para este producto.</div>
+          </div>
         <% } %>
 
         <% const showReviewFormInitially = Boolean(reviewSubmitted || reviewInvalid || reviewError); %>
@@ -618,12 +657,13 @@
 
           <div>
             <label class="block text-sm font-medium text-stone-700 mb-2">Puntuación</label>
-            <select name="rating" class="w-full rounded-xl border border-stone-300 px-4 py-3">
-              <option value="5">5 estrellas</option>
-              <option value="4">4 estrellas</option>
-              <option value="3">3 estrellas</option>
-              <option value="2">2 estrellas</option>
-              <option value="1">1 estrella</option>
+            <select name="rating" required class="w-full rounded-xl border border-stone-300 px-4 py-3">
+              <option value="">Elige una puntuación</option>
+              <option value="5">★★★★★ — 5</option>
+              <option value="4">★★★★☆ — 4</option>
+              <option value="3">★★★☆☆ — 3</option>
+              <option value="2">★★☆☆☆ — 2</option>
+              <option value="1">★☆☆☆☆ — 1</option>
             </select>
           </div>
 
@@ -708,6 +748,7 @@
         }
       }
       const customizationInputs = document.querySelectorAll(".customization-input");
+      const photoSlotInputs = document.querySelectorAll("[data-photo-slot]");
       const fontOptions = document.querySelectorAll(".font-option");
       const variantIndexInput = document.getElementById("variantIndexInput");
       const quantityInput = document.getElementById("quantityInput");
@@ -813,9 +854,13 @@
           : Number(baseCompareAt || 0);
         const resolved = resolveClientPricing(rawUnit, rawCompare);
         const baseUnitPrice = resolved.salePrice;
-        const surchargeMinor = Array.from(customizationInputs).reduce(function (sum, input) {
+        const textSurchargeMinor = Array.from(customizationInputs).reduce(function (sum, input) {
           return sum + ((input.value || "").trim() ? Math.max(0, Number(input.dataset.priceDeltaMinor || 0)) : 0);
         }, 0);
+        const photoSurchargeMinor = Array.from(photoSlotInputs).reduce(function (sum, input) {
+          return sum + ((input.files && input.files.length) ? Math.max(0, Number(input.dataset.priceDeltaMinor || 0)) : 0);
+        }, 0);
+        const surchargeMinor = textSurchargeMinor + photoSurchargeMinor;
         const surcharge = surchargeMinor / 100;
         const unitPrice = baseUnitPrice + surcharge;
         const quantity = Math.max(1, Number(quantityInput?.value || 1));
@@ -1003,29 +1048,55 @@
 
       document.querySelectorAll("[data-photo-dropzone]").forEach(function (zone) {
         const input = zone.querySelector("[data-dropzone-input]");
+        const trigger = zone.querySelector("[data-dropzone-trigger]");
         const preview = zone.querySelector("[data-dropzone-preview]");
         const img = zone.querySelector("[data-dropzone-img]");
         const nameEl = zone.querySelector("[data-dropzone-name]");
         const clearBtn = zone.querySelector("[data-dropzone-clear]");
+        const errEl = zone.querySelector("[data-dropzone-error]");
         if (!input || !preview || !img || !nameEl) return;
 
+        let currentObjectUrl = null;
+        function clearSlot() {
+          if (currentObjectUrl) {
+            URL.revokeObjectURL(currentObjectUrl);
+            currentObjectUrl = null;
+          }
+          input.value = "";
+          img.removeAttribute("src");
+          nameEl.textContent = "";
+          preview.hidden = true;
+          if (trigger) trigger.textContent = "Añadir archivo";
+          updateLineTotal();
+          updateWhatsAppLink();
+        }
+
         input.addEventListener("change", function () {
+          if (errEl) errEl.textContent = "";
           const file = input.files && input.files[0];
           if (!file) {
-            preview.hidden = true;
+            clearSlot();
             return;
           }
-          img.src = URL.createObjectURL(file);
+          if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) {
+            clearSlot();
+            if (errEl) errEl.textContent = "Solo se permiten imágenes JPG, PNG o WEBP.";
+            return;
+          }
+          if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+          currentObjectUrl = URL.createObjectURL(file);
+          img.src = currentObjectUrl;
           nameEl.textContent = file.name;
           preview.hidden = false;
+          if (trigger) trigger.textContent = "Cambiar archivo";
+          updateLineTotal();
+          updateWhatsAppLink();
         });
 
         if (clearBtn) {
           clearBtn.addEventListener("click", function () {
-            input.value = "";
-            img.removeAttribute("src");
-            nameEl.textContent = "";
-            preview.hidden = true;
+            if (errEl) errEl.textContent = "";
+            clearSlot();
           });
         }
       });

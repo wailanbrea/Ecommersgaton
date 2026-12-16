@@ -316,19 +316,73 @@
 
         <p class="text-sm text-stone-600 mb-4">Puedes agregar <strong>1, 2, 3, 4 o más lados</strong> (ej. Frontal, Posterior, Lateral 1, Lateral 2). Cada lado tendrá su propio campo de texto, vista previa en vivo, selector de tipografía y opción independiente para subir imagen.</p>
 
-        <div class="mb-5 rounded-2xl border border-amber-200 bg-amber-50/70 p-4 space-y-3">
+        <div class="mb-5 rounded-2xl border border-amber-200 bg-amber-50/70 p-4 space-y-4">
           <label class="flex items-start gap-3 cursor-pointer">
             <input type="checkbox" name="allowPhotoCustomization" id="allowPhotoCustomizationCheckbox" <%= formData.allowPhotoCustomization ? "checked" : "" %> class="mt-1 rounded border-stone-300">
             <span>
               <strong class="block text-sm font-semibold text-stone-900">Permitir carga de imagen del cliente (Fotograbado: miradas, fotos, diseños)</strong>
-              <span class="block text-xs text-stone-600 mt-0.5">Habilita en la tienda el recuadro “Añadir archivo” (JPG, PNG o WEBP) con vista previa.</span>
+              <span class="block text-xs text-stone-600 mt-0.5">Cada casilla permite subir <strong>1 sola imagen</strong> (JPG, PNG o WEBP). Configura abajo las casillas por lado y costo adicional si la pieza admite fotos en más de un lado.</span>
             </span>
           </label>
+
+          <div class="pt-3 border-t border-amber-200/80 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="text-sm font-semibold text-stone-900">Casillas de imagen por lado (1 imagen por casilla)</h4>
+                <p class="text-xs text-stone-600">Ej. 1er lado <strong>Frente</strong> sin costo (RD$ 0.00) y 2do lado <strong>Reverso</strong> con costo adicional (+RD$ 200.00). Si lo dejas vacío, se mostrará 1 casilla general sin costo.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="loadFrontBackPhotoSlotsBtn" class="rounded-xl bg-white border border-stone-300 text-stone-800 px-3 py-1.5 text-xs font-medium hover:bg-stone-50">
+                  Cargar Frente + Reverso
+                </button>
+                <button type="button" id="addPhotoSlotBtn" class="rounded-xl bg-stone-900 text-white px-3 py-1.5 text-xs font-medium hover:bg-stone-800">
+                  Agregar casilla de imagen
+                </button>
+              </div>
+            </div>
+
+            <div id="photoSlotsContainer" class="space-y-3">
+              <% if (formData.photoCustomizationFields && formData.photoCustomizationFields.length) { %>
+                <% formData.photoCustomizationFields.forEach((slot) => { %>
+                  <div class="photo-slot-item bg-white border border-stone-200 rounded-xl p-4">
+                    <input type="hidden" name="photoSlotKey" value="<%= slot.key || '' %>">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div>
+                        <label class="block text-sm font-medium mb-1.5">Nombre de la casilla</label>
+                        <input type="text" name="photoSlotLabel" value="<%= slot.label || '' %>" placeholder="Ej. Imagen frontal" class="w-full rounded-xl border border-stone-300 px-4 py-2.5">
+                      </div>
+                      <div>
+                        <label class="block text-sm font-medium mb-1.5">Lado del grabado</label>
+                        <select name="photoSlotSide" class="w-full rounded-xl border border-stone-300 px-4 py-2.5 bg-white">
+                          <option value="" <%= !slot.side ? "selected" : "" %>>General</option>
+                          <option value="Frente" <%= slot.side === "Frente" ? "selected" : "" %>>Frente</option>
+                          <option value="Reverso" <%= slot.side === "Reverso" ? "selected" : "" %>>Reverso</option>
+                          <option value="Exterior" <%= slot.side === "Exterior" ? "selected" : "" %>>Exterior</option>
+                          <option value="Interior" <%= slot.side === "Interior" ? "selected" : "" %>>Interior</option>
+                          <option value="Lateral 1" <%= slot.side === "Lateral 1" ? "selected" : "" %>>Lateral 1</option>
+                          <option value="Lateral 2" <%= slot.side === "Lateral 2" ? "selected" : "" %>>Lateral 2</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label class="block text-sm font-medium mb-1.5">Costo adicional (RD$)</label>
+                        <input type="number" name="photoSlotPriceDelta" min="0" max="1000000" step="0.01" value="<%= (Number(slot.priceDeltaMinor || 0) / 100).toFixed(2) %>" class="w-full rounded-xl border border-stone-300 px-4 py-2.5">
+                        <p class="mt-1 text-xs text-stone-500">Se suma solo cuando el cliente sube una imagen aquí. Usa 0 para incluirlo.</p>
+                      </div>
+                    </div>
+                    <div class="mt-3">
+                      <button type="button" class="remove-block rounded-xl bg-red-600 text-white px-3 py-1.5 text-xs font-medium">Quitar</button>
+                    </div>
+                  </div>
+                <% }) %>
+              <% } %>
+            </div>
+          </div>
+
           <label class="flex items-start gap-3 cursor-pointer pl-7 pt-2 border-t border-amber-200/80">
             <input type="checkbox" name="allowPhotoPerField" id="allowPhotoPerFieldCheckbox" <%= formData.allowPhotoPerField ? "checked" : "" %> class="mt-1 rounded border-stone-300">
             <span>
-              <strong class="block text-sm font-semibold text-stone-900">Pedir 1 imagen por cada lado / campo</strong>
-              <span class="block text-xs text-stone-600 mt-0.5">Si está activo, cada lado (ej. Grabado Exterior e Interior) tendrá su propio botón “Añadir archivo” (y puedes activar/desactivar la foto en cada lado). Si lo dejas desmarcado, pedirá 1 sola imagen general para toda la pieza.</span>
+              <strong class="block text-sm font-semibold text-stone-900">Modo automático: 1 imagen por cada campo de texto</strong>
+              <span class="block text-xs text-stone-600 mt-0.5">Solo aplica si no agregas casillas manuales arriba; crea 1 casilla sin costo adicional por cada lado de texto permitido.</span>
             </span>
           </label>
         </div>
@@ -582,6 +636,38 @@
     </div>
   </template>
 
+  <template id="photoSlotTemplate">
+    <div class="photo-slot-item bg-white border border-stone-200 rounded-xl p-4">
+      <input type="hidden" name="photoSlotKey" value="">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-sm font-medium mb-1.5">Nombre de la casilla</label>
+          <input type="text" name="photoSlotLabel" placeholder="Ej. Imagen frontal" class="w-full rounded-xl border border-stone-300 px-4 py-2.5">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1.5">Lado del grabado</label>
+          <select name="photoSlotSide" class="w-full rounded-xl border border-stone-300 px-4 py-2.5 bg-white">
+            <option value="">General</option>
+            <option value="Frente">Frente</option>
+            <option value="Reverso">Reverso</option>
+            <option value="Exterior">Exterior</option>
+            <option value="Interior">Interior</option>
+            <option value="Lateral 1">Lateral 1</option>
+            <option value="Lateral 2">Lateral 2</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1.5">Costo adicional (RD$)</label>
+          <input type="number" name="photoSlotPriceDelta" min="0" max="1000000" step="0.01" value="0.00" class="w-full rounded-xl border border-stone-300 px-4 py-2.5">
+          <p class="mt-1 text-xs text-stone-500">Se suma solo cuando el cliente sube una imagen aquí. Usa 0 para incluirlo.</p>
+        </div>
+      </div>
+      <div class="mt-3">
+        <button type="button" class="remove-block rounded-xl bg-red-600 text-white px-3 py-1.5 text-xs font-medium">Quitar</button>
+      </div>
+    </div>
+  </template>
+
   <template id="fontTemplate">
     <div class="font-item bg-stone-50 border border-stone-200 rounded-2xl p-4">
       <div class="flex items-center justify-between gap-3 mb-3 pb-3 border-b border-stone-200">
@@ -722,9 +808,45 @@
       refreshUploadIndexes();
     });
 
+    function ensurePhotoCustomizationChecked() {
+      const photoCb = document.getElementById("allowPhotoCustomizationCheckbox");
+      const custCb = document.querySelector('input[name="hasCustomization"]');
+      if (photoCb) photoCb.checked = true;
+      if (custCb) custCb.checked = true;
+    }
+
+    document.getElementById("addPhotoSlotBtn")?.addEventListener("click", function () {
+      appendTemplate("photoSlotTemplate", "photoSlotsContainer");
+      ensurePhotoCustomizationChecked();
+    });
+
+    document.getElementById("loadFrontBackPhotoSlotsBtn")?.addEventListener("click", function () {
+      const container = document.getElementById("photoSlotsContainer");
+      const template = document.getElementById("photoSlotTemplate");
+      if (!container || !template) return;
+      const presets = [
+        { key: "foto_frente", label: "Imagen · Frente", side: "Frente", price: "0.00" },
+        { key: "foto_reverso", label: "Imagen · Reverso", side: "Reverso", price: "200.00" }
+      ];
+      const existingCount = container.querySelectorAll(".photo-slot-item").length;
+      presets.slice(existingCount).forEach(function (preset) {
+        const clone = template.content.cloneNode(true);
+        const keyInput = clone.querySelector('input[name="photoSlotKey"]');
+        const labelInput = clone.querySelector('input[name="photoSlotLabel"]');
+        const sideSelect = clone.querySelector('select[name="photoSlotSide"]');
+        const priceInput = clone.querySelector('input[name="photoSlotPriceDelta"]');
+        if (keyInput) keyInput.value = preset.key;
+        if (labelInput) labelInput.value = preset.label;
+        if (sideSelect) sideSelect.value = preset.side;
+        if (priceInput) priceInput.value = preset.price;
+        container.appendChild(clone);
+      });
+      ensurePhotoCustomizationChecked();
+    });
+
     document.addEventListener("click", function (e) {
       if (e.target.classList.contains("remove-block")) {
-        const block = e.target.closest(".gallery-item, .variant-item, .custom-item, .font-item");
+        const block = e.target.closest(".gallery-item, .variant-item, .custom-item, .photo-slot-item, .font-item");
         if (block) {
           block.remove();
           refreshUploadIndexes();

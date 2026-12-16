@@ -35,78 +35,7 @@
     syncFonts();
   }
 
-  // 3. Unified multi-file photo uploader -> sync to hidden real file slots
-  document.querySelectorAll("[data-unified-photo-zone]").forEach((zone) => {
-    const picker = zone.querySelector("[data-unified-photo-input]");
-    const listEl = zone.querySelector("[data-unified-photo-list]");
-    const errEl = zone.querySelector("[data-unified-photo-error]");
-    const slots = [...zone.querySelectorAll("input[data-photo-slot]")];
-    const maxFiles = Math.max(1, Number(picker?.dataset.maxFiles || slots.length || 1));
-    if (!picker || !listEl || !slots.length) return;
-
-    let selectedFiles = [];
-
-    function syncSlotsAndRender() {
-      // Populate hidden real file inputs via DataTransfer
-      slots.forEach((slot, idx) => {
-        const dt = new DataTransfer();
-        if (selectedFiles[idx]) dt.items.add(selectedFiles[idx]);
-        slot.files = dt.files;
-      });
-
-      listEl.replaceChildren();
-      listEl.hidden = selectedFiles.length === 0;
-      selectedFiles.forEach((file, idx) => {
-        const row = document.createElement("div");
-        row.className = "gaton-dropzone-preview";
-        const img = document.createElement("img");
-        img.alt = "Vista previa";
-        img.src = URL.createObjectURL(file);
-        const name = document.createElement("span");
-        const slotLabel = slots[idx]?.dataset.slotLabel;
-        name.textContent = slotLabel && maxFiles > 1 ? `${slotLabel}: ${file.name}` : file.name;
-        const rm = document.createElement("button");
-        rm.type = "button";
-        rm.className = "gaton-dropzone-clear";
-        rm.setAttribute("aria-label", "Quitar imagen");
-        rm.textContent = "×";
-        rm.addEventListener("click", () => {
-          URL.revokeObjectURL(img.src);
-          selectedFiles.splice(idx, 1);
-          if (errEl) errEl.textContent = "";
-          syncSlotsAndRender();
-        });
-        row.append(img, name, rm);
-        listEl.append(row);
-      });
-    }
-
-    picker.addEventListener("change", () => {
-      const incoming = [...(picker.files || [])];
-      picker.value = "";
-      if (!incoming.length) return;
-      if (errEl) errEl.textContent = "";
-
-      for (const file of incoming) {
-        if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) {
-          if (errEl) errEl.textContent = "Solo se permiten imágenes JPG, PNG o WEBP.";
-          continue;
-        }
-        if (selectedFiles.length >= maxFiles) {
-          if (maxFiles === 1) {
-            selectedFiles = [file];
-          } else if (errEl) {
-            errEl.textContent = `Puedes cargar hasta ${maxFiles} imágenes para esta pieza.`;
-          }
-          break;
-        }
-        selectedFiles.push(file);
-      }
-      syncSlotsAndRender();
-    });
-  });
-
-  // 4. Compact Video Modal & Examples Modal
+  // 3. Compact Video Modal & Examples Modal
   const videoOpen = document.querySelector("[data-open-product-video]");
   const videoDialog = document.getElementById("productVideoDialog");
   const videoClose = document.querySelector("[data-close-product-video]");
@@ -201,8 +130,13 @@
     }
     form.querySelectorAll("input[type=file][data-photo-slot], input[type=file][data-dropzone-input]").forEach((input) => {
       if (input.files && input.files.length) {
-        const labelText = input.dataset.slotLabel || input.labels?.[0]?.textContent?.trim() || "Imagen";
-        addReviewItem(labelText, input.files[0].name);
+        const baseLabel = input.dataset.slotLabel || input.labels?.[0]?.textContent?.trim() || "Imagen";
+        const side = (input.dataset.slotSide || "").trim();
+        const deltaMinor = Math.max(0, Number(input.dataset.priceDeltaMinor || 0));
+        const labelParts = [baseLabel];
+        if (side && !baseLabel.toLowerCase().includes(side.toLowerCase())) labelParts.push(`(${side})`);
+        if (deltaMinor > 0) labelParts.push(`+RD$ ${(deltaMinor / 100).toFixed(2)}`);
+        addReviewItem(labelParts.join(" "), input.files[0].name);
       }
     });
     if (!review.children.length) addReviewItem("Personalización", "Sin cambios");

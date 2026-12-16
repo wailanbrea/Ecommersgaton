@@ -363,7 +363,12 @@ function quoteCartItem(product = {}, item = {}) {
   const variant = findCartVariant(product, item);
   if (product.hasVariants && Array.isArray(product.variants) && product.variants.length && !variant) return null;
   const options = engravingOptions(product);
-  const engraving = priceCustomizationSnapshot(options, item.engravingFields, item.fontSelections || item.fontName);
+  const engraving = priceCustomizationSnapshot(
+    options,
+    item.engravingFields,
+    item.fontSelections || item.fontName,
+    item.customizationPhotosByField
+  );
   if (!engraving) return null;
   const basePrice = variant?.price ?? product.basePrice ?? 0;
   const price = quoteUnitPrice(basePrice, engraving);
@@ -372,9 +377,14 @@ function quoteCartItem(product = {}, item = {}) {
     ...price,
     variant,
     engraving,
-    fieldPriceBreakdown: engraving.fields
-      .filter((field) => field.priceDeltaMinor > 0)
-      .map((field) => ({ key: field.key, label: field.label, priceDeltaMinor: field.priceDeltaMinor }))
+    fieldPriceBreakdown: [
+      ...engraving.fields
+        .filter((field) => field.priceDeltaMinor > 0)
+        .map((field) => ({ key: field.key, label: field.label, priceDeltaMinor: field.priceDeltaMinor })),
+      ...(engraving.photoFields || [])
+        .filter((slot) => slot.priceDeltaMinor > 0)
+        .map((slot) => ({ key: slot.key, label: slot.label, priceDeltaMinor: slot.priceDeltaMinor }))
+    ]
   };
 }
 
@@ -790,24 +800,29 @@ router.post("/product/:slug/add-to-cart", (req, res, next) => {
     }
 
     const options = engravingOptions(product);
-    const engraving = readEngraving(options, req.body);
-    if (options.unavailable || !engraving) {
-      return res.redirect(`/product/${product.slug}?engraving=invalid`);
-    }
     const uploadedPhotoFiles = Array.isArray(req.files)
       ? req.files
       : (req.file ? [req.file] : []);
     if (uploadedPhotoFiles.length && !options.photo) return res.redirect(`/product/${product.slug}?engraving=invalid`);
 
+    const allowedPhotoInputs = new Set((options.photoSlots || []).map((slot) => slot.inputName));
     const groupedPhotoFiles = new Map();
     for (const photoFile of uploadedPhotoFiles) {
       const fieldKey = String(photoFile.fieldname || "customizationPhoto");
+      if (!allowedPhotoInputs.has(fieldKey)) {
+        return res.redirect(`/product/${product.slug}?engraving=photo`);
+      }
       const list = groupedPhotoFiles.get(fieldKey) || [];
       if (list.length >= 1) {
         return res.redirect(`/product/${product.slug}?engraving=photo`);
       }
       list.push(photoFile);
       groupedPhotoFiles.set(fieldKey, list);
+    }
+
+    const engraving = readEngraving(options, req.body, Array.from(groupedPhotoFiles.keys()));
+    if (options.unavailable || !engraving) {
+      return res.redirect(`/product/${product.slug}?engraving=invalid`);
     }
 
     const normalizedPhotoEntries = [];
@@ -881,13 +896,20 @@ router.post("/product/:slug/add-to-cart", (req, res, next) => {
     const customizationPhotoUrls = photoFilesToWrite.map((entry) => `/customization-assets/${entry.filename}`);
     const customizationPhotoUrl = customizationPhotoUrls[0] || "";
     const customizationPhotosByField = [];
-    if (options.photoPerField) {
-      options.fields.forEach((f) => {
+    if (options.photoSlots && options.photoSlots.length) {
+      options.photoSlots.forEach((slot) => {
         const urls = photoFilesToWrite
-          .filter((entry) => entry.fieldKey === f.photoInputName)
+          .filter((entry) => entry.fieldKey === slot.inputName)
           .map((entry) => `/customization-assets/${entry.filename}`);
         if (urls.length) {
-          customizationPhotosByField.push({ key: f.key || f.inputName, label: f.label, urls });
+          customizationPhotosByField.push({
+            key: slot.key,
+            inputName: slot.inputName,
+            label: slot.label,
+            side: slot.side || "",
+            priceDeltaMinor: slot.priceDeltaMinor || 0,
+            urls
+          });
         }
       });
     }
@@ -934,9 +956,14 @@ router.post("/product/:slug/add-to-cart", (req, res, next) => {
         quantity,
         baseUnitPrice: priceQuote.baseUnitPrice,
         customizationSurcharge: priceQuote.customizationSurcharge,
-        fieldPriceBreakdown: engraving.fields
-          .filter((field) => field.priceDeltaMinor > 0)
-          .map((field) => ({ key: field.key, label: field.label, priceDeltaMinor: field.priceDeltaMinor })),
+        fieldPriceBreakdown: [
+          ...engraving.fields
+            .filter((field) => field.priceDeltaMinor > 0)
+            .map((field) => ({ key: field.key, label: field.label, priceDeltaMinor: field.priceDeltaMinor })),
+          ...(engraving.photoFields || [])
+            .filter((slot) => slot.priceDeltaMinor > 0)
+            .map((slot) => ({ key: slot.key, label: slot.label, priceDeltaMinor: slot.priceDeltaMinor }))
+        ],
         unitPrice,
         compareAtPrice,
         lineTotal: fromMinorUnits(priceQuote.unitPriceMinor * quantity),

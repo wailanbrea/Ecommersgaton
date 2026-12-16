@@ -385,6 +385,32 @@ function buildCustomizationFieldsFromBody(body) {
   return fields;
 }
 
+function buildPhotoCustomizationFieldsFromBody(body) {
+  const keys = ensureArray(body.photoSlotKey);
+  const labels = ensureArray(body.photoSlotLabel);
+  const sides = ensureArray(body.photoSlotSide);
+  const priceDeltas = ensureArray(body.photoSlotPriceDelta);
+  const maxLength = Math.max(keys.length, labels.length, sides.length, priceDeltas.length);
+  const slots = [];
+
+  for (let i = 0; i < maxLength; i++) {
+    const side = String(sides[i] || "").trim().slice(0, 60);
+    const label = String(labels[i] || "").trim().slice(0, 120) || side;
+    const rawKey = String(keys[i] || "").trim().slice(0, 60);
+
+    if (!rawKey && !label && !side) continue;
+
+    slots.push({
+      key: rawKey || `foto_${slots.length + 1}`,
+      label: label || `Imagen ${slots.length + 1}`,
+      side,
+      priceDeltaMinor: parseCustomizationPriceDeltaMinor(priceDeltas[i])
+    });
+  }
+
+  return slots;
+}
+
 function buildFontOptionsFromBody(body, req = null) {
   const names = ensureArray(body.fontName);
   const previews = ensureArray(body.fontPreviewText);
@@ -748,6 +774,7 @@ function productFormDataFromBody(body = {}, req = null) {
     allowPhotoPerField: toBoolean(body.allowPhotoPerField),
     variants: buildVariantsFromBody(body, req),
     customizationFields: buildCustomizationFieldsFromBody(body),
+    photoCustomizationFields: buildPhotoCustomizationFieldsFromBody(body),
     fontOptions: buildFontOptionsFromBody(body, req),
     gallery: buildGalleryFromBody(body, req)
   };
@@ -1085,6 +1112,7 @@ router.get("/products/new", requireAdmin, async (req, res) => {
       allowPhotoPerField: false,
       variants: [],
       customizationFields: [],
+      photoCustomizationFields: [],
       fontOptions: [],
       gallery: []
     }
@@ -1107,7 +1135,10 @@ router.post("/products/new", requireAdmin, upload.any(), optimizeUploadedImages,
       });
     }
 
-    if (formData.customizationFields.some((field) => field.priceDeltaMinor === null)) {
+    if (
+      formData.customizationFields.some((field) => field.priceDeltaMinor === null) ||
+      formData.photoCustomizationFields.some((slot) => slot.priceDeltaMinor === null)
+    ) {
       return res.status(400).render("admin/products/new", {
         categories,
         genderOptions: GENDER_OPTIONS,
@@ -1153,6 +1184,7 @@ router.post("/products/new", requireAdmin, upload.any(), optimizeUploadedImages,
       allowPhotoPerField: formData.allowPhotoPerField,
       variants: formData.variants,
       customizationFields: formData.customizationFields,
+      photoCustomizationFields: formData.photoCustomizationFields,
       fontOptions: formData.fontOptions,
       gallery: formData.gallery
     }, req.session.adminId);
@@ -1246,6 +1278,7 @@ router.get("/products/:id/edit", requireAdmin, async (req, res) => {
       tags: Array.isArray(product.tags) ? product.tags.join(", ") : "",
       variants: product.variants || [],
       customizationFields: product.customizationFields || [],
+      photoCustomizationFields: product.photoCustomizationFields || [],
       fontOptions: normalizeFontOptions(product.fontOptions, { includeInactive: true }),
       gallery: product.gallery || []
     }
@@ -1265,7 +1298,10 @@ router.post("/products/:id/edit", requireAdmin, upload.any(), optimizeUploadedIm
     const formData = productFormDataFromBody(req.body, req)
     const finalSlug = slugify(formData.slug || formData.name || "");
 
-    if (formData.customizationFields.some((field) => field.priceDeltaMinor === null)) {
+    if (
+      formData.customizationFields.some((field) => field.priceDeltaMinor === null) ||
+      formData.photoCustomizationFields.some((slot) => slot.priceDeltaMinor === null)
+    ) {
       return res.status(400).render("admin/products/edit", {
         categories,
         genderOptions: GENDER_OPTIONS,
@@ -1317,6 +1353,7 @@ router.post("/products/:id/edit", requireAdmin, upload.any(), optimizeUploadedIm
     existingProduct.allowPhotoPerField = formData.allowPhotoPerField;
     existingProduct.variants = formData.variants;
     existingProduct.customizationFields = formData.customizationFields;
+    existingProduct.photoCustomizationFields = formData.photoCustomizationFields;
     existingProduct.fontOptions = formData.fontOptions;
     existingProduct.gallery = formData.gallery;
 
@@ -1597,5 +1634,6 @@ router.use(requireAdmin, require("./admin-tools"));
 router.use(requireAdmin, require("./admin-access"));
 
 router.buildCustomizationFieldsFromBody = buildCustomizationFieldsFromBody;
+router.buildPhotoCustomizationFieldsFromBody = buildPhotoCustomizationFieldsFromBody;
 router.buildFontOptionsFromBody = buildFontOptionsFromBody;
 module.exports = router;

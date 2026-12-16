@@ -88,6 +88,56 @@ test("el formulario de administración conserva obligatoriedad por campo y guard
   assert.equal(adminRoutes.buildCustomizationFieldsFromBody({ customLabel: "Reverso", customPriceDelta: "-2" })[0].priceDeltaMinor, null);
 });
 
+test("cotiza casillas de imagen individuales por lado con recargo independiente desde servidor", () => {
+  const adminRoutes = require("../src/routes/admin");
+  const photoSlots = adminRoutes.buildPhotoCustomizationFieldsFromBody({
+    photoSlotKey: ["foto_frente", "foto_reverso"],
+    photoSlotLabel: ["Imagen · Frente", "Imagen · Reverso"],
+    photoSlotSide: ["Frente", "Reverso"],
+    photoSlotPriceDelta: ["0.00", "200.00"]
+  });
+  assert.deepEqual(photoSlots, [
+    { key: "foto_frente", label: "Imagen · Frente", side: "Frente", priceDeltaMinor: 0 },
+    { key: "foto_reverso", label: "Imagen · Reverso", side: "Reverso", priceDeltaMinor: 20_000 }
+  ]);
+  assert.equal(
+    adminRoutes.buildPhotoCustomizationFieldsFromBody({ photoSlotLabel: "Reverso", photoSlotSide: "Reverso", photoSlotPriceDelta: "-5" })[0].priceDeltaMinor,
+    null
+  );
+
+  const product = {
+    hasCustomization: true,
+    allowPhotoCustomization: true,
+    photoCustomizationFields: photoSlots,
+    customizationFields: [
+      { key: "front", label: "Texto delantero", required: false, maxLength: 20, priceDeltaMinor: 0 }
+    ],
+    fontOptions: [{ name: "Clásica" }]
+  };
+  const options = engravingOptions(product);
+  assert.equal(options.unavailable, false);
+  assert.deepEqual(options.photoSlots.map((s) => ({ inputName: s.inputName, side: s.side, priceDeltaMinor: s.priceDeltaMinor })), [
+    { inputName: "customizationPhoto_0", side: "Frente", priceDeltaMinor: 0 },
+    { inputName: "customizationPhoto_1", side: "Reverso", priceDeltaMinor: 20_000 }
+  ]);
+
+  const frontPhotoOnly = readEngraving(options, {}, ["customizationPhoto_0"]);
+  assert.equal(quoteUnitPrice(1190, frontPhotoOnly).unitPrice, 1190);
+  assert.equal(quoteUnitPrice(1190, frontPhotoOnly).customizationSurcharge, 0);
+
+  const bothPhotos = readEngraving(options, {}, ["customizationPhoto_0", "customizationPhoto_1"]);
+  assert.equal(quoteUnitPrice(1190, bothPhotos).unitPrice, 1390);
+  assert.equal(quoteUnitPrice(1190, bothPhotos).customizationSurcharge, 200);
+  assert.match(bothPhotos.summary, /Imagen Imagen · Reverso \(\+RD\$ 200\.00\)/);
+
+  const snapshot = priceCustomizationSnapshot(options, [], [], [
+    { key: "foto_frente", inputName: "customizationPhoto_0", label: "Imagen · Frente", side: "Frente", priceDeltaMinor: 0, urls: ["/customization-assets/a.png"] },
+    { key: "foto_reverso", inputName: "customizationPhoto_1", label: "Imagen · Reverso", side: "Reverso", priceDeltaMinor: 0, urls: ["/customization-assets/b.png"] }
+  ]);
+  assert.equal(quoteUnitPrice(1190, snapshot).unitPrice, 1390);
+  assert.equal(quoteUnitPrice(1190, snapshot).customizationSurcharge, 200);
+});
+
 test("grabados distintos y fotograbado privado llegan al pedido", {
   skip: process.env.RUN_DB_MUTATION_TESTS !== "1"
 }, async (t) => {

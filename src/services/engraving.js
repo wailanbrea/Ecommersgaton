@@ -63,6 +63,44 @@ function engravingOptions(product) {
       priceDeltaMinor: normalizePriceDeltaMinor(field?.priceDeltaMinor)
     }))
     .filter((field) => field.label);
+  const configuredPhotoFields = photo && Array.isArray(product.photoCustomizationFields) ? product.photoCustomizationFields : [];
+  let photoSlots = [];
+  if (photo) {
+    if (configuredPhotoFields.length) {
+      photoSlots = configuredPhotoFields
+        .map((slot, index) => {
+          const side = String(slot?.side || "").trim();
+          const label = String(slot?.label || side || "").trim();
+          const key = String(slot?.key || `foto_${index + 1}`).trim() || `foto_${index + 1}`;
+          return {
+            key,
+            label,
+            side,
+            inputName: `customizationPhoto_${index}`,
+            priceDeltaMinor: normalizePriceDeltaMinor(slot?.priceDeltaMinor)
+          };
+        })
+        .filter((slot) => slot.label);
+    } else if (photoPerField && fields.some((field) => field.allowPhoto)) {
+      photoSlots = fields
+        .filter((field) => field.allowPhoto)
+        .map((field) => ({
+          key: field.key || field.inputName,
+          label: field.label,
+          side: "",
+          inputName: field.photoInputName,
+          priceDeltaMinor: 0
+        }));
+    } else {
+      photoSlots = [{
+        key: "photo_0",
+        label: "Imagen para grabar",
+        side: "",
+        inputName: "customizationPhoto",
+        priceDeltaMinor: 0
+      }];
+    }
+  }
   const fonts = (enabled ? normalizeFontOptions(product.fontOptions) : [])
     .map((font, idx) => {
       const name = font.name.trim().toLowerCase();
@@ -75,13 +113,20 @@ function engravingOptions(product) {
   return {
     photo,
     photoPerField,
+    hasExplicitPhotoSlots: configuredPhotoFields.length > 0,
+    photoSlots,
     fields,
     fonts,
-    unavailable: enabled && ((!fields.length && !photo) || (fields.length > 0 && !fonts.length) || fields.some((field) => field.priceDeltaMinor === null))
+    unavailable: enabled && (
+      (!fields.length && !photo) ||
+      (fields.length > 0 && !fonts.length) ||
+      fields.some((field) => field.priceDeltaMinor === null) ||
+      photoSlots.some((slot) => slot.priceDeltaMinor === null)
+    )
   };
 }
 
-function readEngraving(options, body) {
+function readEngraving(options, body, uploadedPhotoKeys = []) {
   const fields = [];
   for (const field of options.fields) {
     const raw = body[field.inputName] ?? "";
@@ -102,14 +147,36 @@ function readEngraving(options, body) {
     }
   }
   if (options.fields.length && !options.photo && !fields.length) return null;
+  const uploadedSet = new Set(Array.isArray(uploadedPhotoKeys) ? uploadedPhotoKeys.map(String) : []);
+  const photoFields = [];
+  for (const slot of Array.isArray(options.photoSlots) ? options.photoSlots : []) {
+    if (uploadedSet.has(slot.inputName) || uploadedSet.has(slot.key)) {
+      photoFields.push({
+        key: slot.key,
+        label: slot.label,
+        side: slot.side || "",
+        inputName: slot.inputName,
+        priceDeltaMinor: slot.priceDeltaMinor || 0
+      });
+    }
+  }
   const fontName = fields.length === 1 ? fields[0].fontName : "";
   const fontSelections = fields.map((field) => ({ key: field.key, label: field.label, fontName: field.fontName }));
   const summary = fields.map((field) => `${field.label}: ${field.value}${field.priceDeltaMinor ? ` (+RD$ ${fromMinorUnits(field.priceDeltaMinor).toFixed(2)})` : ""} | ${fields.length === 1 ? "Tipografía" : `Tipografía ${field.label}`}: ${field.fontName}`);
-  const surchargeMinor = fields.reduce((sum, field) => sum + (field.priceDeltaMinor || 0), 0);
-  return { fields, fontName, fontSelections, summary: summary.join(" | "), surchargeMinor, surcharge: fromMinorUnits(surchargeMinor) };
+  for (const pf of photoFields) {
+    if (pf.priceDeltaMinor > 0 || pf.side || (Array.isArray(options.photoSlots) && options.photoSlots.length > 1)) {
+      const sideSuffix = pf.side && !pf.label.toLowerCase().includes(pf.side.toLowerCase()) ? ` (${pf.side})` : "";
+      const priceSuffix = pf.priceDeltaMinor > 0 ? ` (+RD$ ${fromMinorUnits(pf.priceDeltaMinor).toFixed(2)})` : "";
+      summary.push(`Imagen ${pf.label}${sideSuffix}${priceSuffix}`);
+    }
+  }
+  const surchargeMinor =
+    fields.reduce((sum, field) => sum + (field.priceDeltaMinor || 0), 0) +
+    photoFields.reduce((sum, slot) => sum + (slot.priceDeltaMinor || 0), 0);
+  return { fields, photoFields, fontName, fontSelections, summary: summary.join(" | "), surchargeMinor, surcharge: fromMinorUnits(surchargeMinor) };
 }
 
-function priceCustomizationSnapshot(options, savedFields = [], fontNameOrSelections = "") {
+function priceCustomizationSnapshot(options, savedFields = [], fontNameOrSelections = "", savedPhotosByField = []) {
   if (!options || options.unavailable) return null;
   const savedByKey = new Map((Array.isArray(savedFields) ? savedFields : []).map((field) => [String(field.key || ""), field]));
   const body = {};
@@ -121,7 +188,10 @@ function priceCustomizationSnapshot(options, savedFields = [], fontNameOrSelecti
       : saved?.fontName || (options.fields.length === 1 ? fontNameOrSelections : "");
     if (selected) body[field.fontInputName] = selected;
   }
-  return readEngraving(options, body);
+  const uploadedPhotoKeys = (Array.isArray(savedPhotosByField) ? savedPhotosByField : [])
+    .filter((group) => Array.isArray(group?.urls) && group.urls.length > 0)
+    .flatMap((group) => [group.inputName, group.key].filter(Boolean));
+  return readEngraving(options, body, uploadedPhotoKeys);
 }
 
 function quoteUnitPrice(basePrice, engraving) {

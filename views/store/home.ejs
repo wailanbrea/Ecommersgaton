@@ -6,7 +6,7 @@
   <title><%= siteSettings?.brandName || "GATON DO" %></title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/css/app.css?v=qa-fixes-2">
+  <link rel="stylesheet" href="/css/app.css?v=pdf-cambios-2">
   <script src="/js/store-season.js?v=2" defer></script>
   <script src="/js/store-home-motion.js" defer></script>
   <script src="/js/store-home-filters.js?v=2" defer></script>
@@ -346,9 +346,13 @@
     </section>
 
     <section class="ref10-section ref10-contact" id="contacto">
+      <div class="ref10-container">
+        <div class="ref10-heading ref10-heading-center ref10-contact-heading">
+          <span><%= t(siteSettings?.contactEyebrow, "Contáctanos") %></span>
+        </div>
+      </div>
       <div class="ref10-container ref10-contact-grid">
         <div class="ref10-contact-copy">
-          <span><%= t(siteSettings?.contactEyebrow, "Contáctanos") %></span>
           <h2><%= t(siteSettings?.contactTitle, "Tu idea, convertida en una joya única") %></h2>
           <p style="white-space: pre-line;"><%= t(siteSettings?.contactText, "Cada pieza comienza con una historia. Te acompañamos desde tu primera idea hasta el resultado final para crear una joya personalizada que represente momentos, personas y recuerdos importantes.\n\nCuéntanos lo que imaginas, recibe asesoría personalizada y juntos crearemos una pieza hecha especialmente para ti.") %></p>
           <dl>

@@ -6,7 +6,7 @@
   <title>Carrito | <%= siteSettings?.brandName || "GATON DO" %></title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/css/app.css?v=qa-fixes-1">
+  <link rel="stylesheet" href="/css/app.css?v=pdf-cambios-2">
 </head>
 <body class="ref10-body ref10-cart-page bg-[#f8f6f2] text-stone-900">
   <%- include("../partials/header") %>
@@ -71,11 +71,23 @@
                       <% } %>
 
                       <%
+                        const cartPhotosByField = Array.isArray(item.customizationPhotosByField) && item.customizationPhotosByField.length
+                          ? item.customizationPhotosByField
+                          : [];
                         const cartPhotos = Array.isArray(item.customizationPhotoUrls) && item.customizationPhotoUrls.length
                           ? item.customizationPhotoUrls
                           : (item.customizationPhotoUrl ? [item.customizationPhotoUrl] : []);
                       %>
-                      <% if (cartPhotos.length) { %>
+                      <% if (cartPhotosByField.length) { %>
+                        <p class="text-sm text-stone-500 mt-2">
+                          Fotos cargadas para fotograbado (<%= cartPhotos.length %>):
+                          <% cartPhotosByField.forEach(function(group, gIdx) { %>
+                            <% (group.urls || []).forEach(function(url) { %>
+                              <a href="<%= url %>" target="_blank" class="text-[#016B83] underline mr-2"><%= group.label || ('Foto ' + (gIdx + 1)) %><%= Number(group.priceDeltaMinor || 0) > 0 ? (' (+RD$ ' + (Number(group.priceDeltaMinor) / 100).toFixed(2) + ')') : '' %></a>
+                            <% }) %>
+                          <% }) %>
+                        </p>
+                      <% } else if (cartPhotos.length) { %>
                         <p class="text-sm text-stone-500 mt-2">
                           Fotos cargadas para fotograbado (<%= cartPhotos.length %>):
                           <% cartPhotos.forEach(function(url, pIdx) { %>
