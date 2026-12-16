@@ -8937,9 +8937,15 @@ body.client-catalog {
   .ref10-product-page .product-price-breakdown .price-breakdown-item {
     display: block;
   }
+  .ref10-product-page .product-gallery-frame {
+    width: 100% !important;
+    background: radial-gradient(ellipse at 20% 30%, #0a5468, #00323d 65%, #001e26) !important;
+  }
   .ref10-product-page .product-gallery-stage {
-    aspect-ratio: 1.2 / 1 !important;
-    max-height: 310px;
+    width: 100% !important;
+    aspect-ratio: auto !important;
+    height: clamp(240px, 68vw, 320px) !important;
+    max-height: 320px !important;
   }
   .ref10-product-page .product-variant-thumbs-head {
     margin: 8px 0 6px !important;
