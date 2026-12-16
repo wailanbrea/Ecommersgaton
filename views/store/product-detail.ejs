@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Anton&family=Dancing+Script&family=Great+Vibes&family=Life+Savers&family=Libre+Baskerville&family=Lobster&family=Roboto+Slab&family=Satisfy&display=swap">
   <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/css/app.css?v=pdf-cambios-2">
+  <link rel="stylesheet" href="/css/app.css?v=sticky-preview-1">
   <script src="/js/store-product-steps.js?v=4" defer></script>
   <style>
     .product-gallery-stage {
@@ -307,6 +307,27 @@
 
       <div class="product-detail-info-column product-v3-buy">
         <div class="product-personalization-card <%= isCustomizable ? 'is-customizable' : '' %>">
+          <% if (isCustomizable || (product.hasVariants && product.variants && product.variants.length)) { %>
+            <div class="product-mobile-sticky-bar" id="mobileStickyPreviewBar" aria-label="Vista previa rápida de tu selección">
+              <button type="button" class="product-mobile-sticky-thumb" data-open-product-image-extra aria-label="Ampliar imagen del producto">
+                <% if (defaultImage) { %>
+                  <img id="mobileStickyThumbImg" src="<%= safePublicUrl(defaultImage) %>" alt="<%= product.name %>">
+                <% } else { %>
+                  <span class="product-mobile-sticky-thumb-empty" aria-hidden="true">◇</span>
+                <% } %>
+                <span class="product-mobile-sticky-zoom" aria-hidden="true">⤢</span>
+              </button>
+              <div class="product-mobile-sticky-info">
+                <% const stickyInitialVariant = (typeof defaultVariant !== 'undefined' && defaultVariant) ? defaultVariant : ((Array.isArray(product.variants) && defaultVariantIndex !== null && defaultVariantIndex >= 0) ? product.variants[defaultVariantIndex] : null); %>
+                <strong id="mobileStickyVariantText" class="product-mobile-sticky-variant"><%= (stickyInitialVariant && (stickyInitialVariant.label || stickyInitialVariant.optionValue)) ? (stickyInitialVariant.label || stickyInitialVariant.optionValue) : product.name %></strong>
+                <span id="mobileStickyPreviewText" class="product-mobile-sticky-preview"><%= isCustomizable ? 'Personaliza tu pieza' : 'Selección actual' %></span>
+              </div>
+              <div class="product-mobile-sticky-price">
+                <small>Total</small>
+                <strong id="mobileStickyTotal">RD$ <%= Number(defaultPrice || 0).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></strong>
+              </div>
+            </div>
+          <% } %>
            <form action="/product/<%= product.slug %>/add-to-cart" method="post" enctype="multipart/form-data" id="addToCartForm" class="product-personalization-form" style="margin-top:0;" <% if (isCustomizable && !engraving.unavailable && !productUnavailable) { %>data-product-steps<% } %>>
              <input type="hidden" name="variantIndex" id="variantIndexInput" value="<%= (defaultVariantIndex !== null && defaultVariantIndex >= 0) ? defaultVariantIndex : '' %>">
              <div class="client-product-step" data-product-step>
@@ -757,6 +778,26 @@
       const lineTotalEl = document.getElementById("productLineTotal");
       const basePriceTextEl = document.getElementById("productBasePriceText");
       const surchargeTextEl = document.getElementById("productCustomizationSurcharge");
+      const stickyThumbImg = document.getElementById("mobileStickyThumbImg");
+      const stickyVariantText = document.getElementById("mobileStickyVariantText");
+      const stickyPreviewText = document.getElementById("mobileStickyPreviewText");
+      const stickyTotalEl = document.getElementById("mobileStickyTotal");
+      let activePreviewFieldIndex = 0;
+
+      function syncStickyHeaderOffset() {
+        const headerEl = document.querySelector(".ref10-header");
+        if (!headerEl) return;
+        const h = Math.round(headerEl.getBoundingClientRect().height);
+        if (h > 0) {
+          document.documentElement.style.setProperty("--gaton-sticky-header-h", h + "px");
+        }
+      }
+      syncStickyHeaderOffset();
+      window.addEventListener("resize", syncStickyHeaderOffset);
+      if (typeof ResizeObserver === "function") {
+        const headerEl = document.querySelector(".ref10-header");
+        if (headerEl) new ResizeObserver(syncStickyHeaderOffset).observe(headerEl);
+      }
 
       let selectedVariantIndex = variants.length ? (defaultVariantIndex !== null ? defaultVariantIndex : 0) : null;
       let selectedVariant = selectedVariantIndex !== null ? variants[selectedVariantIndex] : null;
@@ -812,6 +853,42 @@
           }
           fitImagePreviewText(preview);
         });
+        updateStickyPreviewSummary();
+      }
+
+      function updateStickyPreviewSummary() {
+        if (!stickyPreviewText) return;
+        const inputsArr = Array.from(customizationInputs);
+        const preferred = inputsArr[activePreviewFieldIndex];
+        const filled = (preferred && (preferred.value || "").trim())
+          ? { input: preferred, index: activePreviewFieldIndex }
+          : inputsArr.map(function (inp, idx) { return { input: inp, index: idx }; }).find(function (item) { return (item.input.value || "").trim(); });
+
+        Array.from(stickyPreviewText.classList)
+          .filter(function (c) { return c.startsWith("product-font-sample--"); })
+          .forEach(function (c) { stickyPreviewText.classList.remove(c); });
+        stickyPreviewText.style.fontFamily = "";
+
+        if (filled) {
+          const selectedFont = document.querySelector('.font-option[data-font-for="' + filled.index + '"]:checked') || document.querySelector('.font-option[data-font-global]:checked');
+          const previewStyle = selectedFont?.dataset.previewStyle || "serif";
+          const safeStyle = /^[a-z0-9-]{1,40}$/i.test(previewStyle) ? previewStyle : "serif";
+          const customFamily = selectedFont?.dataset.customFontFamily || "";
+          stickyPreviewText.textContent = filled.input.value.trim();
+          stickyPreviewText.classList.add("is-live-text", "product-font-sample--" + safeStyle);
+          if (customFamily && /^[a-z0-9-]{1,60}$/i.test(customFamily)) {
+            stickyPreviewText.style.fontFamily = "'" + customFamily + "', Georgia, serif";
+          }
+          return;
+        }
+
+        stickyPreviewText.classList.remove("is-live-text");
+        const uploadedCount = Array.from(photoSlotInputs).filter(function (inp) { return inp.files && inp.files.length > 0; }).length;
+        if (uploadedCount > 0) {
+          stickyPreviewText.textContent = uploadedCount === 1 ? "1 imagen adjunta" : (uploadedCount + " imágenes adjuntas");
+        } else {
+          stickyPreviewText.textContent = inputsArr.length || photoSlotInputs.length ? "Personaliza tu pieza" : "Selección actual";
+        }
       }
 
       function getCustomizationText() {
@@ -873,9 +950,11 @@
             compareEl.classList.add("hidden");
           }
         }
+        const formattedTotal = formatPrice(unitPrice * quantity);
         if (basePriceTextEl) basePriceTextEl.textContent = formatPrice(baseUnitPrice);
         if (surchargeTextEl) surchargeTextEl.textContent = formatPrice(surcharge);
-        lineTotalEl.textContent = formatPrice(unitPrice * quantity);
+        lineTotalEl.textContent = formattedTotal;
+        if (stickyTotalEl) stickyTotalEl.textContent = formattedTotal;
       }
 
       function updateCharacterCount(input) {
@@ -957,6 +1036,11 @@
         if (variantImageUrl && mainImage) {
           mainImage.src = variantImageUrl;
           if (expandedImage) expandedImage.src = variantImageUrl;
+          if (stickyThumbImg) stickyThumbImg.src = variantImageUrl;
+        }
+        if (stickyVariantText) {
+          const vText = variant.label || (Array.isArray(variant.attributes) ? variant.attributes.map(function (a) { return a && a.value; }).filter(Boolean).join(" · ") : "") || variant.optionValue || "";
+          if (vText) stickyVariantText.textContent = vText;
         }
         if (variantImageUrl) {
           const thumb = galleryThumbs.find(btn => btn.dataset.variantPhoto === String(index))
@@ -996,17 +1080,22 @@
           if (image && mainImage) {
             mainImage.src = image;
             if (expandedImage) expandedImage.src = image;
+            if (stickyThumbImg) stickyThumbImg.src = image;
           }
 
           markThumb(this);
         });
       });
 
-      const openImageButton = document.querySelector("[data-open-product-image]");
+      const openImageButtons = document.querySelectorAll("[data-open-product-image], [data-open-product-image-extra]");
       const closeImageButton = document.querySelector("[data-close-product-image]");
-      if (openImageButton && imageDialog) openImageButton.addEventListener("click", function () {
-        imageDialog.showModal();
-      });
+      if (openImageButtons.length && imageDialog) {
+        openImageButtons.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            imageDialog.showModal();
+          });
+        });
+      }
       if (closeImageButton && imageDialog) closeImageButton.addEventListener("click", function () { imageDialog.close(); });
       if (imageDialog) {
         imageDialog.addEventListener("click", function (event) {
@@ -1023,9 +1112,14 @@
         });
       });
 
-      customizationInputs.forEach(function (input) {
+      customizationInputs.forEach(function (input, idx) {
         updateCharacterCount(input);
+        input.addEventListener("focus", function () {
+          activePreviewFieldIndex = idx;
+          updateStickyPreviewSummary();
+        });
         input.addEventListener("input", function () {
+          activePreviewFieldIndex = idx;
           updateCharacterCount(input);
           updateFontGroupVisibility();
           updateEngravingPreviews();
@@ -1069,6 +1163,7 @@
           if (trigger) trigger.textContent = "Añadir archivo";
           updateLineTotal();
           updateWhatsAppLink();
+          updateStickyPreviewSummary();
         }
 
         input.addEventListener("change", function () {
@@ -1091,6 +1186,7 @@
           if (trigger) trigger.textContent = "Cambiar archivo";
           updateLineTotal();
           updateWhatsAppLink();
+          updateStickyPreviewSummary();
         });
 
         if (clearBtn) {
