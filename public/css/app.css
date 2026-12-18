@@ -7884,17 +7884,17 @@ body.ref10-product-page .ref10-detail-main {
     max-height: 480px;
   }
   .ref10-product-page .client-step-actions:not([hidden]) {
-    position: sticky;
-    bottom: 0;
-    z-index: 6;
+    position: static;
+    bottom: auto;
+    z-index: auto;
     display: flex;
     gap: 10px;
-    background: rgba(0, 24, 31, .96);
-    backdrop-filter: blur(8px);
-    margin: 8px -16px -18px;
-    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
-    border-top: 1px solid rgba(201, 169, 97, .28);
-    border-radius: 0 0 16px 16px;
+    background: transparent;
+    backdrop-filter: none;
+    margin: 8px 0 0;
+    padding: 12px 0 0;
+    border-top: 1px solid rgba(201, 169, 97, .24);
+    border-radius: 0;
   }
   .ref10-product-page .client-step-actions .ref10-btn {
     flex: 1 1 0;
@@ -8563,7 +8563,7 @@ body.ref10-body {
   }
   .ref10-product-page .client-whatsapp-float {
     right: 16px !important;
-    bottom: 82px !important;
+    bottom: 16px !important;
   }
 }
 
