@@ -67,6 +67,9 @@ app.use("/admin", adminRoutes);
 app.use((req, res) => res.status(404).send("404 - Página no encontrada"));
 app.use((error, req, res, next) => {
   if (res.headersSent) return next(error);
+  if (error && error.code === "LIMIT_FILE_SIZE") {
+    return res.status(413).send("El archivo supera el límite permitido (hasta 95 MiB para videos y 25 MiB para imágenes).");
+  }
   console.error("Error en solicitud:", error.message);
   res.status(500).send("Error interno del servidor.");
 });

@@ -18,11 +18,17 @@ const safePublicUrl = require("../utils/safePublicUrl");
 const { saveCatalogProduct, removeCatalogProduct } = require("../services/catalogSku");
 const slugify = require("../utils/slugify");
 const { normalizeFontOptions, MOON_CHARM_FONT_PRESET } = require("../services/engraving");
+const {
+  IMAGE_UPLOAD_MAX_SIZE_MB,
+  VIDEO_UPLOAD_MAX_SIZE_MB,
+  isOptimizableVideoMime,
+  optimizeUploadedVideo
+} = require("../services/videoOptimizer");
 
 const router = express.Router();
 
 const UPLOAD_ROOT = path.join(__dirname, "../../public/uploads");
-const UPLOAD_MAX_SIZE_MB = 25;
+const UPLOAD_MAX_SIZE_MB = IMAGE_UPLOAD_MAX_SIZE_MB;
 const ALLOWED_UPLOAD_TYPES = new Set([
   "image/jpeg",
   "image/png",
@@ -112,7 +118,7 @@ const uploadStorage = multer.diskStorage({
 const upload = multer({
   storage: uploadStorage,
   limits: {
-    fileSize: UPLOAD_MAX_SIZE_MB * 1024 * 1024,
+    fileSize: VIDEO_UPLOAD_MAX_SIZE_MB * 1024 * 1024,
     files: 40
   },
   fileFilter(req, file, cb) {
@@ -125,26 +131,47 @@ const upload = multer({
   }
 });
 
-async function optimizeUploadedImages(req, _res, next) {
+async function optimizeUploadedImages(req, res, next) {
   const files = Array.isArray(req.files) ? req.files : [];
+  const maxImageBytes = UPLOAD_MAX_SIZE_MB * 1024 * 1024;
   for (const file of files) {
     const mime = String(file?.mimetype || "").toLowerCase();
-    if (!file?.path || !["image/png", "image/jpeg", "image/webp"].includes(mime)) continue;
-    try {
-      const pipeline = sharp(file.path, { failOn: "none" })
-        .rotate()
-        .resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true });
-      const buffer = mime === "image/png"
-        ? await pipeline.png({ compressionLevel: 9, palette: true, quality: 85 }).toBuffer()
-        : mime === "image/webp"
-          ? await pipeline.webp({ quality: 82 }).toBuffer()
-          : await pipeline.jpeg({ quality: 82, mozjpeg: true }).toBuffer();
-      if (buffer.length > 0 && buffer.length < file.size) {
-        fs.writeFileSync(file.path, buffer);
-        file.size = buffer.length;
+    if (!isOptimizableVideoMime(mime) && Number(file?.size || 0) > maxImageBytes) {
+      for (const f of files) {
+        if (f?.path) await fs.promises.rm(f.path, { force: true }).catch(() => {});
       }
-    } catch (_err) {
-      // Keep original uploaded file if optimization fails
+      return res.status(413).send(`Las imágenes, GIFs y fuentes no pueden superar ${UPLOAD_MAX_SIZE_MB} MiB por archivo.`);
+    }
+  }
+
+  for (const file of files) {
+    const mime = String(file?.mimetype || "").toLowerCase();
+    if (!file?.path) continue;
+    if (["image/png", "image/jpeg", "image/webp"].includes(mime)) {
+      try {
+        const pipeline = sharp(file.path, { failOn: "none" })
+          .rotate()
+          .resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true });
+        const buffer = mime === "image/png"
+          ? await pipeline.png({ compressionLevel: 9, palette: true, quality: 85 }).toBuffer()
+          : mime === "image/webp"
+            ? await pipeline.webp({ quality: 82 }).toBuffer()
+            : await pipeline.jpeg({ quality: 82, mozjpeg: true }).toBuffer();
+        if (buffer.length > 0 && buffer.length < file.size) {
+          fs.writeFileSync(file.path, buffer);
+          file.size = buffer.length;
+        }
+      } catch (_err) {
+        // Keep original uploaded file if optimization fails
+      }
+    } else if (isOptimizableVideoMime(mime)) {
+      const result = await optimizeUploadedVideo(file.path, { mimeType: mime });
+      if (result.optimized) {
+        file.path = result.finalPath;
+        file.filename = result.finalFilename;
+        file.mimetype = result.finalMimeType;
+        file.size = result.finalSize;
+      }
     }
   }
   return next();
@@ -893,7 +920,7 @@ router.get("/categories/new", requireAdmin, async (req, res) => {
   });
 });
 
-router.post("/categories/new", requireAdmin, upload.any(), optimizeUploadedImages, adminCsrf.afterMultipart, async (req, res) => {
+router.post("/categories/new", requireAdmin, upload.any(), adminCsrf.afterMultipart, optimizeUploadedImages, async (req, res) => {
   try {
     const {
       name,
@@ -983,7 +1010,7 @@ router.get("/categories/:id/edit", requireAdmin, async (req, res) => {
   });
 });
 
-router.post("/categories/:id/edit", requireAdmin, upload.any(), optimizeUploadedImages, adminCsrf.afterMultipart, async (req, res) => {
+router.post("/categories/:id/edit", requireAdmin, upload.any(), adminCsrf.afterMultipart, optimizeUploadedImages, async (req, res) => {
   try {
     const existingCategory = await Category.findById(req.params.id);
 
@@ -1119,7 +1146,7 @@ router.get("/products/new", requireAdmin, async (req, res) => {
   });
 });
 
-router.post("/products/new", requireAdmin, upload.any(), optimizeUploadedImages, adminCsrf.afterMultipart, async (req, res) => {
+router.post("/products/new", requireAdmin, upload.any(), adminCsrf.afterMultipart, optimizeUploadedImages, async (req, res) => {
   try {
     const formData = productFormDataFromBody(req.body, req)
     const allCategories = await Category.find().sort({ sortOrder: 1, name: 1 }).lean();
@@ -1285,7 +1312,7 @@ router.get("/products/:id/edit", requireAdmin, async (req, res) => {
   });
 });
 
-router.post("/products/:id/edit", requireAdmin, upload.any(), optimizeUploadedImages, adminCsrf.afterMultipart, async (req, res) => {
+router.post("/products/:id/edit", requireAdmin, upload.any(), adminCsrf.afterMultipart, optimizeUploadedImages, async (req, res) => {
   try {
     const existingProduct = await Product.findById(req.params.id);
     const allCategories = await Category.find().sort({ sortOrder: 1, name: 1 }).lean();
@@ -1508,7 +1535,7 @@ router.get("/settings", requireAdmin, async (req, res) => {
   });
 });
 
-router.post("/settings", requireAdmin, upload.any(), optimizeUploadedImages, adminCsrf.afterMultipart, async (req, res) => {
+router.post("/settings", requireAdmin, upload.any(), adminCsrf.afterMultipart, optimizeUploadedImages, async (req, res) => {
   try {
     const formData = settingsFormDataFromBody(req.body, req);
     if (req.body.faqPresent && (formData.faqItems.length > 30 || formData.faqItems.some(item => !item.question || !item.answer))) {

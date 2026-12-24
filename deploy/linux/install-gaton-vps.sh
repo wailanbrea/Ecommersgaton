@@ -168,13 +168,15 @@ if [ -n "$PROXY_CONTAINER" ]; then
 server {
     listen 80;
     server_name gaton.bsolutions.dev;
-    client_max_body_size 30M;
+    client_max_body_size 100M;
     resolver 127.0.0.11 valid=10s ipv6=off;
 
     location / {
         set \$gaton_upstream http://gaton-app-1:80;
         proxy_pass \$gaton_upstream;
         proxy_http_version 1.1;
+        proxy_read_timeout 120s;
+        proxy_send_timeout 120s;
         proxy_set_header Host \$host;
         proxy_set_header X-Real-IP \$remote_addr;
         proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
@@ -185,7 +187,7 @@ server {
 server {
     listen 443 ssl;
     server_name gaton.bsolutions.dev;
-    client_max_body_size 30M;
+    client_max_body_size 100M;
     resolver 127.0.0.11 valid=10s ipv6=off;
 
     ssl_certificate ${ORIG_CERT};
@@ -195,6 +197,8 @@ server {
         set \$gaton_upstream http://gaton-app-1:80;
         proxy_pass \$gaton_upstream;
         proxy_http_version 1.1;
+        proxy_read_timeout 120s;
+        proxy_send_timeout 120s;
         proxy_set_header Host \$host;
         proxy_set_header X-Real-IP \$remote_addr;
         proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
