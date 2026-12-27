@@ -47,6 +47,17 @@
   const ref10DesktopLogo = safePublicUrl(siteSettings?.logoUrl, "/images/logo-gatondo-wordmark-white.png?v=1");
 %>
 
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem("gaton_theme");
+      var theme = (saved === "light" || saved === "dark")
+        ? saved
+        : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.dataset.theme = theme;
+    } catch (_e) {}
+  })();
+</script>
 <header class="ref10-header" id="top">
   <div class="ref10-topbar" aria-label="Anuncio de tienda">
     <div class="ref10-topbar-track">
@@ -68,6 +79,10 @@
       <a href="/#historia">Historia</a>
       <a href="/#clientes">Clientes</a>
       <a href="/#contacto">Contacto</a>
+      <button type="button" class="ref10-icon-link ref10-theme-toggle" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Cambiar modo claro/oscuro" aria-pressed="false">
+        <svg class="ref10-theme-icon ref10-theme-icon--moon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg class="ref10-theme-icon ref10-theme-icon--sun" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
       <a href="/shop" class="ref10-icon-link" aria-label="Buscar">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.7"></circle><path d="M20 20L16.5 16.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></svg>
       </a>
@@ -88,6 +103,10 @@
     </a>
 
     <div class="ref10-mobile-actions">
+      <button type="button" class="ref10-icon-link ref10-theme-toggle" data-theme-toggle aria-label="Cambiar a modo oscuro" title="Cambiar modo claro/oscuro" aria-pressed="false">
+        <svg class="ref10-theme-icon ref10-theme-icon--moon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg class="ref10-theme-icon ref10-theme-icon--sun" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
       <a href="/shop" class="ref10-icon-link" aria-label="Buscar">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.7"></circle><path d="M20 20L16.5 16.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></svg>
       </a>
@@ -128,5 +147,49 @@
         toggle.setAttribute("aria-expanded", "false");
       });
     });
+  })();
+
+  (function () {
+    const buttons = document.querySelectorAll("[data-theme-toggle]");
+    if (!buttons.length) return;
+
+    function syncThemeButtons(theme) {
+      const isDark = theme === "dark";
+      const label = isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro";
+      buttons.forEach(function (btn) {
+        btn.setAttribute("aria-label", label);
+        btn.setAttribute("title", label);
+        btn.setAttribute("aria-pressed", isDark ? "true" : "false");
+      });
+    }
+
+    function applyTheme(theme, persist) {
+      document.documentElement.dataset.theme = theme;
+      syncThemeButtons(theme);
+      if (persist) {
+        try { localStorage.setItem("gaton_theme", theme); } catch (_e) {}
+      }
+    }
+
+    const current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+    syncThemeButtons(current);
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        applyTheme(next, true);
+      });
+    });
+
+    if (window.matchMedia) {
+      const mq = window.matchMedia("(prefers-color-scheme: dark)");
+      const onSystemChange = function (event) {
+        try {
+          if (localStorage.getItem("gaton_theme")) return;
+        } catch (_e) {}
+        applyTheme(event.matches ? "dark" : "light", false);
+      };
+      if (typeof mq.addEventListener === "function") mq.addEventListener("change", onSystemChange);
+    }
   })();
 </script>
