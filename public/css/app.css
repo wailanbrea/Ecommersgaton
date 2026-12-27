@@ -9243,6 +9243,13 @@ body.client-catalog {
 .client-home .ref10-contact-heading {
   margin-bottom: clamp(36px, 5vw, 56px) !important;
 }
+.client-home .ref10-story-heading {
+  margin-bottom: clamp(32px, 4.5vw, 52px) !important;
+  text-align: center;
+}
+.client-home .ref10-story-heading > span {
+  margin-bottom: 0 !important;
+}
 
 /* 5. Botones de Garantía y políticas (FAQ y Footer) + página /garantia-y-politicas */
 .client-faq-policy-cta {

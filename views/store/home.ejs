@@ -6,7 +6,7 @@
   <title><%= siteSettings?.brandName || "GATON DO" %></title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/css/app.css?v=basket-icon-2">
+  <link rel="stylesheet" href="/css/app.css?v=story-heading-1">
   <script src="/js/store-season.js?v=2" defer></script>
   <script src="/js/store-home-motion.js" defer></script>
   <script src="/js/store-home-filters.js?v=3" defer></script>
@@ -245,6 +245,11 @@
     </section>
 
     <section class="ref10-section ref10-story" id="historia">
+      <div class="ref10-container">
+        <div class="ref10-heading ref10-heading-center ref10-story-heading">
+          <span><%= t(siteSettings?.aboutSubtitle, "Nuestra Filosofía") %></span>
+        </div>
+      </div>
       <div class="ref10-container ref10-story-grid">
         <div class="ref10-story-visual">
           <% if (siteSettings?.aboutImageUrl) { %>
@@ -256,7 +261,6 @@
         </div>
 
         <div class="ref10-story-copy">
-          <span><%= t(siteSettings?.aboutSubtitle, "Nuestra Filosofía") %></span>
           <h2><%= t(siteSettings?.aboutTitle, "Hay momentos que merecen permanecer para siempre.") %></h2>
           <p><%= t(siteSettings?.aboutText, "En GATON DO transformamos ideas en piezas con significado. Personalizamos joyas, accesorios y otros productos mediante grabado láser de alta precisión, convirtiendo nombres, fechas, fotografías, frases y diseños en recuerdos únicos que acompañan cada historia.") %></p>
           <p>Complementamos esta experiencia con una selección de fragancias pensadas para dejar una impresión inolvidable, porque creemos que los detalles son los que hacen especiales los grandes momentos.</p>
