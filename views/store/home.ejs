@@ -6,7 +6,7 @@
   <title><%= siteSettings?.brandName || "GATON DO" %></title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/css/app.css?v=review-card-2">
+  <link rel="stylesheet" href="/css/app.css?v=review-date-1">
   <script src="/js/store-season.js?v=2" defer></script>
   <script src="/js/store-home-motion.js" defer></script>
   <script src="/js/store-home-filters.js?v=3" defer></script>
@@ -310,6 +310,10 @@
                 const starsCount = Math.min(5, Math.max(1, Math.round(Number(review.rating || 5))));
                 const photoSrc = review.photoUrl ? safePublicUrl(review.photoUrl) : '';
                 const reviewTitle = reviewProduct ? `Pieza recibida · ${t(reviewProduct.name)}` : (review.productName ? `Pieza recibida · ${t(review.productName)}` : `Reseña de ${t(review.customerName)}`);
+                const rawReviewDate = review.createdAt || review.created_at || review.updatedAt;
+                const reviewDateObj = rawReviewDate ? new Date(rawReviewDate) : null;
+                const hasValidReviewDate = Boolean(reviewDateObj && !Number.isNaN(reviewDateObj.getTime()));
+                const reviewDateLabel = hasValidReviewDate ? (typeof formatReviewDate === 'function' ? formatReviewDate(reviewDateObj) : reviewDateObj.toLocaleDateString('es-DO', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/Santo_Domingo' })) : '';
               %>
               <article class="ref10-testimonial-card">
                 <div class="ref10-testimonial-top">
@@ -333,7 +337,10 @@
                   <% } else if (review.productName) { %>
                     <span class="ref10-testimonial-product">Compró: <%= t(review.productName) %></span>
                   <% } %>
-                  <small>— <%= t(review.customerName) %></small>
+                  <div class="ref10-testimonial-author-row">
+                    <small>— <%= t(review.customerName) %></small>
+                    <% if (reviewDateLabel) { %><time class="ref10-testimonial-date" datetime="<%= reviewDateObj.toISOString() %>"><%= reviewDateLabel %></time><% } %>
+                  </div>
                 </div>
               </article>
             <% }) %>

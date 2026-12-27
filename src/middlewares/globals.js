@@ -71,6 +71,18 @@ function formatCurrency(value = 0) {
   return `RD$ ${number.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
+function formatReviewDate(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("es-DO", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "America/Santo_Domingo"
+  }).format(date);
+}
+
 module.exports = async function globals(req, res, next) {
   const adminPath = String(req.originalUrl || req.path || "").split("?")[0];
   const adminPageTitle = adminPath === "/admin/dashboard" ? "Dashboard"
@@ -152,6 +164,7 @@ module.exports = async function globals(req, res, next) {
     res.locals.publicCategories = publicCategories || [];
     res.locals.displayText = displayText;
     res.locals.formatCurrency = formatCurrency;
+    res.locals.formatReviewDate = formatReviewDate;
     res.locals.safePublicUrl = safePublicUrl;
     res.locals.resolveEffectivePricing = resolveEffectivePricing;
     res.locals.resolveProductDisplayPricing = resolveProductDisplayPricing;
@@ -175,6 +188,7 @@ module.exports = async function globals(req, res, next) {
     res.locals.publicCategories = [];
     res.locals.displayText = displayText;
     res.locals.formatCurrency = formatCurrency;
+    res.locals.formatReviewDate = formatReviewDate;
     res.locals.safePublicUrl = safePublicUrl;
     res.locals.resolveEffectivePricing = resolveEffectivePricing;
     res.locals.resolveProductDisplayPricing = resolveProductDisplayPricing;

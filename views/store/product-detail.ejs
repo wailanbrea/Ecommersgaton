@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Anton&family=Dancing+Script&family=Great+Vibes&family=Life+Savers&family=Libre+Baskerville&family=Lobster&family=Roboto+Slab&family=Satisfy&display=swap">
   <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/css/app.css?v=video-zoom-1">
+  <link rel="stylesheet" href="/css/app.css?v=review-date-1">
   <script src="/js/store-product-steps.js?v=5" defer></script>
   <style>
     .product-gallery-frame {
@@ -651,6 +651,10 @@
         <% if (reviews && reviews.length) { %>
           <div class="space-y-4">
             <% reviews.forEach(function(review) { %>
+              <% const rawReviewDate = review.createdAt || review.created_at || review.updatedAt;
+                 const reviewDateObj = rawReviewDate ? new Date(rawReviewDate) : null;
+                 const hasValidReviewDate = Boolean(reviewDateObj && !Number.isNaN(reviewDateObj.getTime()));
+                 const reviewDateLabel = hasValidReviewDate ? (typeof formatReviewDate === "function" ? formatReviewDate(reviewDateObj) : reviewDateObj.toLocaleDateString("es-DO", { day: "numeric", month: "short", year: "numeric", timeZone: "America/Santo_Domingo" })) : ""; %>
               <div class="review-card-public">
                 <% if (review.photoUrl) { %>
                   <img src="<%= safePublicUrl(review.photoUrl) %>" alt="Foto de reseña de <%= review.customerName %>" class="review-card-public__photo" data-zoomable-review title="Haz clic para ampliar">
@@ -659,7 +663,10 @@
                 <div class="review-card-public__body">
                   <div class="text-amber-500 text-lg mb-2"><%= "★".repeat(review.rating || 5) %></div>
                   <p class="text-stone-700 leading-7"><%= review.comment %></p>
-                  <p class="mt-3 text-sm text-stone-500 font-medium"><%= review.customerName %></p>
+                  <div class="review-card-public__meta">
+                    <span class="review-card-public__author"><%= review.customerName %></span>
+                    <% if (reviewDateLabel) { %><time class="review-card-public__date" datetime="<%= reviewDateObj.toISOString() %>"><%= reviewDateLabel %></time><% } %>
+                  </div>
                 </div>
               </div>
             <% }) %>
