@@ -8013,9 +8013,10 @@ body.ref10-body {
     flex-shrink: 0 !important;
   }
   .ref10-nav-desktop .ref10-logo-left img {
-    height: 40px !important;
-    max-height: 40px !important;
+    height: 36px !important;
+    max-height: 36px !important;
     width: auto !important;
+    max-width: 150px !important;
   }
   .ref10-nav-desktop .ref10-nav-right {
     display: flex !important;
@@ -10298,11 +10299,11 @@ body.ref10-checkout-page {
   color: rgba(245, 242, 235, .72);
 }
 
-/* Logotipo wordmark horizontal del hero en portada */
+/* Isotipo blanco en el centro del hero de portada */
 .client-home .ref10-hero-logo {
-  width: clamp(168px, 18vw, 236px) !important;
-  max-width: 62vw !important;
-  height: auto !important;
+  width: auto !important;
+  height: clamp(70px, 8.5vw, 96px) !important;
+  max-width: 140px !important;
   margin: 0 auto 14px !important;
   object-fit: contain;
 }

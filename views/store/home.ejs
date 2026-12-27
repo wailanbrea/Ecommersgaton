@@ -6,7 +6,7 @@
   <title><%= siteSettings?.brandName || "GATON DO" %></title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/css/app.css?v=hero-wordmark-1">
+  <link rel="stylesheet" href="/css/app.css?v=logo-swap-1">
   <script src="/js/store-season.js?v=2" defer></script>
   <script src="/js/store-home-motion.js" defer></script>
   <script src="/js/store-home-filters.js?v=3" defer></script>
@@ -94,7 +94,7 @@
       <canvas class="client-hero-particles" aria-hidden="true"></canvas>
       <span class="client-hero-rays" aria-hidden="true"></span>
       <div class="ref10-hero-content">
-        <img src="<%= safePublicUrl(siteSettings?.heroLogoUrl, '/images/logo-gatondo-wordmark-white.png?v=1') %>" alt="<%= t(siteSettings?.brandName, 'GATON DO') %>" class="ref10-hero-logo">
+        <img src="<%= safePublicUrl(siteSettings?.heroLogoUrl, '/images/logo-gatondo-icon-white.png?v=1') %>" alt="<%= t(siteSettings?.brandName, 'GATON DO') %>" class="ref10-hero-logo">
         <p class="client-hero-eyebrow">Personalización · Joyería · Fragancias</p>
         <% const heroTitle = t(siteSettings?.heroTitle, "Joyas que cuentan tu historia"); %>
         <h1><% if (/^joyas que cuentan tu historia$/i.test(heroTitle.trim())) { %>Joyas que<br> cuentan tu<br> historia<% } else { %><%= heroTitle %><% } %></h1>
