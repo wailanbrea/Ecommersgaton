@@ -8008,8 +8008,14 @@ body.ref10-body {
   .ref10-logo-center,
   .ref10-logo-left {
     margin: 0 !important;
+    min-width: auto !important;
     justify-content: flex-start !important;
     flex-shrink: 0 !important;
+  }
+  .ref10-nav-desktop .ref10-logo-left img {
+    height: 40px !important;
+    max-height: 40px !important;
+    width: auto !important;
   }
   .ref10-nav-desktop .ref10-nav-right {
     display: flex !important;

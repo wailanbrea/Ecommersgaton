@@ -44,6 +44,7 @@
 
   const ref10CartCount = typeof cartCount !== "undefined" ? cartCount : (typeof cartItemCount !== "undefined" ? cartItemCount : 0);
   const ref10Logo = safePublicUrl(siteSettings?.logoUrl, "/images/logo-gatondo-white-horizontal.png");
+  const ref10DesktopLogo = safePublicUrl(siteSettings?.headerIconUrl, "/images/logo-gatondo-icon-white.png?v=1");
 %>
 
 <header class="ref10-header" id="top">
@@ -57,7 +58,7 @@
 
   <div class="ref10-nav ref10-nav-desktop">
     <a href="/" class="ref10-logo-center ref10-logo-left" aria-label="GATON DO inicio">
-      <img src="<%= ref10Logo %>" alt="<%= ref10Text(siteSettings?.brandName, 'GATON DO') %>">
+      <img src="<%= safePublicUrl(ref10DesktopLogo, '/images/logo-gatondo-icon-white.png?v=1') %>" alt="<%= ref10Text(siteSettings?.brandName, 'GATON DO') %>">
     </a>
 
     <nav class="ref10-nav-side ref10-nav-right" aria-label="Navegación principal">
