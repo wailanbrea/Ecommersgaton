@@ -10851,18 +10851,22 @@ html[data-theme="light"] .ref10-product-page .product-details-toggle-pill {
   color: #8f620d !important;
 }
 html[data-theme="light"] .ref10-product-page .product-empty-reviews {
-  background: #faf7f1 !important;
-  border-color: #dce6e5 !important;
-  color: #475f65 !important;
+  background: linear-gradient(135deg, #016b83, #015468) !important;
+  border-color: rgba(201, 169, 97, .45) !important;
+  color: #ffffff !important;
+}
+html[data-theme="light"] .ref10-product-page .product-empty-reviews .product-empty-stars {
+  color: #e6c67c !important;
 }
 html[data-theme="light"] .ref10-product-page .product-review-toggle-btn {
-  background: #faf7f1 !important;
-  border-color: #c5a358 !important;
-  color: #00323d !important;
+  background: #ffffff !important;
+  border: 1.5px solid #016b83 !important;
+  color: #016b83 !important;
 }
 html[data-theme="light"] .ref10-product-page .product-review-toggle-btn:hover {
-  background: #f3ead4 !important;
-  border-color: #95670e !important;
+  background: #016b83 !important;
+  border-color: #016b83 !important;
+  color: #ffffff !important;
 }
 html[data-theme="light"] .ref10-product-page .lux-card {
   background: #ffffff !important;
@@ -10880,6 +10884,9 @@ html[data-theme="light"] .ref10-product-page .lux-card .text-stone-500,
 html[data-theme="light"] .ref10-product-page .lux-card .text-stone-700 {
   color: #475f65 !important;
 }
+html[data-theme="light"] .ref10-product-page .lux-card .product-empty-reviews .text-stone-500 {
+  color: #f2f8fa !important;
+}
 html[data-theme="light"] .ref10-product-page .lux-card :is(input, select, textarea) {
   background: #ffffff !important;
   border-color: #cfe0de !important;
@@ -10895,6 +10902,9 @@ html[data-theme="light"] .ref10-product-page .lux-card select option {
 }
 html[data-theme="light"] .ref10-product-page .product-card .mt-2 {
   color: #8f620d !important;
+}
+html[data-theme="light"] .ref10-product-page .product-card .product-image-wrap {
+  background: #ffffff !important;
 }
 
 /* Garantía y políticas en modo oscuro */
