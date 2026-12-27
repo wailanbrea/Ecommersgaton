@@ -21,6 +21,7 @@ const { normalizeCustomizationImage } = require("../services/customizationImage"
 const { legacyVariantKey } = require("../services/legacyInventory");
 const { resolveEffectivePricing, resolveProductDisplayPricing } = require("../utils/pricing");
 const { normalizeVolumeDiscounts, calculateCartVolumeDiscounts } = require("../utils/volumeDiscounts");
+const { formatOrderSequenceNumber, buildOrderWhatsAppMessage: buildFormattedOrderWhatsApp } = require("../utils/orderFormatting");
 
 const router = express.Router();
 
@@ -212,7 +213,15 @@ async function createOrderAndDecrementStock(orderData, cart, checkoutKey = null)
       ]);
     }
 
-    const order = { _id: orderId, ...orderData, createdAt: now, updatedAt: now };
+    let [seqRows] = await connection.execute("SELECT next_number FROM order_number_sequence WHERE id = 1 FOR UPDATE");
+    if (!seqRows.length) {
+      await connection.execute("INSERT IGNORE INTO order_number_sequence (id, next_number) VALUES (1, 1)");
+      [seqRows] = await connection.execute("SELECT next_number FROM order_number_sequence WHERE id = 1 FOR UPDATE");
+    }
+    const seqNumber = Math.max(1, Number(seqRows[0]?.next_number || 1));
+    const orderNumber = formatOrderSequenceNumber(seqNumber);
+    await connection.execute("UPDATE order_number_sequence SET next_number = ? WHERE id = 1", [seqNumber + 1]);
+    const order = { _id: orderId, orderNumber, ...orderData, createdAt: now, updatedAt: now };
     await connection.execute(
       "INSERT INTO orders (id,checkout_key,customer_name,phone,email,notes,shipping_method,shipping_description,shipping_cost,subtotal,total,payment_method,status,created_at,updated_at,payload) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
       [orderId, checkoutKey, order.customerName, order.phone, order.email, order.notes, order.shippingMethod, order.shippingDescription, order.shippingCost, order.subtotal, order.total, order.paymentMethod, order.status, now, now, JSON.stringify(order)]
@@ -272,30 +281,7 @@ function formatCurrency(value = 0) {
 }
 
 function buildOrderWhatsAppMessage(order = {}) {
-  const items = (order.items || []).map((item) => {
-    let line = `• ${item.quantity || 1} x ${item.productName || "Producto"}`;
-    if (item.variantLabel || item.variantOptionValue) line += ` (${item.variantLabel || item.variantOptionValue})`;
-    if (item.customizationSummary) line += ` - Personalización: ${item.customizationSummary}`;
-    if (item.customizationPhotoUrl) line += ` - Foto cargada para fotograbado: revisar en el panel del pedido`;
-    line += ` - ${formatCurrency(item.lineTotal || 0)}`;
-    return line;
-  }).join("\n");
-
-  return [
-    `Hola, quiero confirmar mi pedido GATON DO.`,
-    `Pedido: ${order._id || ""}`,
-    `Cliente: ${order.customerName || ""}`,
-    `Teléfono: ${order.phone || ""}`,
-    order.shippingMethod ? `Forma de envío: ${order.shippingMethod}` : "",
-    order.shippingDescription ? `Detalle envío: ${order.shippingDescription}` : "",
-    items ? `Productos:\n${items}` : "",
-    order.notes ? `Notas: ${order.notes}` : "",
-    Number(order.discountTotal || 0) > 0 ? `Subtotal piezas: ${formatCurrency(order.grossSubtotal || (Number(order.subtotal || 0) + Number(order.discountTotal || 0)))}` : "",
-    Number(order.discountTotal || 0) > 0 ? `Descuento por cantidad: -${formatCurrency(order.discountTotal || 0)}` : "",
-    `Subtotal: ${formatCurrency(order.subtotal || 0)}`,
-    `Envío: ${formatCurrency(order.shippingCost || 0)}`,
-    `Total: ${formatCurrency(order.total || 0)}`
-  ].filter(Boolean).join("\n");
+  return buildFormattedOrderWhatsApp(order, formatCurrency);
 }
 function getSessionCart(req) {
   if (!req.session.cart) {

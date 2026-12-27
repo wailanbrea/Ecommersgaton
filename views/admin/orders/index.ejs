@@ -225,7 +225,7 @@
             const stLabel = STATUS_LABELS[st] || st;
             const orderDateStr = formatOrderDate(order.createdAt);
             const orderIsoDay = formatOrderIsoDay(order.createdAt);
-            const shortId = String(order._id || "").slice(-8).toUpperCase();
+            const shortId = order.orderNumber ? String(order.orderNumber) : String(order._id || "").slice(-8).toUpperCase();
             const items = Array.isArray(order.items) ? order.items : [];
             const firstItem = items[0] || {};
             const firstRawImg = firstItem.imageUrl || imgFallbackMap[String(firstItem.productId || "")] || "";
@@ -414,7 +414,7 @@
 
                   <%
                     const customerWhatsappDigits = String(order.phone || '').replace(/[^0-9]/g, '');
-                    const customerWhatsappText = encodeURIComponent('Hola ' + (order.customerName || '') + ', te escribimos de GATON DO sobre tu pedido ' + order._id + '.');
+                    const customerWhatsappText = encodeURIComponent('Hola ' + (order.customerName || '') + ', te escribimos de GATON DO sobre tu pedido #' + (order.orderNumber || order._id) + '.');
                   %>
                   <% if (customerWhatsappDigits) { %>
                     <a href="https://wa.me/<%= customerWhatsappDigits %>?text=<%= customerWhatsappText %>" target="_blank" rel="noopener" class="block w-full text-center rounded-xl bg-[#016B83] text-white px-4 py-3 text-sm font-medium hover:opacity-90 mb-4">

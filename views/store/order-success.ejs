@@ -26,7 +26,7 @@
         <div class="bg-stone-50 rounded-2xl p-5">
           <h2 class="text-xl font-semibold mb-4">Resumen</h2>
           <div class="space-y-2 text-sm">
-            <div><span class="text-stone-500">Pedido:</span> <strong><%= order._id %></strong></div>
+            <div><span class="text-stone-500">Pedido:</span> <strong><%= order.orderNumber || order._id %></strong></div>
             <div><span class="text-stone-500">Cliente:</span> <strong><%= order.customerName %></strong></div>
             <div><span class="text-stone-500">Teléfono:</span> <strong><%= order.phone %></strong></div>
             <% if (order.email) { %>
