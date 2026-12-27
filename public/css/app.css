@@ -9236,14 +9236,6 @@ body.client-catalog {
   }
 }
 
-/* 3. Hero isotipo blanco bien proporcionado */
-.client-home .ref10-hero-logo {
-  height: clamp(68px, 9vw, 96px) !important;
-  width: auto !important;
-  max-width: 140px !important;
-  object-fit: contain;
-}
-
 /* 4. Separar "— CONTÁCTANOS —" en inicio */
 .client-home .ref10-contact {
   padding-top: clamp(44px, 6vw, 72px) !important;
