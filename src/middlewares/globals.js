@@ -2,6 +2,8 @@ const SiteSettings = require("../models/SiteSettings");
 const Category = require("../models/Category");
 const Order = require("../models/Order");
 const Review = require("../models/Review");
+const Product = require("../models/Product");
+const { calculateCartVolumeDiscounts } = require("../utils/volumeDiscounts");
 const { MOON_CHARM_FONT_PRESET } = require("../services/engraving");
 
 const GENDER_WORDS = [
@@ -107,6 +109,10 @@ module.exports = async function globals(req, res, next) {
     ]);
 
     const cart = req.session && Array.isArray(req.session.cart) ? req.session.cart : [];
+    const cartProductIds = [...new Set(cart.map((item) => item?.productId).filter(Boolean))];
+    const cartProducts = cartProductIds.length ? await Product.find({ _id: { $in: cartProductIds }, active: true }).lean() : [];
+    const cartProductMap = new Map(cartProducts.map((p) => [String(p._id), p]));
+    const basketPricing = calculateCartVolumeDiscounts(cart, cartProductMap);
     const cartCount = cart.reduce((acc, item) => acc + Number(item.quantity || 0), 0);
 
     const publicCategories = allCategories.filter((category) => !isGenderCategory(category));
@@ -174,6 +180,7 @@ module.exports = async function globals(req, res, next) {
     res.locals.adminPendingReviewsCount = adminPendingReviewsCount;
     res.locals.cartCount = cartCount;
     res.locals.basketLines = cart;
+    res.locals.basketPricing = basketPricing;
     res.locals.basketShippingOptions = activeShippingOptions(settings || {});
 
     next();
@@ -196,6 +203,7 @@ module.exports = async function globals(req, res, next) {
     res.locals.currentAdminEmail = req.session?.adminEmail || null;
     res.locals.cartCount = cartCount;
     res.locals.basketLines = cart;
+    res.locals.basketPricing = calculateCartVolumeDiscounts(cart, {});
     res.locals.basketShippingOptions = activeShippingOptions();
 
     next();

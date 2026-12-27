@@ -6,7 +6,7 @@
   <title>Completa tu pedido | <%= siteSettings?.brandName || "GATON DO" %></title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/css/app.css?v=logo-swap-1">
+  <link rel="stylesheet" href="/css/app.css?v=volume-offers-1">
 </head>
 <body class="ref10-body ref10-checkout-page">
   <header class="checkout-topbar">
@@ -83,7 +83,9 @@
         </div>
 
         <div class="checkout-summary-totals">
-          <div><span>Subtotal</span><span id="mobileSubtotalText"><%= formatCurrency(subtotal || 0) %></span></div>
+          <% const hasCheckoutDiscount = typeof discountTotal !== "undefined" && Number(discountTotal || 0) > 0; %>
+          <div><span>Subtotal</span><span id="mobileSubtotalText"><%= formatCurrency(hasCheckoutDiscount && typeof grossSubtotal !== "undefined" ? grossSubtotal : (subtotal || 0)) %></span></div>
+          <% if (hasCheckoutDiscount) { %><div class="checkout-discount-row"><span>Descuento por cantidad</span><span>−<%= formatCurrency(discountTotal) %></span></div><% } %>
           <div><span>Envío</span><span id="mobileShippingText">A coordinar</span></div>
           <div class="checkout-total-row"><strong>Total</strong><strong id="mobileGrandTotalText"><%= formatCurrency(subtotal || 0) %></strong></div>
         </div>
@@ -184,7 +186,12 @@
           </div>
 
           <div class="checkout-summary-totals">
+            <% if (typeof discountTotal !== "undefined" && Number(discountTotal || 0) > 0) { %>
+            <div><span>Subtotal</span><span id="subtotalText"><%= formatCurrency(typeof grossSubtotal !== "undefined" ? grossSubtotal : (subtotal || 0)) %></span></div>
+            <div class="checkout-discount-row"><span>Descuento por cantidad</span><span>−<%= formatCurrency(discountTotal) %></span></div>
+          <% } else { %>
             <div><span>Subtotal</span><span id="subtotalText"><%= formatCurrency(subtotal || 0) %></span></div>
+          <% } %>
             <div><span>Envío</span><span id="shippingText">A coordinar</span></div>
             <div class="checkout-total-row"><strong>Total</strong><strong id="totalText"><%= formatCurrency(subtotal || 0) %></strong></div>
           </div>

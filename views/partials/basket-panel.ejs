@@ -1,7 +1,13 @@
 <%
   const lines = typeof basketLines === 'undefined' ? [] : basketLines;
   const options = typeof basketShippingOptions === 'undefined' ? [] : basketShippingOptions;
-  const subtotal = lines.reduce((sum, item) => sum + Number(item.quantity || 0) * Number(item.unitPrice || 0), 0);
+  const grossSubtotal = lines.reduce((sum, item) => sum + Number(item.quantity || 0) * Number(item.unitPrice || 0), 0);
+  const pricingObj = (typeof basketPricing !== 'undefined' && basketPricing) ? basketPricing : null;
+  const discountTotal = pricingObj ? Number(pricingObj.discountTotal || 0) : 0;
+  const subtotal = pricingObj ? Number(pricingObj.netSubtotal ?? grossSubtotal) : grossSubtotal;
+  const appliedPacksText = pricingObj && Array.isArray(pricingObj.appliedDiscounts)
+    ? pricingObj.appliedDiscounts.flatMap(d => (d.packs || []).map(p => p.label || (p.minQuantity + ' piezas'))).filter(Boolean).join(', ')
+    : '';
   const totalItems = lines.reduce((sum, item) => sum + Math.max(1, Number(item.quantity || 1)), 0);
   const safeImg = (url) => (typeof safePublicUrl === 'function' ? safePublicUrl(url) : String(url || ''));
   const waDigits = (typeof siteSettings !== 'undefined' && siteSettings)
@@ -101,7 +107,10 @@
         <% }) %>
       </fieldset>
       <div class="basket-totals" data-subtotal="<%= subtotal %>">
-        <p><span>Subtotal</span><span><%= formatCurrency(subtotal) %></span></p>
+        <p><span>Subtotal</span><span><%= formatCurrency(discountTotal > 0 ? grossSubtotal : subtotal) %></span></p>
+        <% if (discountTotal > 0) { %>
+          <p class="basket-discount-row"><span>Descuento<% if (appliedPacksText) { %> (<%= appliedPacksText %>)<% } %></span><span>−<%= formatCurrency(discountTotal) %></span></p>
+        <% } %>
         <p><span>Envío</span><span data-basket-shipping><%= Number(options[0]?.price || 0) > 0 ? formatCurrency(options[0].price) : 'A coordinar' %></span></p>
         <p class="basket-grand-total"><span>Total</span><strong data-basket-total><%= formatCurrency(subtotal + Math.max(0, Number(options[0]?.price || 0))) %></strong></p>
       </div>

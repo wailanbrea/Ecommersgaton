@@ -1,5 +1,10 @@
 <div class="basket-summary">
-  <p><span>Subtotal</span><span><%= formatCurrency(amount) %></span></p>
+  <% const hasDiscount = typeof discountTotal !== "undefined" && Number(discountTotal || 0) > 0; %>
+  <% const grossAmt = hasDiscount && typeof grossSubtotal !== "undefined" ? Number(grossSubtotal) : Number(amount || 0); %>
+  <p><span>Subtotal</span><span><%= formatCurrency(grossAmt) %></span></p>
+  <% if (hasDiscount) { %>
+    <p class="basket-discount-row"><span>Descuento por cantidad</span><span>−<%= formatCurrency(discountTotal) %></span></p>
+  <% } %>
   <p><strong>Total de productos</strong><strong><%= formatCurrency(amount) %></strong></p>
   <small>El envío se calcula al finalizar el pedido.</small>
 </div>

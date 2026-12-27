@@ -441,6 +441,16 @@
                   </form>
 
                   <div class="ord-totals">
+                    <% if (Number(order.discountTotal || 0) > 0) { %>
+                      <div class="ord-total-row">
+                        <span class="text-stone-500">Subtotal piezas</span>
+                        <strong><%= formatMoney(order.grossSubtotal || (Number(order.subtotal || 0) + Number(order.discountTotal || 0))) %></strong>
+                      </div>
+                      <div class="ord-total-row" style="color:#047857;">
+                        <span>Descuento por cantidad</span>
+                        <strong style="color:#047857;">−<%= formatMoney(order.discountTotal) %></strong>
+                      </div>
+                    <% } %>
                     <div class="ord-total-row">
                       <span class="text-stone-500">Subtotal</span>
                       <strong><%= formatMoney(order.subtotal) %></strong>

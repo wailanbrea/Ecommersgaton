@@ -20,6 +20,7 @@ const Order = require("../models/Order");
 const { normalizeCustomizationImage } = require("../services/customizationImage");
 const { legacyVariantKey } = require("../services/legacyInventory");
 const { resolveEffectivePricing, resolveProductDisplayPricing } = require("../utils/pricing");
+const { normalizeVolumeDiscounts, calculateCartVolumeDiscounts } = require("../utils/volumeDiscounts");
 
 const router = express.Router();
 
@@ -152,7 +153,8 @@ async function createOrderAndDecrementStock(orderData, cart, checkoutKey = null)
     }
 
     const movementRows = [];
-    let expectedSubtotalMinor = 0;
+    const quotedCartItems = [];
+    const lockedProductMap = new Map();
     for (const item of cart) {
       const record = products.get(String(item.productId));
       const product = record?.data;
@@ -166,7 +168,15 @@ async function createOrderAndDecrementStock(orderData, cart, checkoutKey = null)
         error.code = "PRICE_CHANGED";
         throw error;
       }
-      expectedSubtotalMinor += expectedLineTotalMinor;
+      lockedProductMap.set(String(item.productId), product);
+      quotedCartItems.push({
+        productId: String(item.productId),
+        productName: product.name,
+        quantity,
+        baseUnitPriceMinor: toMinorUnits(quote.baseUnitPrice),
+        unitPriceMinor: quote.unitPriceMinor,
+        lineTotalMinor: expectedLineTotalMinor
+      });
       if (product.hasVariants && Array.isArray(product.variants) && product.variants.length) {
         const variantIndex = findVariantIndex(product, item);
         if (variantIndex < 0) throw new Error("Una variante del carrito ya no existe.");
@@ -186,8 +196,11 @@ async function createOrderAndDecrementStock(orderData, cart, checkoutKey = null)
       }
     }
 
+    const expectedPricing = calculateCartVolumeDiscounts(quotedCartItems, lockedProductMap);
+    const expectedSubtotalMinor = expectedPricing.netSubtotalMinor;
+    const expectedDiscountMinor = expectedPricing.discountTotalMinor;
     const shippingMinor = toMinorUnits(orderData.shippingCost);
-    if (toMinorUnits(orderData.subtotal) !== expectedSubtotalMinor || shippingMinor === null || toMinorUnits(orderData.total) !== expectedSubtotalMinor + shippingMinor) {
+    if (toMinorUnits(orderData.subtotal) !== expectedSubtotalMinor || toMinorUnits(orderData.discountTotal || 0) !== expectedDiscountMinor || shippingMinor === null || toMinorUnits(orderData.total) !== expectedSubtotalMinor + shippingMinor) {
       throw new Error("El total del pedido no coincide con la cotización vigente.");
     }
 
@@ -277,6 +290,8 @@ function buildOrderWhatsAppMessage(order = {}) {
     order.shippingDescription ? `Detalle envío: ${order.shippingDescription}` : "",
     items ? `Productos:\n${items}` : "",
     order.notes ? `Notas: ${order.notes}` : "",
+    Number(order.discountTotal || 0) > 0 ? `Subtotal piezas: ${formatCurrency(order.grossSubtotal || (Number(order.subtotal || 0) + Number(order.discountTotal || 0)))}` : "",
+    Number(order.discountTotal || 0) > 0 ? `Descuento por cantidad: -${formatCurrency(order.discountTotal || 0)}` : "",
     `Subtotal: ${formatCurrency(order.subtotal || 0)}`,
     `Envío: ${formatCurrency(order.shippingCost || 0)}`,
     `Total: ${formatCurrency(order.total || 0)}`
@@ -309,6 +324,13 @@ function buildWhatsAppMessage(productName, variantLabel, customizationText) {
 function calculateCartSubtotal(cart) {
   const subtotalMinor = cart.reduce((acc, item) => acc + (toMinorUnits(item.lineTotal) || 0), 0);
   return fromMinorUnits(subtotalMinor);
+}
+
+async function loadActiveProductMapForCart(cart = []) {
+  const productIds = [...new Set((cart || []).map((item) => item?.productId).filter(Boolean))];
+  if (!productIds.length) return new Map();
+  const products = await Product.find({ _id: { $in: productIds }, active: true }).lean();
+  return new Map(products.map((product) => [String(product._id), product]));
 }
 
 function getVariantLabel(variant = {}) {
@@ -732,6 +754,8 @@ router.get("/product/:slug", async (req, res) => {
     defaultStock,
     defaultVariantUnavailable,
     productUnavailable,
+    volumeDiscounts: normalizeVolumeDiscounts(product.volumeDiscounts),
+    productCartQuantity: getSessionCart(req).reduce((sum, entry) => sum + (String(entry.productId) === String(product._id) ? Math.max(1, Number(entry.quantity || 1)) : 0), 0),
     engraving: engravingOptions(product),
     engravingInvalid: req.query.engraving === "invalid",
     engravingUploadInvalid: req.query.engraving === "photo",
@@ -998,11 +1022,17 @@ router.post("/product/:slug/add-to-cart", (req, res, next) => {
 router.get("/cart", async (req, res) => {
   const cart = await enrichCartWithStock(getSessionCart(req));
   req.session.cart = stripCartEnrichment(cart);
-  const subtotal = calculateCartSubtotal(cart.filter((item) => !item.stockUnavailable));
+  const cartProductMap = await loadActiveProductMapForCart(cart);
+  const cartPricing = calculateCartVolumeDiscounts(cart.filter((item) => !item.stockUnavailable), cartProductMap);
+  const subtotal = cartPricing.netSubtotal;
 
   res.render("store/cart", {
     cart,
     subtotal,
+    grossSubtotal: cartPricing.grossSubtotal,
+    discountTotal: cartPricing.discountTotal,
+    appliedDiscounts: cartPricing.appliedDiscounts,
+    upsellHints: cartPricing.upsellHints,
     hasStockIssues: cart.some((item) => item.stockUnavailable || Number(item.quantity || 1) > Number(item.availableStock || 0)),
     hasCustomizationIssues: cart.some((item) => item.customizationUnavailable),
     pricesUpdated: cart.some((item) => item.priceChanged) || req.query.prices === "updated"
@@ -1079,11 +1109,16 @@ router.get("/checkout", async (req, res) => {
     return res.redirect("/cart?prices=updated");
   }
 
-  const subtotal = calculateCartSubtotal(cart);
+  const cartProductMap = await loadActiveProductMapForCart(cart);
+  const cartPricing = calculateCartVolumeDiscounts(cart, cartProductMap);
+  const subtotal = cartPricing.netSubtotal;
 
   res.render("store/checkout", {
     cart,
     subtotal,
+    grossSubtotal: cartPricing.grossSubtotal,
+    discountTotal: cartPricing.discountTotal,
+    appliedDiscounts: cartPricing.appliedDiscounts,
     shippingOptions: activeShippingOptions(siteSettings),
     selectedShipping: activeShippingOptions(siteSettings).some(option => option.name === req.query.shippingMethod) ? req.query.shippingMethod : "",
     checkoutToken: req.session.checkoutToken || (req.session.checkoutToken = crypto.randomBytes(32).toString("hex")),
@@ -1140,7 +1175,12 @@ router.post("/checkout", async (req, res) => {
       return res.redirect("/checkout");
     }
 
-    const subtotal = calculateCartSubtotal(cart);
+    const cartProductMap = await loadActiveProductMapForCart(cart);
+    const cartPricing = calculateCartVolumeDiscounts(cart, cartProductMap);
+    const subtotal = cartPricing.netSubtotal;
+    const discountTotal = cartPricing.discountTotal;
+    const grossSubtotal = cartPricing.grossSubtotal;
+    const appliedDiscounts = cartPricing.appliedDiscounts;
     const shippingCost = Number(selectedShipping.price || 0);
     const total = subtotal + shippingCost;
 
@@ -1178,6 +1218,9 @@ router.post("/checkout", async (req, res) => {
       shippingMethod: selectedShipping.name,
       shippingDescription: selectedShipping.description || "",
       shippingCost,
+      grossSubtotal,
+      discountTotal,
+      appliedDiscounts,
       subtotal,
       total,
       paymentMethod: "cash_on_delivery",

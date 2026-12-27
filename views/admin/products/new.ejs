@@ -150,6 +150,64 @@
         </div>
       </section>
 
+      <section class="rounded-2xl border border-stone-200 bg-stone-50/70 p-5">
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+          <div>
+            <h3 class="text-lg font-semibold text-stone-900">Ofertas por cantidad / Packs (ej. 2 por RD$ 1,790)</h3>
+            <p class="text-xs text-stone-600 mt-1">
+              Ofrece un precio especial al llevar 2 o más unidades de este producto, incluso combinando diferentes colores, tallas o grabados. El descuento se aplica automáticamente en el carrito y descuenta el inventario exacto de cada variante.
+            </p>
+          </div>
+          <button type="button" id="addVolumeDiscountBtn" class="px-3 py-2 rounded-xl bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800">
+            + Agregar oferta por cantidad
+          </button>
+        </div>
+
+        <div id="volumeDiscountsList" class="space-y-3">
+          <% const volumeRows = Array.isArray(formData.volumeDiscounts) ? formData.volumeDiscounts : []; %>
+          <% volumeRows.forEach(function(tier) { %>
+            <div class="volume-discount-row grid grid-cols-1 md:grid-cols-[140px,190px,1fr,auto] gap-3 items-end bg-white border border-stone-200 rounded-xl p-3">
+              <div>
+                <label class="block text-xs font-medium text-stone-600 mb-1">Cantidad mínima</label>
+                <input type="number" name="volumeMinQuantity[]" min="2" max="100" value="<%= tier.minQuantity %>" placeholder="Ej. 2" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-stone-600 mb-1">Precio total del pack (RD$)</label>
+                <input type="text" inputmode="decimal" name="volumeBundlePrice[]" value="<%= tier.bundlePrice %>" placeholder="Ej. 1790" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-stone-600 mb-1">Etiqueta (opcional)</label>
+                <input type="text" name="volumeLabel[]" maxlength="80" value="<%= tier.label || '' %>" placeholder="Ej. Par personalizado" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
+              </div>
+              <button type="button" class="remove-volume-discount px-3 py-2 rounded-lg border border-red-200 text-red-700 text-xs font-semibold hover:bg-red-50">
+                Quitar
+              </button>
+            </div>
+          <% }) %>
+        </div>
+        <script>
+          (function () {
+            var list = document.getElementById("volumeDiscountsList");
+            var addBtn = document.getElementById("addVolumeDiscountBtn");
+            if (!list || !addBtn) return;
+            addBtn.addEventListener("click", function () {
+              var row = document.createElement("div");
+              row.className = "volume-discount-row grid grid-cols-1 md:grid-cols-[140px,190px,1fr,auto] gap-3 items-end bg-white border border-stone-200 rounded-xl p-3";
+              row.innerHTML =
+                '<div><label class="block text-xs font-medium text-stone-600 mb-1">Cantidad mínima</label><input type="number" name="volumeMinQuantity[]" min="2" max="100" value="2" placeholder="Ej. 2" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"></div>' +
+                '<div><label class="block text-xs font-medium text-stone-600 mb-1">Precio total del pack (RD$)</label><input type="text" inputmode="decimal" name="volumeBundlePrice[]" value="" placeholder="Ej. 1790" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"></div>' +
+                '<div><label class="block text-xs font-medium text-stone-600 mb-1">Etiqueta (opcional)</label><input type="text" name="volumeLabel[]" maxlength="80" value="" placeholder="Ej. Par personalizado" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"></div>' +
+                '<button type="button" class="remove-volume-discount px-3 py-2 rounded-lg border border-red-200 text-red-700 text-xs font-semibold hover:bg-red-50">Quitar</button>';
+              list.appendChild(row);
+            });
+            list.addEventListener("click", function (e) {
+              var btn = e.target.closest(".remove-volume-discount");
+              if (btn) btn.closest(".volume-discount-row")?.remove();
+            });
+          })();
+        </script>
+      </section>
+
       <section>
         <h3 class="text-xl font-semibold text-stone-900 mb-4">Media</h3>
 

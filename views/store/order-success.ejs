@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pedido confirmado | <%= siteSettings?.brandName || "GATON DO" %></title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="/css/app.css?v=logo-swap-1">
+  <link rel="stylesheet" href="/css/app.css?v=volume-offers-1">
 </head>
 <body class="ref10-body ref10-success-page bg-[#f8f6f2] text-stone-900">
   <%- include("../partials/header") %>
@@ -40,6 +40,16 @@
         <div class="bg-stone-50 rounded-2xl p-5">
           <h2 class="text-xl font-semibold mb-4">Totales</h2>
           <div class="space-y-3">
+            <% if (Number(order.discountTotal || 0) > 0) { %>
+              <div class="flex items-center justify-between">
+                <span class="text-stone-600">Subtotal piezas</span>
+                <span class="font-medium"><%= formatCurrency(order.grossSubtotal || (Number(order.subtotal || 0) + Number(order.discountTotal || 0))) %></span>
+              </div>
+              <div class="flex items-center justify-between text-emerald-700">
+                <span>Descuento por cantidad</span>
+                <span class="font-medium">−<%= formatCurrency(order.discountTotal) %></span>
+              </div>
+            <% } %>
             <div class="flex items-center justify-between">
               <span class="text-stone-600">Subtotal</span>
               <span class="font-medium"><%= formatCurrency(order.subtotal || 0) %></span>

@@ -6,7 +6,7 @@
   <title>Carrito | <%= siteSettings?.brandName || "GATON DO" %></title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/css/app.css?v=logo-swap-1">
+  <link rel="stylesheet" href="/css/app.css?v=volume-offers-1">
 </head>
 <body class="ref10-body ref10-cart-page bg-[#f8f6f2] text-stone-900">
   <%- include("../partials/header") %>
@@ -149,7 +149,17 @@
           <div class="bg-white border border-stone-200 rounded-3xl p-6 shadow-sm sticky top-24">
             <h2 class="text-2xl font-semibold mb-6">Resumen</h2>
 
-            <%- include("../partials/basket-summary", { amount: subtotal }) %>
+            <% if (typeof upsellHints !== "undefined" && Array.isArray(upsellHints) && upsellHints.length) { %>
+              <div class="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900 space-y-1">
+                <% upsellHints.forEach(function(hint) { %>
+                  <div>
+                    ✦ <strong><%= hint.productName %>:</strong> te falta <%= hint.missingQty %> <%= hint.missingQty === 1 ? "unidad" : "unidades" %> para activar <strong><%= hint.label || (hint.targetQty + " piezas") %></strong> (<%= hint.targetQty %> por RD$ <%= Number(hint.bundlePrice).toLocaleString("es-DO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %>).
+                    <% if (hint.productSlug) { %><a href="/product/<%= hint.productSlug %>" class="underline font-semibold ml-1">Agregar otra pieza</a><% } %>
+                  </div>
+                <% }) %>
+              </div>
+            <% } %>
+            <%- include("../partials/basket-summary", { amount: subtotal, grossSubtotal: typeof grossSubtotal !== "undefined" ? grossSubtotal : subtotal, discountTotal: typeof discountTotal !== "undefined" ? discountTotal : 0 }) %>
             <div class="mt-8 space-y-3">
               <% if (hasStockIssues || hasCustomizationIssues) { %>
                 <span class="block text-center rounded-xl bg-stone-300 text-stone-600 px-5 py-3 font-medium cursor-not-allowed">

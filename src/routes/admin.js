@@ -18,6 +18,7 @@ const safePublicUrl = require("../utils/safePublicUrl");
 const { saveCatalogProduct, removeCatalogProduct } = require("../services/catalogSku");
 const slugify = require("../utils/slugify");
 const { normalizeFontOptions, MOON_CHARM_FONT_PRESET } = require("../services/engraving");
+const { normalizeVolumeDiscounts, buildVolumeDiscountsFromBody } = require("../utils/volumeDiscounts");
 const {
   IMAGE_UPLOAD_MAX_SIZE_MB,
   VIDEO_UPLOAD_MAX_SIZE_MB,
@@ -799,6 +800,7 @@ function productFormDataFromBody(body = {}, req = null) {
     customizationInstructions: String(body.customizationInstructions || "").trim().slice(0, 3000),
     allowPhotoCustomization: toBoolean(body.allowPhotoCustomization),
     allowPhotoPerField: toBoolean(body.allowPhotoPerField),
+    volumeDiscounts: buildVolumeDiscountsFromBody(body),
     variants: buildVariantsFromBody(body, req),
     customizationFields: buildCustomizationFieldsFromBody(body),
     photoCustomizationFields: buildPhotoCustomizationFieldsFromBody(body),
@@ -1137,6 +1139,7 @@ router.get("/products/new", requireAdmin, async (req, res) => {
       hasCustomization: false,
       allowPhotoCustomization: false,
       allowPhotoPerField: false,
+      volumeDiscounts: [],
       variants: [],
       customizationFields: [],
       photoCustomizationFields: [],
@@ -1209,6 +1212,7 @@ router.post("/products/new", requireAdmin, upload.any(), adminCsrf.afterMultipar
       customizationInstructions: formData.customizationInstructions,
       allowPhotoCustomization: formData.allowPhotoCustomization,
       allowPhotoPerField: formData.allowPhotoPerField,
+      volumeDiscounts: formData.volumeDiscounts,
       variants: formData.variants,
       customizationFields: formData.customizationFields,
       photoCustomizationFields: formData.photoCustomizationFields,
@@ -1303,6 +1307,7 @@ router.get("/products/:id/edit", requireAdmin, async (req, res) => {
         ? product.genders.map((g) => normalizeGender(g)).filter(Boolean)
         : (product.gender ? [normalizeGender(product.gender)].filter(Boolean) : []),
       tags: Array.isArray(product.tags) ? product.tags.join(", ") : "",
+      volumeDiscounts: normalizeVolumeDiscounts(product.volumeDiscounts),
       variants: product.variants || [],
       customizationFields: product.customizationFields || [],
       photoCustomizationFields: product.photoCustomizationFields || [],
@@ -1378,6 +1383,7 @@ router.post("/products/:id/edit", requireAdmin, upload.any(), adminCsrf.afterMul
     existingProduct.customizationInstructions = formData.customizationInstructions;
     existingProduct.allowPhotoCustomization = formData.allowPhotoCustomization;
     existingProduct.allowPhotoPerField = formData.allowPhotoPerField;
+    existingProduct.volumeDiscounts = formData.volumeDiscounts;
     existingProduct.variants = formData.variants;
     existingProduct.customizationFields = formData.customizationFields;
     existingProduct.photoCustomizationFields = formData.photoCustomizationFields;
@@ -1663,4 +1669,5 @@ router.use(requireAdmin, require("./admin-access"));
 router.buildCustomizationFieldsFromBody = buildCustomizationFieldsFromBody;
 router.buildPhotoCustomizationFieldsFromBody = buildPhotoCustomizationFieldsFromBody;
 router.buildFontOptionsFromBody = buildFontOptionsFromBody;
+router.buildVolumeDiscountsFromBody = buildVolumeDiscountsFromBody;
 module.exports = router;

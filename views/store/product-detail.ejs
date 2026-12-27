@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Anton&family=Dancing+Script&family=Great+Vibes&family=Life+Savers&family=Libre+Baskerville&family=Lobster&family=Roboto+Slab&family=Satisfy&display=swap">
   <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/css/app.css?v=logo-swap-1">
+  <link rel="stylesheet" href="/css/app.css?v=volume-offers-1">
   <script src="/js/store-product-steps.js?v=5" defer></script>
   <style>
     .product-gallery-frame {
@@ -156,6 +156,8 @@
     <% const isCustomizable = Boolean(product.hasCustomization); %>
     <% const isFragranceCategory = Boolean(category && /fragancia|perfume|feromona/i.test(String(category.slug || '') + ' ' + String(category.name || ''))); %>
     <% const isBraceletPlateImage = isCustomizable && product.mainImageUrl === '/images/muestras-carrito/brazaletes-4.jpeg'; %>
+    <% const volumeOffers = (typeof volumeDiscounts !== 'undefined' && Array.isArray(volumeDiscounts)) ? volumeDiscounts : (Array.isArray(product.volumeDiscounts) ? product.volumeDiscounts : []); %>
+    <% const currentProductCartQty = typeof productCartQuantity !== 'undefined' ? Number(productCartQuantity || 0) : 0; %>
     <nav class="product-detail-breadcrumb" aria-label="Ruta de navegación">
       <a href="/">Inicio</a><span aria-hidden="true">/</span>
       <% const showJewelryCrumb = !isFragranceCategory && (!category || category.slug !== 'joyeria'); %><% if (showJewelryCrumb) { %><a href="/shop">Joyería</a><% } %>
@@ -165,8 +167,16 @@
     </nav>
 
     <% if (cartAdded) { %>
-      <div class="mb-6 rounded-xl bg-green-50 border border-green-200 text-green-700 px-4 py-3 text-sm">
-        Producto agregado al carrito correctamente.
+      <% const nextVolumeOffer = volumeOffers.find(function(o) { return o.minQuantity > currentProductCartQty; });
+         const activeVolumeOffer = [...volumeOffers].reverse().find(function(o) { return currentProductCartQty >= o.minQuantity; }); %>
+      <div class="mb-6 rounded-xl bg-green-50 border border-green-200 text-green-800 px-4 py-3 text-sm space-y-1">
+        <div><strong>Producto agregado al carrito correctamente.</strong></div>
+        <% if (activeVolumeOffer) { %>
+          <div>✦ Oferta <strong><%= activeVolumeOffer.label || (activeVolumeOffer.minQuantity + " piezas") %></strong> aplicada automáticamente en tu carrito (<%= currentProductCartQty %> unidades).</div>
+        <% } else if (nextVolumeOffer && currentProductCartQty > 0) { %>
+          <% const missingForPack = nextVolumeOffer.minQuantity - currentProductCartQty; %>
+          <div>✦ Llevas <%= currentProductCartQty %> en tu carrito. <strong>Agrega <%= missingForPack %> <%= missingForPack === 1 ? "unidad más" : "unidades más" %></strong> (puedes elegir otro color, talla y grabado) para activar <strong><%= nextVolumeOffer.label ? (nextVolumeOffer.label + ": ") : "" %><%= nextVolumeOffer.minQuantity %> por RD$ <%= Number(nextVolumeOffer.bundlePrice).toLocaleString("es-DO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></strong>.</div>
+        <% } %>
       </div>
     <% } %>
 
@@ -209,6 +219,24 @@
         <% if (product.shortDescription) { %><p class="product-detail-short-description"><%= dt(product.shortDescription) %></p><% } %>
         <% const hasAnyPaidPhotoSlot = Array.isArray(engraving.photoSlots) && engraving.photoSlots.some(s => Number(s.priceDeltaMinor || 0) > 0); %>
         <% if (engraving.fields.length || hasAnyPaidPhotoSlot) { %><p class="product-price-breakdown" id="productPriceBreakdown"><span class="price-breakdown-item">Precio base <span id="productBasePriceText" class="price-breakdown-amount">RD$ <%= Number(defaultPrice || 0).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></span></span><span class="price-breakdown-sep" aria-hidden="true"> · </span><span class="price-breakdown-item">Personalización adicional <span id="productCustomizationSurcharge" class="price-breakdown-amount">RD$ 0.00</span></span></p><% } %>
+        <% if (volumeOffers.length) { %>
+          <div class="product-volume-offers" id="productVolumeOffers">
+            <div class="product-volume-offers__title">✦ Oferta por cantidad · Combina colores, tallas y grabados</div>
+            <div class="product-volume-offers__list">
+              <% volumeOffers.forEach(function(offer, offerIdx) { %>
+                <% const eachPrice = Number(offer.bundlePrice || 0) / Math.max(1, Number(offer.minQuantity || 2));
+                   const regularPack = Number(defaultPrice || 0) * Number(offer.minQuantity || 2);
+                   const packSavings = Math.max(0, regularPack - Number(offer.bundlePrice || 0)); %>
+                <div class="product-volume-offer-chip" data-volume-offer-idx="<%= offerIdx %>" data-min-qty="<%= offer.minQuantity %>" data-bundle-price="<%= offer.bundlePrice %>">
+                  <strong><%= offer.label || (offer.minQuantity + " piezas") %></strong>
+                  <span><%= offer.minQuantity %> por RD$ <%= Number(offer.bundlePrice).toLocaleString("es-DO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %> <small>(RD$ <%= eachPrice.toLocaleString("es-DO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %> c/u)</small></span>
+                  <em data-volume-savings <% if (packSavings <= 0) { %>hidden<% } %>>Ahorra RD$ <%= packSavings.toLocaleString("es-DO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></em>
+                </div>
+              <% }) %>
+            </div>
+            <p class="product-volume-offers__note">Agrega cada pieza con su color y grabado al carrito — el descuento se aplica automáticamente al completar el pack.</p>
+          </div>
+        <% } %>
         <div class="product-v3-meta-row">
           <a class="product-reviews-jump" href="#opiniones">Opiniones (<%= Array.isArray(reviews) ? reviews.length : 0 %>)</a>
           <div class="product-detail-stock <%= productUnavailable ? 'is-unavailable' : '' %>" id="stockState">
@@ -535,6 +563,7 @@
                 </div>
               </div>
               <p class="product-line-total"><span>Total:</span> <strong id="productLineTotal">RD$ <%= Number(defaultPrice || 0).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></strong></p>
+              <p class="product-volume-savings-note" id="productVolumeSavingsNote" hidden></p>
             </div>
 
             <% if (engraving.unavailable) { %><p role="status">La configuración del grabado no está disponible. Consulta por WhatsApp.</p><% } %>
@@ -786,6 +815,8 @@
       const productStock = <%- jsonForInlineScript(Number(defaultStock || 0)) %>;
       const basePrice = <%- jsonForInlineScript(Number(product.basePrice || 0)) %>;
       const baseCompareAt = <%- jsonForInlineScript(Number(product.compareAtPrice || 0)) %>;
+      const volumeDiscounts = <%- jsonForInlineScript(volumeOffers) %>;
+      const volumeSavingsNoteEl = document.getElementById("productVolumeSavingsNote");
       const priceEl = document.getElementById("productPrice");
       const compareEl = document.getElementById("productCompareAt");
       const mainImage = document.getElementById("mainProductImage");
@@ -989,9 +1020,53 @@
             compareEl.classList.add("hidden");
           }
         }
-        const formattedTotal = formatPrice(unitPrice * quantity);
+        let packDiscount = 0;
+        let appliedOfferLabel = "";
+        if (Array.isArray(volumeDiscounts) && volumeDiscounts.length) {
+          const baseMinor = Math.round(baseUnitPrice * 100);
+          document.querySelectorAll("[data-volume-offer-idx]").forEach(function (chip) {
+            const minQ = Math.max(2, Number(chip.dataset.minQty || 2));
+            const bundleP = Number(chip.dataset.bundlePrice || 0);
+            const sav = Math.max(0, (baseUnitPrice * minQ) - bundleP);
+            const savEl = chip.querySelector("[data-volume-savings]");
+            if (savEl) {
+              savEl.textContent = "Ahorra " + formatPrice(sav);
+              savEl.hidden = sav <= 0;
+            }
+          });
+          const sortedTiers = volumeDiscounts.slice().sort(function (a, b) { return Number(a.minQuantity) - Number(b.minQuantity); });
+          const dp = new Array(quantity + 1).fill(0);
+          const pick = new Array(quantity + 1).fill(null);
+          for (let i = 1; i <= quantity; i += 1) {
+            dp[i] = dp[i - 1];
+            for (let t = 0; t < sortedTiers.length; t += 1) {
+              const tier = sortedTiers[t];
+              const k = Math.trunc(Number(tier.minQuantity || 0));
+              const bMinor = Math.round(Number(tier.bundlePrice || 0) * 100);
+              if (k >= 2 && k <= i && bMinor > 0) {
+                const savMinor = (baseMinor * k) - bMinor;
+                if (savMinor > 0 && dp[i - k] + savMinor > dp[i]) {
+                  dp[i] = dp[i - k] + savMinor;
+                  pick[i] = tier;
+                }
+              }
+            }
+          }
+          packDiscount = dp[quantity] / 100;
+          if (pick[quantity]) appliedOfferLabel = pick[quantity].label || (pick[quantity].minQuantity + " piezas");
+        }
+        const finalLineTotal = Math.max(0, (unitPrice * quantity) - packDiscount);
+        const formattedTotal = formatPrice(finalLineTotal);
         if (basePriceTextEl) basePriceTextEl.textContent = formatPrice(baseUnitPrice);
         if (surchargeTextEl) surchargeTextEl.textContent = formatPrice(surcharge);
+        if (volumeSavingsNoteEl) {
+          if (packDiscount > 0) {
+            volumeSavingsNoteEl.textContent = "✦ Oferta " + (appliedOfferLabel ? appliedOfferLabel + " " : "") + "aplicada: −" + formatPrice(packDiscount);
+            volumeSavingsNoteEl.hidden = false;
+          } else {
+            volumeSavingsNoteEl.hidden = true;
+          }
+        }
         lineTotalEl.textContent = formattedTotal;
         if (stickyTotalEl) stickyTotalEl.textContent = formattedTotal;
       }
