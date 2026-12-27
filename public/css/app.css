@@ -10095,18 +10095,24 @@ body.ref10-checkout-page {
   white-space: nowrap;
 }
 .client-home .ref10-testimonial-stars-empty {
-  color: rgba(0, 50, 61, .22);
+  color: rgba(255, 255, 255, .28);
 }
 .client-home .ref10-testimonial-score {
   font-size: 12px;
   font-weight: 700;
-  color: rgba(0, 50, 61, .7);
+  color: rgba(245, 242, 235, .84);
   white-space: nowrap;
 }
 .client-home .ref10-testimonial-card p {
   margin: 0 !important;
   font-size: 18px !important;
   line-height: 1.55 !important;
+}
+@media (max-width: 700px) {
+  .client-home .ref10-testimonial-grid {
+    justify-content: flex-start !important;
+    padding-inline: 2px;
+  }
 }
 @media (max-width: 600px) {
   .client-home .ref10-testimonial-card {
