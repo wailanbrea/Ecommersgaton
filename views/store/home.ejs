@@ -6,10 +6,10 @@
   <title><%= siteSettings?.brandName || "GATON DO" %></title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/css/app.css?v=hero-logo-1">
+  <link rel="stylesheet" href="/css/app.css?v=review-card-1">
   <script src="/js/store-season.js?v=2" defer></script>
   <script src="/js/store-home-motion.js" defer></script>
-  <script src="/js/store-home-filters.js?v=2" defer></script>
+  <script src="/js/store-home-filters.js?v=3" defer></script>
 </head>
 <body class="ref10-body client-home">
   <%
@@ -305,10 +305,27 @@
         <% if (reviews && reviews.length) { %>
           <div class="ref10-testimonial-grid">
             <% reviews.slice(0, 3).forEach((review) => { %>
-              <% const reviewProduct = (typeof reviewProductMap !== 'undefined' && reviewProductMap) ? reviewProductMap[String(review.productId || '')] : null; %>
+              <%
+                const reviewProduct = (typeof reviewProductMap !== 'undefined' && reviewProductMap) ? reviewProductMap[String(review.productId || '')] : null;
+                const starsCount = Math.min(5, Math.max(1, Math.round(Number(review.rating || 5))));
+                const photoSrc = review.photoUrl ? safePublicUrl(review.photoUrl) : '';
+                const reviewTitle = reviewProduct ? `Pieza recibida · ${t(reviewProduct.name)}` : (review.productName ? `Pieza recibida · ${t(review.productName)}` : `Reseña de ${t(review.customerName)}`);
+              %>
               <article class="ref10-testimonial-card">
-                <b>“</b>
-                <% if (review.photoUrl) { %><img src="<%= safePublicUrl(review.photoUrl) %>" alt="Foto de reseña" class="ref10-review-photo"><% } %>
+                <div class="ref10-testimonial-top">
+                  <% if (photoSrc) { %>
+                    <button type="button" class="ref10-review-photo-btn" data-home-review-zoom data-image="<%= safePublicUrl(review.photoUrl) %>" data-title="<%= reviewTitle %>" aria-label="Ampliar foto de reseña de <%= t(review.customerName) %>">
+                      <img src="<%= safePublicUrl(review.photoUrl) %>" alt="Foto de pieza recibida por <%= t(review.customerName) %>" class="ref10-review-photo" loading="lazy">
+                      <span class="ref10-review-photo-badge" aria-hidden="true">⤢</span>
+                    </button>
+                  <% } else { %>
+                    <b>“</b>
+                  <% } %>
+                  <div class="ref10-testimonial-rating" aria-label="<%= starsCount %> de 5 estrellas">
+                    <span class="ref10-testimonial-stars" aria-hidden="true"><%= "★".repeat(starsCount) %><span class="ref10-testimonial-stars-empty"><%= "☆".repeat(5 - starsCount) %></span></span>
+                    <span class="ref10-testimonial-score"><%= starsCount %>.0 / 5</span>
+                  </div>
+                </div>
                 <p>“<%= t(review.comment) %>”</p>
                 <div class="ref10-testimonial-meta">
                   <% if (reviewProduct) { %>
@@ -323,9 +340,9 @@
           </div>
         <% } else { %>
           <div class="ref10-testimonial-grid">
-            <article class="ref10-testimonial-card"><b>“</b><p>“Me hicieron un collar personalizado y quedó hermoso.”</p><small>— Cliente GATON</small></article>
-            <article class="ref10-testimonial-card"><b>“</b><p>“La calidad se siente premium y la atención fue excelente.”</p><small>— Cliente GATON</small></article>
-            <article class="ref10-testimonial-card"><b>“</b><p>“Pedí por WhatsApp y coordinamos todo rápido.”</p><small>— Cliente GATON</small></article>
+            <article class="ref10-testimonial-card"><div class="ref10-testimonial-top"><b>“</b><div class="ref10-testimonial-rating" aria-label="5 de 5 estrellas"><span class="ref10-testimonial-stars" aria-hidden="true">★★★★★</span><span class="ref10-testimonial-score">5.0 / 5</span></div></div><p>“Me hicieron un collar personalizado y quedó hermoso.”</p><small>— Cliente GATON</small></article>
+            <article class="ref10-testimonial-card"><div class="ref10-testimonial-top"><b>“</b><div class="ref10-testimonial-rating" aria-label="5 de 5 estrellas"><span class="ref10-testimonial-stars" aria-hidden="true">★★★★★</span><span class="ref10-testimonial-score">5.0 / 5</span></div></div><p>“La calidad se siente premium y la atención fue excelente.”</p><small>— Cliente GATON</small></article>
+            <article class="ref10-testimonial-card"><div class="ref10-testimonial-top"><b>“</b><div class="ref10-testimonial-rating" aria-label="5 de 5 estrellas"><span class="ref10-testimonial-stars" aria-hidden="true">★★★★★</span><span class="ref10-testimonial-score">5.0 / 5</span></div></div><p>“Pedí por WhatsApp y coordinamos todo rápido.”</p><small>— Cliente GATON</small></article>
           </div>
         <% } %>
       </div>
@@ -383,5 +400,21 @@
   </main>
 
   <%- include("../partials/footer") %>
+
+  <dialog id="homeReviewPhotoDialog" class="home-review-dialog" aria-label="Foto de pieza recibida ampliada">
+    <div class="home-review-dialog-head">
+      <strong id="homeReviewDialogTitle">Foto de reseña</strong>
+      <div class="home-review-zoom-toolbar" role="toolbar" aria-label="Controles de zoom">
+        <button type="button" class="home-review-zoom-btn" data-home-zoom-out aria-label="Alejar imagen">−</button>
+        <button type="button" class="home-review-zoom-btn home-review-zoom-reset" data-home-zoom-reset aria-label="Restablecer zoom">100%</button>
+        <button type="button" class="home-review-zoom-btn" data-home-zoom-in aria-label="Acercar imagen">+</button>
+        <button type="button" class="home-review-dialog-close" data-home-zoom-close aria-label="Cerrar imagen">×</button>
+      </div>
+    </div>
+    <div class="home-review-dialog-stage" data-home-zoom-stage>
+      <img id="homeReviewDialogImg" src="" alt="Foto de pieza recibida" draggable="false">
+    </div>
+    <p class="home-review-zoom-hint">Rueda, doble clic o pellizco para acercar · Arrastra para mover</p>
+  </dialog>
 </body>
 </html>
