@@ -164,6 +164,38 @@
     return { setScale, zoomIn, zoomOut, reset, getScale: () => scale };
   }
 
+  // Body scroll lock for mobile & desktop modals (prevents background page scrolling)
+  let savedScrollY = 0;
+  let isBodyLocked = false;
+  function lockBodyScroll() {
+    if (isBodyLocked) return;
+    savedScrollY = window.scrollY || window.pageYOffset || 0;
+    isBodyLocked = true;
+    document.documentElement.classList.add("gaton-modal-open");
+    document.body.classList.add("gaton-modal-open");
+    document.body.style.top = `-${savedScrollY}px`;
+  }
+  function unlockBodyScrollIfNoneOpen() {
+    if (document.querySelector("dialog[open]")) return;
+    if (!isBodyLocked) return;
+    isBodyLocked = false;
+    document.documentElement.classList.remove("gaton-modal-open");
+    document.body.classList.remove("gaton-modal-open");
+    document.body.style.top = "";
+    const prevBehavior = document.documentElement.style.scrollBehavior;
+    document.documentElement.style.scrollBehavior = "auto";
+    window.scrollTo(0, savedScrollY);
+    document.documentElement.style.scrollBehavior = prevBehavior;
+  }
+  function preventBackgroundTouchMove(dialogEl) {
+    if (!dialogEl) return;
+    dialogEl.addEventListener("touchmove", (event) => {
+      const scrollBox = event.target.closest(".product-examples-grid");
+      if (scrollBox && scrollBox.scrollHeight > scrollBox.clientHeight) return;
+      event.preventDefault();
+    }, { passive: false });
+  }
+
   // 3. Image Lightbox with Zoom, Pan & Gallery Navigation
   const imageDialog = document.getElementById("productImageDialog");
   const expandedImage = document.getElementById("expandedProductImage");
@@ -217,6 +249,7 @@
       examplesDialog.close();
     }
     renderImageModalItem();
+    lockBodyScroll();
     if (!imageDialog.open) imageDialog.showModal();
   }
 
@@ -242,12 +275,16 @@
     imageDialog.addEventListener("click", (event) => {
       if (event.target === imageDialog) closeImageModal();
     });
+    preventBackgroundTouchMove(imageDialog);
     imageDialog.addEventListener("close", () => {
       imageZoom?.reset();
       if (reopenExamplesOnClose && examplesDialog && !examplesDialog.open) {
         reopenExamplesOnClose = false;
+        lockBodyScroll();
         examplesDialog.showModal();
+        return;
       }
+      unlockBodyScrollIfNoneOpen();
     });
     imageDialog.addEventListener("keydown", (event) => {
       if (event.key === "+" || event.key === "=") {
@@ -354,6 +391,7 @@
     videoOpen.addEventListener("click", () => {
       if (videoErrorEl) videoErrorEl.hidden = true;
       videoZoom?.reset();
+      lockBodyScroll();
       videoDialog.showModal();
       if (videoPlayer) {
         if (videoPlayer.readyState === 0) videoPlayer.load();
@@ -404,17 +442,24 @@
 
     if (videoClose) videoClose.addEventListener("click", closeVideo);
     videoDialog.addEventListener("click", (e) => { if (e.target === videoDialog) closeVideo(); });
+    preventBackgroundTouchMove(videoDialog);
     videoDialog.addEventListener("close", () => {
       if (videoPlayer) videoPlayer.pause();
       videoZoom?.reset();
       syncVideoPlayButton();
+      unlockBodyScrollIfNoneOpen();
     });
   }
 
   const examplesOpen = document.querySelector("[data-open-product-examples]");
   const examplesClose = document.querySelector("[data-close-product-examples]");
   if (examplesOpen && examplesDialog) {
-    examplesOpen.addEventListener("click", () => examplesDialog.showModal());
+    preventBackgroundTouchMove(examplesDialog);
+    examplesOpen.addEventListener("click", () => {
+      lockBodyScroll();
+      examplesDialog.showModal();
+    });
+    examplesDialog.addEventListener("close", unlockBodyScrollIfNoneOpen);
     if (examplesClose) examplesClose.addEventListener("click", () => examplesDialog.close());
     examplesDialog.addEventListener("click", (e) => { if (e.target === examplesDialog) examplesDialog.close(); });
   }

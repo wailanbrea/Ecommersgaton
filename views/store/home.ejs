@@ -6,10 +6,10 @@
   <title><%= siteSettings?.brandName || "GATON DO" %></title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/css/app.css?v=theme-toggle-1">
+  <link rel="stylesheet" href="/css/app.css?v=modal-lock-1">
   <script src="/js/store-season.js?v=2" defer></script>
   <script src="/js/store-home-motion.js" defer></script>
-  <script src="/js/store-home-filters.js?v=3" defer></script>
+  <script src="/js/store-home-filters.js?v=4" defer></script>
 </head>
 <body class="ref10-body client-home">
   <%
@@ -414,12 +414,14 @@
 
   <dialog id="homeReviewPhotoDialog" class="home-review-dialog" aria-label="Foto de pieza recibida ampliada">
     <div class="home-review-dialog-head">
-      <strong id="homeReviewDialogTitle">Foto de reseña</strong>
+      <div class="home-review-dialog-head-top">
+        <strong id="homeReviewDialogTitle">Foto de reseña</strong>
+        <button type="button" class="product-dialog-close-btn" data-home-zoom-close aria-label="Cerrar imagen">CERRAR</button>
+      </div>
       <div class="home-review-zoom-toolbar" role="toolbar" aria-label="Controles de zoom">
         <button type="button" class="home-review-zoom-btn" data-home-zoom-out aria-label="Alejar imagen">−</button>
         <button type="button" class="home-review-zoom-btn home-review-zoom-reset" data-home-zoom-reset aria-label="Restablecer zoom">100%</button>
         <button type="button" class="home-review-zoom-btn" data-home-zoom-in aria-label="Acercar imagen">+</button>
-        <button type="button" class="home-review-dialog-close" data-home-zoom-close aria-label="Cerrar imagen">×</button>
       </div>
     </div>
     <div class="home-review-dialog-stage" data-home-zoom-stage>

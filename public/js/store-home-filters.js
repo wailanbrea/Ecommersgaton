@@ -63,6 +63,28 @@
   const closeBtn = dialog?.querySelector("[data-home-zoom-close]");
 
   if (dialog && dialogImg && stage) {
+    let savedScrollY = 0;
+    let isBodyLocked = false;
+    function lockBodyScroll() {
+      if (isBodyLocked) return;
+      savedScrollY = window.scrollY || window.pageYOffset || 0;
+      isBodyLocked = true;
+      document.documentElement.classList.add("gaton-modal-open");
+      document.body.classList.add("gaton-modal-open");
+      document.body.style.top = `-${savedScrollY}px`;
+    }
+    function unlockBodyScroll() {
+      if (!isBodyLocked) return;
+      isBodyLocked = false;
+      document.documentElement.classList.remove("gaton-modal-open");
+      document.body.classList.remove("gaton-modal-open");
+      document.body.style.top = "";
+      const prevBehavior = document.documentElement.style.scrollBehavior;
+      document.documentElement.style.scrollBehavior = "auto";
+      window.scrollTo(0, savedScrollY);
+      document.documentElement.style.scrollBehavior = prevBehavior;
+    }
+    dialog.addEventListener("touchmove", (event) => { event.preventDefault(); }, { passive: false });
     let scale = 1;
     let tx = 0;
     let ty = 0;
@@ -118,6 +140,7 @@
       dialogImg.alt = trigger.querySelector("img")?.alt || "Foto de pieza recibida";
       if (dialogTitle) dialogTitle.textContent = trigger.dataset.title || "Foto de reseña";
       resetZoom();
+      lockBodyScroll();
       if (!dialog.open) dialog.showModal();
     });
 
@@ -128,7 +151,10 @@
     dialog.addEventListener("click", (event) => {
       if (event.target === dialog) dialog.close();
     });
-    dialog.addEventListener("close", resetZoom);
+    dialog.addEventListener("close", () => {
+      resetZoom();
+      unlockBodyScroll();
+    });
     dialog.addEventListener("keydown", (event) => {
       if (event.key === "+" || event.key === "=") {
         event.preventDefault();

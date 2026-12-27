@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Anton&family=Dancing+Script&family=Great+Vibes&family=Life+Savers&family=Libre+Baskerville&family=Lobster&family=Roboto+Slab&family=Satisfy&display=swap">
   <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/css/app.css?v=theme-toggle-1">
-  <script src="/js/store-product-steps.js?v=5" defer></script>
+  <link rel="stylesheet" href="/css/app.css?v=modal-lock-1">
+  <script src="/js/store-product-steps.js?v=6" defer></script>
   <style>
     .product-gallery-frame {
       background: radial-gradient(ellipse at 20% 30%, #0a5468, #00323d 65%, #001e26) !important;
@@ -592,14 +592,16 @@
     <% if (defaultImage || examplePhotos.length || hasReviewPhotos) { %>
       <dialog class="product-image-dialog <%= isBraceletPlateImage ? 'product-image-dialog--bracelet-plate' : '' %>" id="productImageDialog" aria-label="Imagen ampliada de <%= product.name %>">
         <div class="product-image-dialog-head">
-          <strong id="expandedImageTitle"><%= product.name %></strong>
+          <div class="product-dialog-head-top">
+            <strong id="expandedImageTitle"><%= product.name %></strong>
+            <button type="button" class="product-dialog-close-btn" data-close-product-image aria-label="Cerrar imagen ampliada">CERRAR</button>
+          </div>
           <div class="product-zoom-toolbar" role="toolbar" aria-label="Controles de zoom y navegación">
             <button type="button" class="product-zoom-btn" data-img-prev aria-label="Imagen anterior" hidden>‹</button>
             <button type="button" class="product-zoom-btn" data-img-next aria-label="Imagen siguiente" hidden>›</button>
             <button type="button" class="product-zoom-btn" data-img-zoom-out aria-label="Alejar imagen">−</button>
             <button type="button" class="product-zoom-btn product-zoom-reset" data-img-zoom-reset aria-label="Restablecer zoom">100%</button>
             <button type="button" class="product-zoom-btn" data-img-zoom-in aria-label="Acercar imagen">+</button>
-            <button type="button" class="product-video-dialog-close" data-close-product-image aria-label="Cerrar imagen ampliada">×</button>
           </div>
         </div>
         <div class="product-image-dialog-stage <%= isBraceletPlateImage ? 'product-image-dialog-stage--bracelet-plate' : '' %>" data-image-zoom-stage>
@@ -612,14 +614,16 @@
     <% if (product.videoUrl) { %>
       <dialog class="product-video-dialog" id="productVideoDialog" aria-label="Video de <%= product.name %>">
         <div class="product-video-dialog-head">
-          <strong>Video del producto</strong>
+          <div class="product-dialog-head-top">
+            <strong>Video del producto</strong>
+            <button type="button" class="product-dialog-close-btn" data-close-product-video aria-label="Cerrar video">CERRAR</button>
+          </div>
           <div class="product-zoom-toolbar" role="toolbar" aria-label="Controles del video">
             <button type="button" class="product-zoom-btn" data-video-play-toggle aria-label="Reproducir o pausar video">▶</button>
             <button type="button" class="product-zoom-btn" data-video-zoom-out aria-label="Alejar video">−</button>
             <button type="button" class="product-zoom-btn product-zoom-reset" data-video-zoom-reset aria-label="Restablecer zoom del video">100%</button>
             <button type="button" class="product-zoom-btn" data-video-zoom-in aria-label="Acercar video">+</button>
             <button type="button" class="product-zoom-btn" data-video-fullscreen aria-label="Pantalla completa">⤢</button>
-            <button type="button" class="product-video-dialog-close" data-close-product-video aria-label="Cerrar video">×</button>
           </div>
         </div>
         <div class="product-video-stage" data-video-zoom-stage>
@@ -636,8 +640,10 @@
     <% if (examplePhotos.length) { %>
       <dialog class="product-video-dialog product-examples-dialog" id="productExamplesDialog" aria-label="Ejemplos de grabado de <%= product.name %>">
         <div class="product-video-dialog-head">
-          <strong>Ejemplos de grabado</strong>
-          <button type="button" class="product-video-dialog-close" data-close-product-examples aria-label="Cerrar ejemplos">×</button>
+          <div class="product-dialog-head-top">
+            <strong>Ejemplos de grabado</strong>
+            <button type="button" class="product-dialog-close-btn" data-close-product-examples aria-label="Cerrar ejemplos">CERRAR</button>
+          </div>
         </div>
         <div class="product-examples-grid">
           <% examplePhotos.forEach(function(url, idx) { %>

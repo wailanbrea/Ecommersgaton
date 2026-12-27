@@ -10695,3 +10695,85 @@ html[data-theme="dark"] .client-policies-signoff {
   border-top-color: #164e5c !important;
   color: #ffffff !important;
 }
+
+/* ==========================================================================
+   Bloqueo de scroll detrás de modales en móvil + Botón CERRAR claro
+   ========================================================================== */
+html:has(dialog[open]),
+body:has(dialog[open]),
+html.gaton-modal-open {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+body.gaton-modal-open {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+.product-image-dialog,
+.product-video-dialog,
+.product-examples-dialog,
+.home-review-dialog {
+  overscroll-behavior: contain;
+}
+.ref10-product-page .product-video-stage {
+  touch-action: none;
+}
+.ref10-product-page .product-examples-grid {
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+.ref10-product-page .product-image-dialog-head,
+.ref10-product-page .product-video-dialog-head,
+.home-review-dialog-head {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+}
+.product-dialog-head-top,
+.home-review-dialog-head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+.product-dialog-head-top strong,
+.home-review-dialog-head-top strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.product-dialog-close-btn {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 169, 97, .65);
+  background: rgba(201, 169, 97, .16);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .15s ease, border-color .15s ease;
+}
+.product-dialog-close-btn:hover {
+  background: rgba(201, 169, 97, .32);
+  border-color: #c9a961;
+}
+.ref10-product-page .product-zoom-toolbar,
+.home-review-zoom-toolbar {
+  margin-left: 0 !important;
+  justify-content: flex-end;
+}
