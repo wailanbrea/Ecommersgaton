@@ -515,12 +515,14 @@ router.get("/", async (req, res) => {
   )];
 
   const reviewProducts = reviewProductIds.length
-    ? await Product.find({ _id: { $in: reviewProductIds } }).select("name slug").lean()
+    ? await Product.find({ $or: [{ _id: { $in: reviewProductIds } }, { slug: { $in: reviewProductIds } }] }).select("name slug").lean()
     : [];
 
-  const reviewProductMap = Object.fromEntries(
-    reviewProducts.map((product) => [String(product._id), product])
-  );
+  const reviewProductMap = {};
+  for (const product of reviewProducts) {
+    if (product._id) reviewProductMap[String(product._id)] = product;
+    if (product.slug) reviewProductMap[String(product.slug)] = product;
+  }
 
   res.render("store/home", {
     categories: publicCategories,
@@ -533,6 +535,10 @@ router.get("/", async (req, res) => {
     reviews,
     reviewProductMap
   });
+});
+
+router.get("/garantia-y-politicas", (_req, res) => {
+  res.render("store/policies");
 });
 
 router.get("/shop", async (req, res) => {

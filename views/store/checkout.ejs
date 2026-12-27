@@ -3,48 +3,119 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Checkout | <%= siteSettings?.brandName || "GATON DO" %></title>
+  <title>Completa tu pedido | <%= siteSettings?.brandName || "GATON DO" %></title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/css/app.css?v=qa-fixes-1">
+  <link rel="stylesheet" href="/css/app.css?v=pdf-dic26-1">
 </head>
-<body class="ref10-body ref10-checkout-page bg-[#f8f6f2] text-stone-900">
-  <%- include("../partials/header") %>
+<body class="ref10-body ref10-checkout-page">
+  <header class="checkout-topbar">
+    <div class="checkout-shell">
+      <a href="/" class="checkout-brand" aria-label="<%= siteSettings?.brandName || 'GATON DO' %>">
+        <img src="<%= safePublicUrl(siteSettings?.logoUrl, '/images/logo-gatondo-color.png') %>" alt="<%= siteSettings?.brandName || 'GATON DO' %>">
+      </a>
+    </div>
+  </header>
 
-  <main class="ref10-checkout-main max-w-7xl mx-auto px-4 py-10">
-    <section class="mb-8">
-      <p class="text-xs uppercase tracking-[0.35em] text-stone-500">Checkout</p>
-      <h1 class="text-4xl font-semibold mt-2">Completa tu pedido</h1>
-    </section>
+  <main class="checkout-shell checkout-main">
+    <div class="checkout-head">
+      <a href="/cart" class="checkout-back">← Volver al carrito</a>
+      <h1>Completa tu pedido</h1>
+      <nav class="checkout-steps" aria-label="Progreso del pedido">
+        <a href="/cart">Carrito</a>
+        <span aria-hidden="true">/</span>
+        <strong aria-current="step">Datos del cliente</strong>
+        <span aria-hidden="true">/</span>
+        <span>Confirmación</span>
+      </nav>
+    </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-[1.2fr,0.8fr] gap-8">
-      <section class="bg-white border border-stone-200 rounded-3xl p-6 shadow-sm">
-        <form action="/checkout" method="post" id="checkoutForm" class="space-y-6">
+    <%
+      function renderSummaryItems(isMobile) {
+        return cart;
+      }
+    %>
+
+    <details class="checkout-mobile-summary" open>
+      <summary>
+        <span>Resumen del pedido</span>
+        <strong id="mobileTotalText"><%= formatCurrency(subtotal || 0) %></strong>
+      </summary>
+      <div class="checkout-summary-body">
+        <div class="checkout-summary-items">
+          <% cart.forEach(item => {
+            const checkoutPhotos = Array.isArray(item.customizationPhotoUrls) && item.customizationPhotoUrls.length
+              ? item.customizationPhotoUrls
+              : (item.customizationPhotoUrl ? [item.customizationPhotoUrl] : []);
+          %>
+            <article class="checkout-item">
+              <div class="checkout-item-media">
+                <% if (item.imageUrl) { %>
+                  <img src="<%= safePublicUrl(item.imageUrl) %>" alt="<%= item.productName %>">
+                <% } else { %>
+                  <span>◇</span>
+                <% } %>
+              </div>
+              <div class="checkout-item-copy">
+                <strong><%= item.productName %></strong>
+                <small>Cantidad: <%= item.quantity %></small>
+                <% if (item.variantLabel || item.variantOptionValue) { %>
+                  <small><%= item.variantLabel || item.variantOptionValue %></small>
+                <% } %>
+                <% if (item.customizationSummary) { %>
+                  <small><%= item.customizationSummary %></small>
+                <% } %>
+                <% if (item.customizationSurcharge > 0) { %>
+                  <small>Adicional: <%= formatCurrency(item.customizationSurcharge) %></small>
+                <% } %>
+                <% if (checkoutPhotos.length) { %>
+                  <small>
+                    Fotos (<%= checkoutPhotos.length %>):
+                    <% checkoutPhotos.forEach(function(url, pIdx) { %>
+                      <a href="<%= url %>" target="_blank" rel="noopener">Foto <%= pIdx + 1 %></a>
+                    <% }) %>
+                  </small>
+                <% } %>
+                <b class="checkout-item-price"><%= formatCurrency(item.lineTotal || 0) %></b>
+              </div>
+            </article>
+          <% }) %>
+        </div>
+
+        <div class="checkout-summary-totals">
+          <div><span>Subtotal</span><span id="mobileSubtotalText"><%= formatCurrency(subtotal || 0) %></span></div>
+          <div><span>Envío</span><span id="mobileShippingText">A coordinar</span></div>
+          <div class="checkout-total-row"><strong>Total</strong><strong id="mobileGrandTotalText"><%= formatCurrency(subtotal || 0) %></strong></div>
+        </div>
+        <a href="/cart" class="checkout-edit-cart">Editar carrito</a>
+      </div>
+    </details>
+
+    <div class="checkout-grid">
+      <section class="checkout-card checkout-form-card">
+        <form action="/checkout" method="post" id="checkoutForm" class="checkout-form">
           <input type="hidden" name="checkoutToken" value="<%= checkoutToken %>">
-          <div>
-            <h2 class="text-2xl font-semibold mb-5">Datos del cliente</h2>
+          <h2>Datos del cliente</h2>
+
+          <div class="checkout-row-2">
+            <label>
+              <span>Nombre completo *</span>
+              <input type="text" name="customerName" required autocomplete="name">
+            </label>
+            <label>
+              <span>Teléfono *</span>
+              <input type="text" name="phone" required autocomplete="tel">
+            </label>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div>
-              <label class="block text-sm font-medium text-stone-700 mb-2">Nombre completo *</label>
-              <input type="text" name="customerName" required class="w-full rounded-xl border border-stone-300 px-4 py-3">
-            </div>
+          <label>
+            <span>Correo electrónico</span>
+            <input type="email" name="email" autocomplete="email">
+          </label>
 
-            <div>
-              <label class="block text-sm font-medium text-stone-700 mb-2">Teléfono *</label>
-              <input type="text" name="phone" required class="w-full rounded-xl border border-stone-300 px-4 py-3">
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-sm font-medium text-stone-700 mb-2">Correo</label>
-            <input type="email" name="email" class="w-full rounded-xl border border-stone-300 px-4 py-3">
-          </div>
-
-          <div>
-            <label class="block text-sm font-medium text-stone-700 mb-2">Método de envío *</label>
-            <select name="shippingMethod" id="shippingMethod" required class="w-full rounded-xl border border-stone-300 px-4 py-3">
+          <div class="checkout-shipping-block">
+            <h2>Método de entrega</h2>
+            <select name="shippingMethod" id="shippingMethod" required>
               <option value="">Selecciona una opción</option>
               <% shippingOptions.forEach(option => { %>
                 <option
@@ -52,80 +123,72 @@
                   <%= typeof selectedShipping !== "undefined" && selectedShipping === option.name ? "selected" : "" %>
                   data-price="<%= Number(option.price || 0) %>"
                   data-description="<%= option.description || '' %>">
-                  <%= option.name %> - <%= Number(option.price || 0) > 0 ? formatCurrency(option.price) : 'A coordinar' %>
+                  <%= option.name %> — <%= Number(option.price || 0) > 0 ? formatCurrency(option.price) : 'A coordinar' %>
                 </option>
               <% }) %>
             </select>
-            <p id="shippingDescription" class="text-sm text-stone-500 mt-2"></p>
+            <p id="shippingDescription" class="checkout-shipping-desc"></p>
           </div>
 
-          <div>
-            <label class="block text-sm font-medium text-stone-700 mb-2">Notas del pedido</label>
-            <textarea name="notes" rows="4" class="w-full rounded-xl border border-stone-300 px-4 py-3" placeholder="Detalles adicionales, referencia de dirección, etc."></textarea>
-          </div>
+          <label>
+            <span>Notas del pedido</span>
+            <textarea name="notes" rows="4" placeholder="Detalles adicionales, referencia de dirección, etc."></textarea>
+          </label>
 
-          <button type="submit" class="rounded-xl bg-stone-900 text-white px-6 py-3 font-medium hover:bg-stone-800">
-            Confirmar pedido
-          </button>
+          <button type="submit" class="checkout-submit-btn">Confirmar pedido</button>
         </form>
       </section>
 
-      <aside>
-        <div class="bg-white border border-stone-200 rounded-3xl p-6 shadow-sm sticky top-24">
-          <h2 class="text-2xl font-semibold mb-6">Resumen del pedido</h2>
+      <aside class="checkout-summary-desktop">
+        <div class="checkout-card checkout-summary-card">
+          <h2>Resumen del pedido</h2>
 
-          <div class="space-y-4 max-h-[320px] overflow-auto pr-2">
-            <% cart.forEach(item => { %>
-              <div class="border-b border-stone-100 pb-4">
-                <div class="font-medium text-stone-900"><%= item.productName %></div>
-                <div class="text-sm text-stone-500 mt-1">Cantidad: <%= item.quantity %></div>
-                <% if (item.variantLabel || item.variantOptionValue) { %>
-                  <div class="text-sm text-stone-500 mt-1">
-                    Variante: <%= item.variantLabel || item.variantOptionValue %>
-                  </div>
-                <% } %>
-                <% if (item.customizationSummary) { %>
-                  <div class="text-sm text-stone-500 mt-1">Personalización: <%= item.customizationSummary %></div>
-                <% } %>
-                <% if (item.customizationSurcharge > 0) { %>
-                  <div class="text-sm text-stone-500 mt-1">Adicional de personalización: RD$ <%= Number(item.customizationSurcharge).toFixed(2) %></div>
-                <% } %>
-                <%
-                  const checkoutPhotos = Array.isArray(item.customizationPhotoUrls) && item.customizationPhotoUrls.length
-                    ? item.customizationPhotoUrls
-                    : (item.customizationPhotoUrl ? [item.customizationPhotoUrl] : []);
-                %>
-                <% if (checkoutPhotos.length) { %>
-                  <div class="text-sm text-stone-500 mt-1">
-                    Fotos cargadas para fotograbado (<%= checkoutPhotos.length %>):
-                    <% checkoutPhotos.forEach(function(url, pIdx) { %>
-                      <a href="<%= url %>" target="_blank" class="text-[#016B83] underline mr-2">Foto <%= pIdx + 1 %></a>
-                    <% }) %>
-                  </div>
-                <% } %>
-                <div class="text-sm text-stone-500 mt-1">
-                  RD$ <%= Number(item.lineTotal || 0).toFixed(2) %>
+          <div class="checkout-summary-items">
+            <% cart.forEach(item => {
+              const checkoutPhotos = Array.isArray(item.customizationPhotoUrls) && item.customizationPhotoUrls.length
+                ? item.customizationPhotoUrls
+                : (item.customizationPhotoUrl ? [item.customizationPhotoUrl] : []);
+            %>
+              <article class="checkout-item">
+                <div class="checkout-item-media">
+                  <% if (item.imageUrl) { %>
+                    <img src="<%= safePublicUrl(item.imageUrl) %>" alt="<%= item.productName %>">
+                  <% } else { %>
+                    <span>◇</span>
+                  <% } %>
                 </div>
-              </div>
+                <div class="checkout-item-copy">
+                  <strong><%= item.productName %></strong>
+                  <small>Cantidad: <%= item.quantity %></small>
+                  <% if (item.variantLabel || item.variantOptionValue) { %>
+                    <small><%= item.variantLabel || item.variantOptionValue %></small>
+                  <% } %>
+                  <% if (item.customizationSummary) { %>
+                    <small><%= item.customizationSummary %></small>
+                  <% } %>
+                  <% if (item.customizationSurcharge > 0) { %>
+                    <small>Adicional: <%= formatCurrency(item.customizationSurcharge) %></small>
+                  <% } %>
+                  <% if (checkoutPhotos.length) { %>
+                    <small>
+                      Fotos (<%= checkoutPhotos.length %>):
+                      <% checkoutPhotos.forEach(function(url, pIdx) { %>
+                        <a href="<%= url %>" target="_blank" rel="noopener">Foto <%= pIdx + 1 %></a>
+                      <% }) %>
+                    </small>
+                  <% } %>
+                  <b class="checkout-item-price"><%= formatCurrency(item.lineTotal || 0) %></b>
+                </div>
+              </article>
             <% }) %>
           </div>
 
-          <div class="mt-6 space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-stone-600">Subtotal</span>
-              <span id="subtotalText" class="font-medium">RD$ <%= Number(subtotal || 0).toFixed(2) %></span>
-            </div>
-
-            <div class="flex items-center justify-between">
-              <span class="text-stone-600">Envío</span>
-              <span id="shippingText" class="font-medium">RD$ 0.00</span>
-            </div>
-
-            <div class="border-t border-stone-200 pt-3 flex items-center justify-between">
-              <span class="text-lg font-semibold text-stone-900">Total</span>
-              <span id="totalText" class="text-lg font-semibold text-stone-900">RD$ <%= Number(subtotal || 0).toFixed(2) %></span>
-            </div>
+          <div class="checkout-summary-totals">
+            <div><span>Subtotal</span><span id="subtotalText"><%= formatCurrency(subtotal || 0) %></span></div>
+            <div><span>Envío</span><span id="shippingText">A coordinar</span></div>
+            <div class="checkout-total-row"><strong>Total</strong><strong id="totalText"><%= formatCurrency(subtotal || 0) %></strong></div>
           </div>
+          <a href="/cart" class="checkout-edit-cart">Editar carrito</a>
         </div>
       </aside>
     </div>
@@ -137,20 +200,34 @@
       const shippingDescription = document.getElementById("shippingDescription");
       const shippingText = document.getElementById("shippingText");
       const totalText = document.getElementById("totalText");
+      const mobileShippingText = document.getElementById("mobileShippingText");
+      const mobileTotalText = document.getElementById("mobileTotalText");
+      const mobileGrandTotalText = document.getElementById("mobileGrandTotalText");
       const subtotal = Number(<%- JSON.stringify(Number(subtotal || 0)) %>);
+
+      function money(val) {
+        return "RD$ " + Number(val || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
 
       function updateSummary() {
         const option = shippingSelect.options[shippingSelect.selectedIndex];
         const shippingPrice = option ? Number(option.dataset.price || 0) : 0;
         const description = option ? (option.dataset.description || "") : "";
+        const shippingStr = shippingPrice > 0 ? money(shippingPrice) : "A coordinar";
+        const totalStr = money(subtotal + shippingPrice);
 
-        shippingText.textContent = shippingPrice > 0 ? "RD$ " + shippingPrice.toFixed(2) : "A coordinar";
-        totalText.textContent = "RD$ " + (subtotal + shippingPrice).toFixed(2);
-        shippingDescription.textContent = description;
+        if (shippingText) shippingText.textContent = shippingStr;
+        if (totalText) totalText.textContent = totalStr;
+        if (mobileShippingText) mobileShippingText.textContent = shippingStr;
+        if (mobileTotalText) mobileTotalText.textContent = totalStr;
+        if (mobileGrandTotalText) mobileGrandTotalText.textContent = totalStr;
+        if (shippingDescription) shippingDescription.textContent = description;
       }
 
-      shippingSelect.addEventListener("change", updateSummary);
-      updateSummary();
+      if (shippingSelect) {
+        shippingSelect.addEventListener("change", updateSummary);
+        updateSummary();
+      }
     })();
   </script>
 </body>

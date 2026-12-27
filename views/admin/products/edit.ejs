@@ -341,6 +341,15 @@
               </div>
             </div>
 
+            <datalist id="photoSlotSideSuggestions">
+              <option value="Frente"></option>
+              <option value="Reverso"></option>
+              <option value="Exterior"></option>
+              <option value="Interior"></option>
+              <option value="Lateral 1"></option>
+              <option value="Lateral 2"></option>
+              <option value="General"></option>
+            </datalist>
             <div id="photoSlotsContainer" class="space-y-3">
               <% if (formData.photoCustomizationFields && formData.photoCustomizationFields.length) { %>
                 <% formData.photoCustomizationFields.forEach((slot) => { %>
@@ -353,15 +362,7 @@
                       </div>
                       <div>
                         <label class="block text-sm font-medium mb-1.5">Lado del grabado</label>
-                        <select name="photoSlotSide" class="w-full rounded-xl border border-stone-300 px-4 py-2.5 bg-white">
-                          <option value="" <%= !slot.side ? "selected" : "" %>>General</option>
-                          <option value="Frente" <%= slot.side === "Frente" ? "selected" : "" %>>Frente</option>
-                          <option value="Reverso" <%= slot.side === "Reverso" ? "selected" : "" %>>Reverso</option>
-                          <option value="Exterior" <%= slot.side === "Exterior" ? "selected" : "" %>>Exterior</option>
-                          <option value="Interior" <%= slot.side === "Interior" ? "selected" : "" %>>Interior</option>
-                          <option value="Lateral 1" <%= slot.side === "Lateral 1" ? "selected" : "" %>>Lateral 1</option>
-                          <option value="Lateral 2" <%= slot.side === "Lateral 2" ? "selected" : "" %>>Lateral 2</option>
-                        </select>
+                        <input type="text" name="photoSlotSide" list="photoSlotSideSuggestions" value="<%= slot.side || '' %>" placeholder="Ej. Frente, Reverso, Interior..." class="w-full rounded-xl border border-stone-300 px-4 py-2.5 bg-white">
                       </div>
                       <div>
                         <label class="block text-sm font-medium mb-1.5">Costo adicional (RD$)</label>
@@ -646,15 +647,7 @@
         </div>
         <div>
           <label class="block text-sm font-medium mb-1.5">Lado del grabado</label>
-          <select name="photoSlotSide" class="w-full rounded-xl border border-stone-300 px-4 py-2.5 bg-white">
-            <option value="">General</option>
-            <option value="Frente">Frente</option>
-            <option value="Reverso">Reverso</option>
-            <option value="Exterior">Exterior</option>
-            <option value="Interior">Interior</option>
-            <option value="Lateral 1">Lateral 1</option>
-            <option value="Lateral 2">Lateral 2</option>
-          </select>
+          <input type="text" name="photoSlotSide" list="photoSlotSideSuggestions" placeholder="Ej. Frente, Reverso, Interior..." class="w-full rounded-xl border border-stone-300 px-4 py-2.5 bg-white">
         </div>
         <div>
           <label class="block text-sm font-medium mb-1.5">Costo adicional (RD$)</label>
@@ -833,7 +826,7 @@
         const clone = template.content.cloneNode(true);
         const keyInput = clone.querySelector('input[name="photoSlotKey"]');
         const labelInput = clone.querySelector('input[name="photoSlotLabel"]');
-        const sideSelect = clone.querySelector('select[name="photoSlotSide"]');
+        const sideSelect = clone.querySelector('input[name="photoSlotSide"]');
         const priceInput = clone.querySelector('input[name="photoSlotPriceDelta"]');
         if (keyInput) keyInput.value = preset.key;
         if (labelInput) labelInput.value = preset.label;

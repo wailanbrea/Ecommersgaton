@@ -6,7 +6,7 @@
   <title><%= siteSettings?.brandName || "GATON DO" %></title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/css/app.css?v=header-icon-1">
+  <link rel="stylesheet" href="/css/app.css?v=pdf-dic26-1">
   <script src="/js/store-season.js?v=2" defer></script>
   <script src="/js/store-home-motion.js" defer></script>
   <script src="/js/store-home-filters.js?v=2" defer></script>
@@ -94,7 +94,7 @@
       <canvas class="client-hero-particles" aria-hidden="true"></canvas>
       <span class="client-hero-rays" aria-hidden="true"></span>
       <div class="ref10-hero-content">
-        <img src="<%= safePublicUrl(siteSettings?.heroLogoUrl, '/images/logo-gatondo-white.png?v=2026-logos') %>" alt="<%= t(siteSettings?.brandName, 'GATON DO') %>" class="ref10-hero-logo">
+        <img src="<%= safePublicUrl(siteSettings?.heroLogoUrl, '/images/logo-gatondo-icon-white.png?v=1') %>" alt="<%= t(siteSettings?.brandName, 'GATON DO') %>" class="ref10-hero-logo">
         <p class="client-hero-eyebrow">Personalización · Joyería · Fragancias</p>
         <% const heroTitle = t(siteSettings?.heroTitle, "Joyas que cuentan tu historia"); %>
         <h1><% if (/^joyas que cuentan tu historia$/i.test(heroTitle.trim())) { %>Joyas que<br> cuentan tu<br> historia<% } else { %><%= heroTitle %><% } %></h1>
@@ -310,8 +310,14 @@
                 <b>“</b>
                 <% if (review.photoUrl) { %><img src="<%= safePublicUrl(review.photoUrl) %>" alt="Foto de reseña" class="ref10-review-photo"><% } %>
                 <p>“<%= t(review.comment) %>”</p>
-                <% if (reviewProduct) { %><a href="/product/<%= reviewProduct.slug %>">Producto: <%= t(reviewProduct.name) %></a><% } %>
-                <small>— <%= t(review.customerName) %></small>
+                <div class="ref10-testimonial-meta">
+                  <% if (reviewProduct) { %>
+                    <a class="ref10-testimonial-product" href="/product/<%= reviewProduct.slug %>">Compró: <%= t(reviewProduct.name) %></a>
+                  <% } else if (review.productName) { %>
+                    <span class="ref10-testimonial-product">Compró: <%= t(review.productName) %></span>
+                  <% } %>
+                  <small>— <%= t(review.customerName) %></small>
+                </div>
               </article>
             <% }) %>
           </div>
@@ -342,6 +348,7 @@
         <details><summary>¿Hacen envíos?</summary><p>Realizamos envíos en República Dominicana. Consulta las opciones para tu destino antes de confirmar el pedido.</p></details>
         <details><summary>¿Cómo hago mi pedido?</summary><p>Elige una pieza, personalízala si aplica y agrégala al carrito. También puedes escribirnos por WhatsApp para recibir asesoría.</p></details>
         <% } %>
+        <p class="client-faq-policy-cta"><a href="/garantia-y-politicas" class="ref10-btn">Garantía y políticas</a></p>
       </div>
     </section>
 
