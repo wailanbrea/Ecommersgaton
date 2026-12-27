@@ -9456,8 +9456,9 @@ body.ref10-policies-page {
   height: 30px;
 }
 #basket-panel .basket-empty-logo {
-  width: 92px;
+  width: 56px;
   height: auto;
+  object-fit: contain;
   margin-top: 2px;
 }
 #basket-panel .basket-empty h3 {
