@@ -8750,7 +8750,8 @@ body.client-catalog {
 @media (max-width: 340px) {
   .client-catalog .client-catalog-grid { grid-template-columns: 1fr !important; }
 }
-@media (prefers-color-scheme: dark) {html:not([data-theme="light"]) body.client-catalog {
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) body.client-catalog {
     --catalog-bg: #001e26;
     --catalog-card: #00323d;
     --catalog-heading: #fff;
@@ -8758,19 +8759,53 @@ body.client-catalog {
     --catalog-line: #43808c;
     --catalog-accent: #6fc3d6;
     --catalog-gold-ink: #c9a961;
+    --ref10-cream: #001e26;
+    --ref10-cream-2: #00323d;
+    --ref10-line: #43808c;
+    --ref10-muted: #b7cdd2;
+    --ref10-gold-ink: #c9a961;
+    --client-heading-color: #fff;
     color-scheme: dark;
   }
+  html:not([data-theme="light"]) body.client-catalog .ref10-product-bottom strong { color: var(--ref10-gold); }
+  html:not([data-theme="light"]) body.client-catalog .ref10-product-copy .client-card-action { color: #6fc3d6; border-color: #6fc3d6; }
+  html:not([data-theme="light"]) body.client-catalog .client-desc-toggle { color: var(--ref10-gold); border-color: rgba(201, 169, 97, .48); }
+  html:not([data-theme="light"]) body.client-catalog .client-catalog-grid .ref10-product-image { background: linear-gradient(145deg, var(--ref10-dark), var(--ref10-teal-2)); }
+  html:not([data-theme="light"]) body.client-catalog .client-catalog-filters :is(input[type="search"], select) { color: #f3f8f7; }
+  html:not([data-theme="light"]) body.client-catalog .client-catalog-clear { color: var(--ref10-gold); }
+  html:not([data-theme="light"]) body.client-catalog .ref10-empty-state { background: var(--catalog-card); border-color: var(--catalog-line); color: var(--catalog-text); }
+  html:not([data-theme="light"]) body.client-catalog .ref10-mobile-panel,
+  html:not([data-theme="light"]) body.client-catalog .ref10-cart-panel { background: var(--ref10-cream-2); color: var(--ref10-muted); }
+  html:not([data-theme="light"]) body.client-catalog .ref10-mobile-panel a,
+  html:not([data-theme="light"]) body.client-catalog .ref10-cart-panel-header h2 { color: #fff; }
 }
 html[data-theme="dark"] body.client-catalog {
-    --catalog-bg: #001e26;
-    --catalog-card: #00323d;
-    --catalog-heading: #fff;
-    --catalog-text: #b7cdd2;
-    --catalog-line: #43808c;
-    --catalog-accent: #6fc3d6;
-    --catalog-gold-ink: #c9a961;
-    color-scheme: dark;
-  }
+  --catalog-bg: #001e26;
+  --catalog-card: #00323d;
+  --catalog-heading: #fff;
+  --catalog-text: #b7cdd2;
+  --catalog-line: #43808c;
+  --catalog-accent: #6fc3d6;
+  --catalog-gold-ink: #c9a961;
+  --ref10-cream: #001e26;
+  --ref10-cream-2: #00323d;
+  --ref10-line: #43808c;
+  --ref10-muted: #b7cdd2;
+  --ref10-gold-ink: #c9a961;
+  --client-heading-color: #fff;
+  color-scheme: dark;
+}
+html[data-theme="dark"] body.client-catalog .ref10-product-bottom strong { color: var(--ref10-gold); }
+html[data-theme="dark"] body.client-catalog .ref10-product-copy .client-card-action { color: #6fc3d6; border-color: #6fc3d6; }
+html[data-theme="dark"] body.client-catalog .client-desc-toggle { color: var(--ref10-gold); border-color: rgba(201, 169, 97, .48); }
+html[data-theme="dark"] body.client-catalog .client-catalog-grid .ref10-product-image { background: linear-gradient(145deg, var(--ref10-dark), var(--ref10-teal-2)); }
+html[data-theme="dark"] body.client-catalog .client-catalog-filters :is(input[type="search"], select) { color: #f3f8f7; }
+html[data-theme="dark"] body.client-catalog .client-catalog-clear { color: var(--ref10-gold); }
+html[data-theme="dark"] body.client-catalog .ref10-empty-state { background: var(--catalog-card); border-color: var(--catalog-line); color: var(--catalog-text); }
+html[data-theme="dark"] body.client-catalog .ref10-mobile-panel,
+html[data-theme="dark"] body.client-catalog .ref10-cart-panel { background: var(--ref10-cream-2); color: var(--ref10-muted); }
+html[data-theme="dark"] body.client-catalog .ref10-mobile-panel a,
+html[data-theme="dark"] body.client-catalog .ref10-cart-panel-header h2 { color: #fff; }
 
 
 /* Cambios PDF (16 dic): footer centrado en /shop, filtros fijos móvil, 4 productos desktop, contacto centrado, ficha V3 compacta y casillas de imagen */
