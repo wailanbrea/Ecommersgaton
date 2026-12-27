@@ -6068,7 +6068,7 @@ body.no-page-scroll {
 #basket-panel button {font-size:26px;padding:0 10px}
 #basket-panel article {padding:15px 0;border-bottom:1px solid #ddd2c4}
 #basket-panel .basket-empty {min-height:65vh;display:grid;align-content:center;justify-items:center;text-align:center;gap:10px}
-.basket-empty img {width:80px;height:80px;border-radius:50%;object-fit:contain;background:#fff}
+.basket-empty img {width:80px;height:80px;border-radius:0;object-fit:contain;background:transparent}
 body:has(#basket-panel[open]) {overflow:hidden}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 .basket-line {display:flex;gap:14px;align-items:center}
@@ -9419,7 +9419,9 @@ body.ref10-policies-page {
 
 /* 7. Carrito lateral (#basket-panel) replicando el formato del PDF */
 #basket-panel {
-  width: min(440px, 100vw) !important;
+  width: min(440px, 100%) !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
   padding: 20px 22px 24px !important;
   background: #ffffff !important;
   color: #1f2d2a !important;
@@ -9456,8 +9458,10 @@ body.ref10-policies-page {
   height: 30px;
 }
 #basket-panel .basket-empty-logo {
-  width: 56px;
+  width: 60px;
   height: auto;
+  border-radius: 0 !important;
+  background: transparent !important;
   object-fit: contain;
   margin-top: 2px;
 }
