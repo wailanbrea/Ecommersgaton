@@ -10297,3 +10297,12 @@ body.ref10-checkout-page {
 .ref10-product-page .review-card-public__date {
   color: rgba(245, 242, 235, .72);
 }
+
+/* Logotipo wordmark horizontal del hero en portada */
+.client-home .ref10-hero-logo {
+  width: clamp(168px, 18vw, 236px) !important;
+  max-width: 62vw !important;
+  height: auto !important;
+  margin: 0 auto 14px !important;
+  object-fit: contain;
+}
