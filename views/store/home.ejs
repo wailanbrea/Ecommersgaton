@@ -84,8 +84,8 @@
   <main class="ref10-main">
     <section class="ref10-hero" id="inicio">
       <% if (heroVideo) { %>
-        <video class="ref10-hero-media" autoplay muted loop playsinline>
-          <source src="<%= safePublicUrl(heroVideo) %>">
+        <video class="ref10-hero-media" autoplay muted loop playsinline preload="metadata">
+          <source src="<%= safePublicUrl(heroVideo) %>" type="<%= /\.webm(\?|$)/i.test(String(heroVideo || '')) ? 'video/webm' : 'video/mp4' %>">
         </video>
       <% } else if (heroBg) { %>
         <img class="ref10-hero-media" src="<%= safePublicUrl(heroBg) %>" alt="<%= t(siteSettings?.brandName, 'GATON DO') %>">

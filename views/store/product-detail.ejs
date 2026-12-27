@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Anton&family=Dancing+Script&family=Great+Vibes&family=Life+Savers&family=Libre+Baskerville&family=Lobster&family=Roboto+Slab&family=Satisfy&display=swap">
   <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/css/app.css?v=pdf-dic26-1">
-  <script src="/js/store-product-steps.js?v=4" defer></script>
+  <link rel="stylesheet" href="/css/app.css?v=video-zoom-1">
+  <script src="/js/store-product-steps.js?v=5" defer></script>
   <style>
     .product-gallery-frame {
       background: radial-gradient(ellipse at 20% 30%, #0a5468, #00323d 65%, #001e26) !important;
@@ -559,12 +559,24 @@
       </div>
     </section>
 
-    <% if (defaultImage) { %>
+    <% const hasReviewPhotos = Array.isArray(reviews) && reviews.some(function(r) { return Boolean(r && r.photoUrl); }); %>
+    <% if (defaultImage || examplePhotos.length || hasReviewPhotos) { %>
       <dialog class="product-image-dialog <%= isBraceletPlateImage ? 'product-image-dialog--bracelet-plate' : '' %>" id="productImageDialog" aria-label="Imagen ampliada de <%= product.name %>">
-        <button type="button" data-close-product-image aria-label="Cerrar imagen ampliada">×</button>
-        <div class="product-image-dialog-stage <%= isBraceletPlateImage ? 'product-image-dialog-stage--bracelet-plate' : '' %>">
-          <img src="<%= safePublicUrl(defaultImage) %>" id="expandedProductImage" alt="<%= product.name %>" <%= isBraceletPlateImage ? 'class="product-image-dialog-image--bracelet-plate"' : '' %>>
+        <div class="product-image-dialog-head">
+          <strong id="expandedImageTitle"><%= product.name %></strong>
+          <div class="product-zoom-toolbar" role="toolbar" aria-label="Controles de zoom y navegación">
+            <button type="button" class="product-zoom-btn" data-img-prev aria-label="Imagen anterior" hidden>‹</button>
+            <button type="button" class="product-zoom-btn" data-img-next aria-label="Imagen siguiente" hidden>›</button>
+            <button type="button" class="product-zoom-btn" data-img-zoom-out aria-label="Alejar imagen">−</button>
+            <button type="button" class="product-zoom-btn product-zoom-reset" data-img-zoom-reset aria-label="Restablecer zoom">100%</button>
+            <button type="button" class="product-zoom-btn" data-img-zoom-in aria-label="Acercar imagen">+</button>
+            <button type="button" class="product-video-dialog-close" data-close-product-image aria-label="Cerrar imagen ampliada">×</button>
+          </div>
         </div>
+        <div class="product-image-dialog-stage <%= isBraceletPlateImage ? 'product-image-dialog-stage--bracelet-plate' : '' %>" data-image-zoom-stage>
+          <img src="<%= safePublicUrl(defaultImage || '') %>" id="expandedProductImage" alt="<%= product.name %>" draggable="false" <%= isBraceletPlateImage ? 'class="product-image-dialog-image--bracelet-plate"' : '' %>>
+        </div>
+        <p class="product-zoom-hint">Rueda, doble clic o pellizco para acercar · Arrastra para mover</p>
       </dialog>
     <% } %>
 
@@ -572,9 +584,23 @@
       <dialog class="product-video-dialog" id="productVideoDialog" aria-label="Video de <%= product.name %>">
         <div class="product-video-dialog-head">
           <strong>Video del producto</strong>
-          <button type="button" class="product-video-dialog-close" data-close-product-video aria-label="Cerrar video">×</button>
+          <div class="product-zoom-toolbar" role="toolbar" aria-label="Controles del video">
+            <button type="button" class="product-zoom-btn" data-video-play-toggle aria-label="Reproducir o pausar video">▶</button>
+            <button type="button" class="product-zoom-btn" data-video-zoom-out aria-label="Alejar video">−</button>
+            <button type="button" class="product-zoom-btn product-zoom-reset" data-video-zoom-reset aria-label="Restablecer zoom del video">100%</button>
+            <button type="button" class="product-zoom-btn" data-video-zoom-in aria-label="Acercar video">+</button>
+            <button type="button" class="product-zoom-btn" data-video-fullscreen aria-label="Pantalla completa">⤢</button>
+            <button type="button" class="product-video-dialog-close" data-close-product-video aria-label="Cerrar video">×</button>
+          </div>
         </div>
-        <video controls playsinline id="productVideoPlayer" class="product-video-player"><source src="<%= safePublicUrl(product.videoUrl) %>"></video>
+        <div class="product-video-stage" data-video-zoom-stage>
+          <div class="product-video-zoom-layer" data-video-zoom-layer>
+            <video controls playsinline preload="metadata" id="productVideoPlayer" class="product-video-player" src="<%= safePublicUrl(product.videoUrl) %>"><source src="<%= safePublicUrl(product.videoUrl) %>" type="<%= /\.webm(\?|$)/i.test(String(product.videoUrl || '')) ? 'video/webm' : 'video/mp4' %>"></video>
+          </div>
+          <div class="product-video-pan-shield" data-video-pan-shield aria-hidden="true"></div>
+        </div>
+        <p class="product-video-error" data-video-error hidden>No se pudo reproducir el video en este navegador. Intenta recargar o abrirlo en pantalla completa.</p>
+        <p class="product-zoom-hint">Usa +, − o pellizco para acercar · Arrastra cuando esté ampliado</p>
       </dialog>
     <% } %>
 
@@ -586,7 +612,7 @@
         </div>
         <div class="product-examples-grid">
           <% examplePhotos.forEach(function(url, idx) { %>
-            <img src="<%= safePublicUrl(url) %>" alt="Ejemplo de grabado <%= idx + 1 %> de <%= product.name %>" loading="lazy">
+            <img src="<%= safePublicUrl(url) %>" alt="Ejemplo de grabado <%= idx + 1 %> de <%= product.name %>" loading="lazy" data-zoomable-example data-example-index="<%= idx %>" title="Haz clic para ampliar">
           <% }) %>
         </div>
       </dialog>
@@ -627,7 +653,7 @@
             <% reviews.forEach(function(review) { %>
               <div class="review-card-public">
                 <% if (review.photoUrl) { %>
-                  <img src="<%= safePublicUrl(review.photoUrl) %>" alt="Foto de reseña de <%= review.customerName %>" class="review-card-public__photo">
+                  <img src="<%= safePublicUrl(review.photoUrl) %>" alt="Foto de reseña de <%= review.customerName %>" class="review-card-public__photo" data-zoomable-review title="Haz clic para ampliar">
                 <% } %>
 
                 <div class="review-card-public__body">
@@ -1092,22 +1118,6 @@
           markThumb(this);
         });
       });
-
-      const openImageButtons = document.querySelectorAll("[data-open-product-image], [data-open-product-image-extra]");
-      const closeImageButton = document.querySelector("[data-close-product-image]");
-      if (openImageButtons.length && imageDialog) {
-        openImageButtons.forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            imageDialog.showModal();
-          });
-        });
-      }
-      if (closeImageButton && imageDialog) closeImageButton.addEventListener("click", function () { imageDialog.close(); });
-      if (imageDialog) {
-        imageDialog.addEventListener("click", function (event) {
-          if (event.target === imageDialog) imageDialog.close();
-        });
-      }
 
       variantButtons.forEach(function (button) {
         button.addEventListener("click", function () {

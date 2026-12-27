@@ -8,7 +8,10 @@ const sessionMiddleware = require("./src/config/session");
 const globalsMiddleware = require("./src/middlewares/globals");
 const AdminUser = require("./src/models/AdminUser");
 const Order = require("./src/models/Order");
+const Product = require("./src/models/Product");
+const SiteSettings = require("./src/models/SiteSettings");
 const { loadPermissionCodes } = require("./src/services/adminAccess");
+const { repairIncompatibleLibraryVideos } = require("./src/services/videoOptimizer");
 const storeRoutes = require("./src/routes/store");
 const adminRoutes = require("./src/routes/admin");
 
@@ -78,8 +81,19 @@ async function start() {
   await connectDB();
   const port = Number(process.env.PORT || 8080);
   const host = process.env.HOST || "127.0.0.1";
-  const server = app.listen(port, host, () => {
+    const server = app.listen(port, host, () => {
     console.log(`Servidor Gatón DO listo en http://${host}:${server.address().port} (MySQL)`);
+    if (process.env.NODE_ENV !== "test" && process.env.DISABLE_STARTUP_VIDEO_REPAIR !== "1") {
+      setTimeout(() => {
+        repairIncompatibleLibraryVideos({
+          uploadsVideosDir: path.join(__dirname, "public", "uploads", "videos"),
+          Product,
+          SiteSettings
+        }).catch((err) => {
+          console.warn("⚠️ Reparación automática de videos en segundo plano falló:", err?.message || err);
+        });
+      }, 1500);
+    }
   });
   return server;
 }
