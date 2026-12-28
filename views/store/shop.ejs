@@ -6,7 +6,7 @@
   <title><%= selectedCategory?.name || (isFragranceSection ? "Fragancias" : "Catálogo") %> | <%= siteSettings?.brandName || "GATON DO" %></title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/css/app.css?v=light-inputs-2">
+  <link rel="stylesheet" href="/css/app.css?v=eyebrow-fix-1">
   <script src="/js/store-home-filters.js?v=2" defer></script>
 </head>
 <body class="ref10-body ref10-shop-page client-catalog">
@@ -56,7 +56,6 @@
         <nav class="client-catalog-breadcrumb" aria-label="Ruta">
           <a href="/">Inicio</a> / <a href="/shop?category=todo">Tienda</a> / <span aria-current="page"><%= title %></span>
         </nav>
-        <p class="client-catalog-eyebrow">Tienda</p>
         <h1><%= title %></h1>
         <p class="client-catalog-description"><%= description %></p>
       </div>
