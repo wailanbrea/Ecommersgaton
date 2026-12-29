@@ -549,6 +549,33 @@ router.get("/garantia-y-politicas", (_req, res) => {
   res.render("store/policies");
 });
 
+router.get("/resenas", async (_req, res) => {
+  const reviews = await Review.find({ approved: true, visible: true }).sort({ createdAt: -1 }).lean();
+  const reviewProductIds = [...new Set(
+    reviews
+      .map((review) => String(review.productId || ""))
+      .filter(Boolean)
+  )];
+  const reviewProducts = reviewProductIds.length
+    ? await Product.find({ $or: [{ _id: { $in: reviewProductIds } }, { slug: { $in: reviewProductIds } }] }).select("name slug").lean()
+    : [];
+  const reviewProductMap = {};
+  for (const product of reviewProducts) {
+    if (product._id) reviewProductMap[String(product._id)] = product;
+    if (product.slug) reviewProductMap[String(product.slug)] = product;
+  }
+  const totalReviews = reviews.length;
+  const ratingSum = reviews.reduce((sum, review) => sum + Math.min(5, Math.max(1, Math.round(Number(review.rating || 5)))), 0);
+  const averageRating = totalReviews ? (ratingSum / totalReviews).toFixed(1) : "5.0";
+
+  res.render("store/reviews", {
+    reviews,
+    reviewProductMap,
+    totalReviews,
+    averageRating
+  });
+});
+
 router.get("/shop", async (req, res) => {
   const { category = "", q = "", gender = "", sort = "" } = req.query;
   const currentSort = ["price-asc", "price-desc", "name"].includes(sort) ? sort : "";

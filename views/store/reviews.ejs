@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reseñas de clientes | <%= siteSettings?.brandName || "GATON DO" %></title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="/css/app.css?v=reviews-page-1">
+  <script src="/js/store-home-filters.js?v=2" defer></script>
+</head>
+<body class="ref10-body ref10-policies-page ref10-reviews-page">
+  <%
+    function t(value, fallback = "") {
+      const cleaner = typeof displayText === "function" ? displayText : (text) => String(text || "");
+      return cleaner(value || fallback || "");
+    }
+  %>
+  <%- include("../partials/header") %>
+
+  <main class="client-policies-main">
+    <section class="client-policies-hero">
+      <div class="client-policies-wrap">
+        <nav class="client-policies-breadcrumb" aria-label="Ruta">
+          <a href="/">Inicio</a> / <span aria-current="page">Reseñas</span>
+        </nav>
+        <p class="client-policies-eyebrow">Clientes</p>
+        <h1>Lo que dicen nuestros clientes</h1>
+        <p class="client-policies-intro">Opiniones reales y fotografías de piezas personalizadas entregadas por <%= siteSettings?.brandName || "GATÓN DO" %>.</p>
+        <% if (totalReviews > 0) { %>
+          <div class="client-reviews-summary" aria-label="Resumen de calificaciones">
+            <span class="client-reviews-summary-stars" aria-hidden="true">★★★★★</span>
+            <strong><%= averageRating %> / 5</strong>
+            <span>· <%= totalReviews %> <%= totalReviews === 1 ? "reseña verificada" : "reseñas verificadas" %></span>
+          </div>
+        <% } %>
+      </div>
+    </section>
+
+    <section class="client-policies-wrap client-policies-body">
+      <% if (reviews && reviews.length) { %>
+        <div class="client-all-reviews-grid">
+          <% reviews.forEach((review) => { %>
+            <%
+              const reviewProduct = (typeof reviewProductMap !== "undefined" && reviewProductMap) ? reviewProductMap[String(review.productId || "")] : null;
+              const starsCount = Math.min(5, Math.max(1, Math.round(Number(review.rating || 5))));
+              const photoSrc = review.photoUrl ? safePublicUrl(review.photoUrl) : "";
+              const reviewTitle = reviewProduct ? `Pieza recibida · ${t(reviewProduct.name)}` : (review.productName ? `Pieza recibida · ${t(review.productName)}` : `Reseña de ${t(review.customerName)}`);
+              const rawReviewDate = review.createdAt || review.created_at || review.updatedAt;
+              const reviewDateObj = rawReviewDate ? new Date(rawReviewDate) : null;
+              const hasValidReviewDate = Boolean(reviewDateObj && !Number.isNaN(reviewDateObj.getTime()));
+              const reviewDateLabel = hasValidReviewDate ? (typeof formatReviewDate === "function" ? formatReviewDate(reviewDateObj) : reviewDateObj.toLocaleDateString("es-DO", { day: "numeric", month: "short", year: "numeric", timeZone: "America/Santo_Domingo" })) : "";
+            %>
+            <article class="ref10-testimonial-card client-all-review-card">
+              <div class="ref10-testimonial-top">
+                <% if (photoSrc) { %>
+                  <button type="button" class="ref10-review-photo-btn" data-home-review-zoom data-image="<%= safePublicUrl(review.photoUrl) %>" data-title="<%= reviewTitle %>" aria-label="Ampliar foto de reseña de <%= t(review.customerName) %>">
+                    <img src="<%= safePublicUrl(review.photoUrl) %>" alt="Foto de pieza recibida por <%= t(review.customerName) %>" class="ref10-review-photo" loading="lazy">
+                    <span class="ref10-review-photo-badge" aria-hidden="true">⤢</span>
+                  </button>
+                <% } else { %>
+                  <b>“</b>
+                <% } %>
+                <div class="ref10-testimonial-rating" aria-label="<%= starsCount %> de 5 estrellas">
+                  <span class="ref10-testimonial-stars" aria-hidden="true"><%= "★".repeat(starsCount) %><span class="ref10-testimonial-stars-empty"><%= "☆".repeat(5 - starsCount) %></span></span>
+                  <span class="ref10-testimonial-score"><%= starsCount %>.0 / 5</span>
+                </div>
+              </div>
+              <p>“<%= t(review.comment) %>”</p>
+              <div class="ref10-testimonial-meta">
+                <% if (reviewProduct) { %>
+                  <a class="ref10-testimonial-product" href="/product/<%= reviewProduct.slug %>">Compró: <%= t(reviewProduct.name) %></a>
+                <% } else if (review.productName) { %>
+                  <span class="ref10-testimonial-product">Compró: <%= t(review.productName) %></span>
+                <% } %>
+                <div class="ref10-testimonial-author-row">
+                  <small>— <%= t(review.customerName) %></small>
+                  <% if (reviewDateLabel) { %><time class="ref10-testimonial-date" datetime="<%= reviewDateObj.toISOString() %>"><%= reviewDateLabel %></time><% } %>
+                </div>
+              </div>
+            </article>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <div class="client-reviews-empty">
+          <p>Aún no hay reseñas aprobadas. ¡Visita nuestro catálogo y comparte tu experiencia en la pieza que elijas!</p>
+          <a href="/shop" class="ref10-btn ref10-btn-primary">Explorar catálogo</a>
+        </div>
+      <% } %>
+    </section>
+  </main>
+
+  <%- include("../partials/footer") %>
+
+  <dialog id="homeReviewPhotoDialog" class="home-review-dialog" aria-label="Foto de pieza recibida ampliada">
+    <div class="home-review-dialog-head">
+      <div class="home-review-dialog-head-top">
+        <strong id="homeReviewDialogTitle">Foto de reseña</strong>
+        <button type="button" class="product-dialog-close-btn" data-home-zoom-close aria-label="Cerrar imagen">CERRAR</button>
+      </div>
+      <div class="home-review-zoom-toolbar" role="toolbar" aria-label="Controles de zoom">
+        <button type="button" class="home-review-zoom-btn" data-home-zoom-out aria-label="Alejar imagen">−</button>
+        <button type="button" class="home-review-zoom-btn home-review-zoom-reset" data-home-zoom-reset aria-label="Restablecer zoom">100%</button>
+        <button type="button" class="home-review-zoom-btn" data-home-zoom-in aria-label="Acercar imagen">+</button>
+      </div>
+    </div>
+    <div class="home-review-dialog-stage" data-home-zoom-stage>
+      <img id="homeReviewDialogImg" src="" alt="Foto de pieza recibida" draggable="false">
+    </div>
+    <p class="home-review-zoom-hint">Rueda, doble clic o pellizco para acercar · Arrastra para mover</p>
+  </dialog>
+</body>
+</html>

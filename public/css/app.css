@@ -11161,3 +11161,141 @@ html[data-theme="dark"] .ref10-mobile-panel nav a {
   color: #f3f8f7 !important;
   border-bottom-color: rgba(201, 169, 97, .18) !important;
 }
+
+/* ==========================================================================
+   Foto de reseña sin recorte + centrado de "Añadir archivo" + página /resenas
+   ========================================================================== */
+.ref10-product-page .review-card-public__photo {
+  object-fit: contain !important;
+  background: #f5f1ea;
+}
+html[data-theme="dark"] .ref10-product-page .review-card-public__photo {
+  background: #00232b;
+}
+@media (max-width: 640px) {
+  .ref10-product-page .review-card-public__photo {
+    width: 100% !important;
+    height: auto !important;
+    max-height: 260px !important;
+    object-fit: contain !important;
+  }
+}
+
+.ref10-product-page .gaton-dropzone {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  min-height: 82px;
+  padding: 18px 14px !important;
+  text-align: center !important;
+}
+.ref10-product-page .gaton-dropzone-btn {
+  margin: 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.ref10-product-page .gaton-dropzone-error:empty {
+  display: none !important;
+}
+
+.client-reviews-summary {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 22px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 169, 97, .48);
+  background: rgba(0, 30, 38, .55);
+  color: #e6efef;
+  font-size: .875rem;
+}
+.client-reviews-summary-stars {
+  color: #e6c67c;
+  letter-spacing: 2px;
+}
+.client-reviews-summary strong {
+  color: #ffffff;
+}
+.client-all-reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+@media (max-width: 960px) {
+  .client-all-reviews-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .client-all-reviews-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+.client-all-review-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 24px 20px;
+  border: 1px solid #d9e5e3;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 10px 26px rgba(0, 50, 61, .06);
+}
+.client-all-review-card p {
+  margin: 0;
+  color: #00323d;
+  font: italic 500 1.15rem/1.45 var(--ref10-serif);
+}
+.client-all-review-card .ref10-review-photo {
+  object-fit: contain !important;
+  background: #f7f4ee;
+}
+.client-reviews-empty {
+  text-align: center;
+  padding: 44px 24px;
+  border-radius: 20px;
+  border: 1px solid #d9e5e3;
+  background: #ffffff;
+  color: #3b5860;
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+}
+html[data-theme="dark"] body.ref10-reviews-page {
+  background: #001e26 !important;
+  color: #e6efef !important;
+}
+html[data-theme="dark"] .client-all-review-card {
+  background: #00323d !important;
+  border-color: #215763 !important;
+  box-shadow: 0 14px 30px rgba(0, 14, 18, .35);
+}
+html[data-theme="dark"] .client-all-review-card p {
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .client-all-review-card .ref10-testimonial-product {
+  color: #6fc3d6 !important;
+}
+html[data-theme="dark"] .client-all-review-card .ref10-testimonial-score,
+html[data-theme="dark"] .client-all-review-card .ref10-testimonial-date {
+  color: #b7cdd2 !important;
+}
+html[data-theme="dark"] .client-all-review-card small {
+  color: #c9a961 !important;
+}
+html[data-theme="dark"] .client-all-review-card .ref10-review-photo {
+  background: #00232b;
+}
+html[data-theme="dark"] .client-reviews-empty {
+  background: #002b36;
+  border-color: #164e5c;
+  color: #cfe0e2;
+}
