@@ -11011,3 +11011,26 @@ body.gaton-modal-open {
   margin-left: 0 !important;
   justify-content: flex-end;
 }
+
+/* ==========================================================================
+   Encabezados de inicio de apartado (tamaño y contraste legible en modo claro)
+   ========================================================================== */
+.client-home :is(.ref10-heading > span, .ref10-story-copy > span, .ref10-contact-copy > span) {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .24em;
+}
+.client-home :is(.ref10-heading > span::before, .ref10-heading > span::after, .ref10-story-copy > span::before, .ref10-contact-copy > span::before) {
+  width: 22px;
+  opacity: .75;
+}
+@media (max-width: 760px) {
+  .client-home :is(.ref10-heading > span, .ref10-story-copy > span, .ref10-contact-copy > span) {
+    font-size: 12px !important;
+    font-weight: 600;
+    letter-spacing: .2em !important;
+  }
+}
+html[data-theme="light"] .client-home :is(.ref10-heading > span, .ref10-story-copy > span, .ref10-contact-copy > span) {
+  color: #7a5c1c !important;
+}
