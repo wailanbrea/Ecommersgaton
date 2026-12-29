@@ -6744,12 +6744,15 @@ body.ref10-product-page .ref10-detail-main {width:min(100%,1560px);margin:0 auto
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .ref10-body:not(.client-home) .client-whatsapp-ring,
   .client-motion-enabled .client-whatsapp-ring {
     animation: client-whatsapp-rotate 16s linear infinite;
   }
+  .ref10-body:not(.client-home) .client-whatsapp-float,
   .client-motion-enabled .client-whatsapp-float {
     transition: background-color .3s, color .3s, transform .3s;
   }
+  .ref10-body:not(.client-home) .client-whatsapp-float:hover,
   .client-motion-enabled .client-whatsapp-float:hover { transform: scale(1.07); }
 }
 
