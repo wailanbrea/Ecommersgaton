@@ -11437,3 +11437,9 @@ html[data-theme="dark"] .client-reviews-empty {
   border-color: #164e5c;
   color: #cfe0e2;
 }
+
+/* Barra superior de anuncio en negrita */
+.ref10-body .ref10-topbar-track span {
+  font-weight: 700 !important;
+  color: #ffffff !important;
+}
