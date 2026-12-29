@@ -402,7 +402,26 @@
         <form class="ref10-contact-form" onsubmit="event.preventDefault(); window.open(this.dataset.whatsapp + encodeURIComponent('Hola GATON DO, mi nombre es ' + this.nombre.value + '. Teléfono: ' + this.telefono.value + '. Me interesa: ' + this.interes.value + '. Mensaje: ' + this.mensaje.value), '_blank', 'noopener');" data-whatsapp="<%= whatsappDigits ? ('https://wa.me/' + whatsappDigits + '?text=') : 'https://wa.me/?text=' %>">
           <label>Nombre<input type="text" name="nombre" placeholder="Tu nombre" autocomplete="name" required></label>
           <label>Teléfono / WhatsApp<input type="tel" name="telefono" placeholder="(809) 000-0000" autocomplete="tel" required></label>
-          <label>Me interesa<select name="interes"><option>Joya personalizada</option><option>Collares</option><option>Anillos</option><option>Fragancias</option><option>Consulta general</option></select></label>
+          <%
+            const contactCategoryOptions = [];
+            const seenContactCats = new Set();
+            for (const cat of (Array.isArray(categories) ? categories : [])) {
+              const label = t(cat && cat.name).trim();
+              if (!label) continue;
+              const key = label.toLowerCase();
+              if (seenContactCats.has(key) || key === "consulta general") continue;
+              seenContactCats.add(key);
+              contactCategoryOptions.push(label);
+            }
+          %>
+          <label>Me interesa
+            <select name="interes">
+              <% for (const opt of contactCategoryOptions) { %>
+                <option value="<%= opt %>"><%= opt %></option>
+              <% } %>
+              <option value="Consulta general">Consulta general</option>
+            </select>
+          </label>
           <label>Mensaje<textarea name="mensaje" rows="5" placeholder="Cuéntanos qué tienes en mente..."></textarea></label>
           <button type="submit">Enviar por WhatsApp</button>
         </form>
