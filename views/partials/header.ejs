@@ -117,6 +117,7 @@
     </div>
   </div>
 
+  <div class="ref10-mobile-backdrop" data-ref10-mobile-backdrop aria-hidden="true"></div>
   <div class="ref10-mobile-panel" data-ref10-mobile-panel>
     <nav>
       <a href="/">Inicio</a>
@@ -134,17 +135,76 @@
   (function () {
     const toggle = document.querySelector("[data-ref10-menu-toggle]");
     const panel = document.querySelector("[data-ref10-mobile-panel]");
+    const backdrop = document.querySelector("[data-ref10-mobile-backdrop]");
     if (!toggle || !panel) return;
 
+    let isMenuOpen = false;
+    let lockedScrollY = 0;
+
+    function openMenu() {
+      if (isMenuOpen) return;
+      lockedScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+      isMenuOpen = true;
+      panel.classList.add("is-open");
+      if (backdrop) backdrop.classList.add("is-open");
+      toggle.setAttribute("aria-expanded", "true");
+      document.documentElement.classList.add("gaton-menu-open");
+      document.body.classList.add("gaton-menu-open");
+      document.body.style.top = "-" + lockedScrollY + "px";
+    }
+
+    function closeMenu(options) {
+      const restoreScroll = !options || options.restoreScroll !== false;
+      if (!isMenuOpen && !panel.classList.contains("is-open")) return;
+      isMenuOpen = false;
+      panel.classList.remove("is-open");
+      if (backdrop) backdrop.classList.remove("is-open");
+      toggle.setAttribute("aria-expanded", "false");
+      document.documentElement.classList.remove("gaton-menu-open");
+      document.body.classList.remove("gaton-menu-open");
+      document.body.style.top = "";
+      if (restoreScroll) {
+        window.scrollTo(0, lockedScrollY);
+      }
+    }
+
     toggle.addEventListener("click", function () {
-      const isOpen = panel.classList.toggle("is-open");
-      toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      if (isMenuOpen) {
+        closeMenu();
+      } else {
+        openMenu();
+      }
+    });
+
+    if (backdrop) {
+      backdrop.addEventListener("click", function () {
+        closeMenu();
+      });
+    }
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && isMenuOpen) {
+        closeMenu();
+      }
+    });
+
+    document.addEventListener("touchmove", function (event) {
+      if (!isMenuOpen) return;
+      const insidePanel = panel.contains(event.target);
+      if (!insidePanel || panel.scrollHeight <= panel.clientHeight) {
+        event.preventDefault();
+      }
+    }, { passive: false });
+
+    window.addEventListener("resize", function () {
+      if (isMenuOpen && window.innerWidth > 1100) {
+        closeMenu();
+      }
     });
 
     panel.querySelectorAll("a").forEach(function (link) {
       link.addEventListener("click", function () {
-        panel.classList.remove("is-open");
-        toggle.setAttribute("aria-expanded", "false");
+        closeMenu({ restoreScroll: false });
       });
     });
   })();
