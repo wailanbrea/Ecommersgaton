@@ -11145,6 +11145,14 @@ body.gaton-menu-open {
   right: 0 !important;
   width: 100% !important;
 }
+body.gaton-menu-open .ref10-header {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  z-index: 100000 !important;
+}
 html[data-theme="dark"] .ref10-mobile-panel {
   background: #002b36 !important;
   border-right: 1px solid rgba(201, 169, 97, .24) !important;
