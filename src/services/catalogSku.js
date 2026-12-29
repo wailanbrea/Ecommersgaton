@@ -138,10 +138,10 @@ async function applyActiveSkuPlan(token, actorId) {
   });
 }
 
-async function removeCatalogProduct(id) {
-  return transaction(async (connection) => {
-    const [[product]] = await connection.execute("SELECT id FROM products WHERE id=? FOR UPDATE", [id]);
-    if (!product) return "missing";
+async function deleteProductWithConnection(connection, id, { permanent = false } = {}) {
+  const [[product]] = await connection.execute("SELECT id FROM products WHERE id=? FOR UPDATE", [id]);
+  if (!product) return "missing";
+  if (!permanent) {
     const [[reference]] = await connection.execute("SELECT id FROM product_variants WHERE product_id=? LIMIT 1 FOR UPDATE", [id]);
     if (reference) {
       await connection.execute("UPDATE products SET active=0,payload=JSON_SET(payload,'$.active',JSON_EXTRACT('false','$')),updated_at=UTC_TIMESTAMP(3) WHERE id=?", [id]);
@@ -149,7 +149,25 @@ async function removeCatalogProduct(id) {
     }
     await connection.execute("DELETE FROM products WHERE id=?", [id]);
     return "deleted";
-  });
+  }
+
+  const [variantRows] = await connection.execute("SELECT id FROM product_variants WHERE product_id=? FOR UPDATE", [id]);
+  const variantIds = Array.isArray(variantRows) ? variantRows.map((row) => row.id).filter(Boolean) : [];
+  if (variantIds.length > 0) {
+    const placeholders = variantIds.map(() => "?").join(",");
+    await connection.execute(`DELETE FROM inventory_ledger WHERE variant_id IN (${placeholders})`, variantIds);
+    await connection.execute(`DELETE FROM inventory_reservation_lines WHERE variant_id IN (${placeholders})`, variantIds);
+    await connection.execute(`DELETE FROM inventory_balances WHERE variant_id IN (${placeholders})`, variantIds);
+    await connection.execute("DELETE FROM product_variants WHERE product_id=?", [id]);
+  }
+  await connection.execute("DELETE FROM reviews WHERE product_id=?", [id]);
+  await connection.execute("DELETE FROM inventory_movements WHERE product_id=?", [id]);
+  await connection.execute("DELETE FROM products WHERE id=?", [id]);
+  return "deleted";
 }
 
-module.exports = { saveCatalogProduct, activePlan, applyActiveSkuPlan, removeCatalogProduct };
+async function removeCatalogProduct(id, options = {}) {
+  return transaction((connection) => deleteProductWithConnection(connection, id, options));
+}
+
+module.exports = { saveCatalogProduct, activePlan, applyActiveSkuPlan, removeCatalogProduct, deleteProductWithConnection };

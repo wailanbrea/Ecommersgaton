@@ -142,10 +142,20 @@
                         Editar
                       </a>
 
-                      <form action="/admin/products/<%= product._id %>/delete" method="post" onsubmit="return confirm('¿Retirar este producto? Si tiene historial de inventario se archivará; si no, se eliminará.');">
+                      <% if (product.active) { %>
+                        <form action="/admin/products/<%= product._id %>/delete" method="post" onsubmit="return confirm('¿Retirar este producto? Si tiene historial de inventario se archivará como inactivo.');">
+                          <input type="hidden" name="_csrf" value="<%= adminCsrfToken %>">
+                          <button class="rounded-lg bg-amber-600 text-white px-3 py-2 text-xs font-medium hover:bg-amber-700">
+                            Retirar
+                          </button>
+                        </form>
+                      <% } %>
+
+                      <form action="/admin/products/<%= product._id %>/delete" method="post" onsubmit="return confirm('¿Eliminar este producto de forma permanente?\n\nSe borrará por completo junto con sus variantes, reseñas y movimientos de inventario. Los pedidos anteriores conservarán su registro.');">
                         <input type="hidden" name="_csrf" value="<%= adminCsrfToken %>">
+                        <input type="hidden" name="mode" value="permanent">
                         <button class="rounded-lg bg-red-600 text-white px-3 py-2 text-xs font-medium hover:bg-red-700">
-                          Retirar
+                          Eliminar
                         </button>
                       </form>
                     </div>

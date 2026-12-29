@@ -1401,7 +1401,8 @@ router.post("/products/:id/edit", requireAdmin, upload.any(), adminCsrf.afterMul
 
 router.post("/products/:id/delete", requireAdmin, async (req, res) => {
   try {
-    const result = await removeCatalogProduct(req.params.id);
+    const permanent = String(req.body?.mode || "").trim().toLowerCase() === "permanent";
+    const result = await removeCatalogProduct(req.params.id, { permanent });
     if (result === "missing") return res.status(404).send("Producto no encontrado");
     return res.redirect(result === "archived" ? "/admin/products?archived=1" : "/admin/products?deleted=1");
   } catch (error) {
