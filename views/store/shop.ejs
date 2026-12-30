@@ -54,7 +54,7 @@
     <section class="client-catalog-hero">
       <div class="client-catalog-wrap">
         <nav class="client-catalog-breadcrumb" aria-label="Ruta">
-          <a href="/">Inicio</a> / <a href="/shop?category=todo">Tienda</a> / <span aria-current="page"><%= title %></span>
+          <a href="/">Inicio</a> <span aria-hidden="true">&raquo;</span> <a href="/shop?category=todo">Tienda</a> <span aria-hidden="true">&raquo;</span> <span aria-current="page"><%= title %></span>
         </nav>
         <h1><%= title %></h1>
         <p class="client-catalog-description"><%= description %></p>
@@ -110,8 +110,9 @@
              <% const unavailable = isProductUnavailable && isProductUnavailable(product); %>
              <article class="ref10-product-card"><a href="/product/<%= product.slug %>" class="ref10-product-card-media-link" aria-label="<%= t(product.name) %>">
                <div class="ref10-product-image">
-                 <% if (product.bestSeller || product.isNew || unavailable || sPricing.hasOffer) { %>
+                 <% if (product.hasCustomization || product.bestSeller || product.isNew || unavailable || sPricing.hasOffer) { %>
                    <div class="client-product-labels">
+                     <% if (product.hasCustomization) { %><span class="ref10-product-badge">Personalizable</span><% } %>
                      <% if (product.bestSeller) { %><span class="ref10-product-badge">Más vendido</span><% } %>
                      <% if (product.isNew) { %><span class="ref10-product-badge">Nuevo</span><% } %>
                      <% if (unavailable) { %><span class="ref10-product-badge danger">Agotado</span><% } %>
@@ -121,7 +122,6 @@
                  <%- include("../partials/store-card-art", { imageForArt: product.mainImageUrl, categoriesForArt: inFragrances ? "fragancias" : `${categoryLabel(product)} ${product.name}` }) %>
               </div></a>
               <div class="ref10-product-copy">
-                <small><%= t(categoryLabel(product)) %></small>
                 <a href="/product/<%= product.slug %>" class="client-card-title-link"><h3><%= t(product.name) %></h3></a>
                 <% if (product.shortDescription) { %><button type="button" class="client-desc-toggle" data-desc-toggle aria-expanded="false">Descripción</button><p class="client-card-desc" hidden><%= t(product.shortDescription) %></p><% } %>
                 <div class="ref10-product-bottom">
