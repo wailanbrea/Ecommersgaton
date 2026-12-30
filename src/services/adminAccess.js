@@ -68,6 +68,9 @@ function permissionForRequest(method, pathname) {
   if (path.startsWith("/categories/")) return "categories.view";
   if (/^\/orders\/[^/]+\/status$/.test(path)) return "orders.edit";
   if (path.startsWith("/orders")) return "orders.view";
+  if (path === "/invoices/settings") return "orders.edit";
+  if (/^\/invoices\/[^/]+\/edit$/.test(path)) return "orders.edit";
+  if (path.startsWith("/invoices")) return "orders.view";
   if (/^\/reviews\/[^/]+\/delete$/.test(path)) return "reviews.delete";
   if (/^\/reviews\/[^/]+\/(approve|toggle-visible)$/.test(path)) return "reviews.moderate";
   if (path.startsWith("/reviews")) return "reviews.view";

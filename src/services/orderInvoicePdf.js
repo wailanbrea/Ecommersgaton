@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const PDFDocument = require("pdfkit");
+const safePublicUrl = require("../utils/safePublicUrl");
 
 const PAGE_WIDTH = 612;
 const PAGE_HEIGHT = 792;
@@ -24,6 +25,18 @@ const COLORS = {
   white: "#ffffff"
 };
 
+const DEFAULT_INVOICE_CONFIG = Object.freeze({
+  brandTitle: "GATON DO",
+  contactPhone: "+1 (849) 330-6269",
+  defaultPaymentMethod: "A coordinar",
+  warrantyTitle: "GARANTÍA DE 60 DÍAS",
+  warrantyText: "En joyería, desde la fecha de emisión de esta factura. Conserva este documento.",
+  warrantyLinkLabel: "Consulta las condiciones de garantía",
+  warrantyLinkUrl: "https://gaton.bsolutions.dev/garantia-y-politicas",
+  footerTagline: "JOYERÍA · PERSONALIZACIÓN · FRAGANCIAS",
+  footerWebsite: "gaton.bsolutions.dev"
+});
+
 const LOGO_CANDIDATES = [
   path.join(__dirname, "../../public/images/logo-gatondo-white.png"),
   path.join(__dirname, "../../public/images/logo-gatondo-wordmark-white.png"),
@@ -37,6 +50,51 @@ function resolveLogoPath() {
     }
   }
   return null;
+}
+
+function formatContactPhone(raw) {
+  const clean = String(raw || "").trim();
+  if (!clean) return DEFAULT_INVOICE_CONFIG.contactPhone;
+  const digits = clean.replace(/\D/g, "");
+  if (digits.length === 11 && digits.startsWith("1")) {
+    return `+1 (${digits.slice(1, 4)}) ${digits.slice(4, 7)}-${digits.slice(7)}`;
+  }
+  if (digits.length === 10) {
+    return `+1 (${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+  }
+  return clean;
+}
+
+function normalizeInvoiceConfig(siteSettings = {}) {
+  const raw = siteSettings && typeof siteSettings === "object" && siteSettings.invoiceConfig && typeof siteSettings.invoiceConfig === "object"
+    ? siteSettings.invoiceConfig
+    : {};
+
+  const fallbackPhone = formatContactPhone(siteSettings?.phone || siteSettings?.whatsapp);
+  const contactPhone = String(raw.contactPhone || "").trim() || fallbackPhone;
+
+  const rawWarrantyUrl = String(raw.warrantyLinkUrl || "").trim();
+  const safeWarrantyUrl = safePublicUrl(rawWarrantyUrl, {
+    allowRelative: false,
+    fallback: DEFAULT_INVOICE_CONFIG.warrantyLinkUrl
+  });
+
+  const cleanHost = String(raw.footerWebsite || "")
+    .trim()
+    .replace(/^https?:\/\//i, "")
+    .replace(/\/+$/, "");
+
+  return {
+    brandTitle: String(raw.brandTitle || "").trim() || DEFAULT_INVOICE_CONFIG.brandTitle,
+    contactPhone,
+    defaultPaymentMethod: String(raw.defaultPaymentMethod || "").trim() || DEFAULT_INVOICE_CONFIG.defaultPaymentMethod,
+    warrantyTitle: String(raw.warrantyTitle || "").trim() || DEFAULT_INVOICE_CONFIG.warrantyTitle,
+    warrantyText: String(raw.warrantyText || "").trim() || DEFAULT_INVOICE_CONFIG.warrantyText,
+    warrantyLinkLabel: String(raw.warrantyLinkLabel || "").trim() || DEFAULT_INVOICE_CONFIG.warrantyLinkLabel,
+    warrantyLinkUrl: safeWarrantyUrl || DEFAULT_INVOICE_CONFIG.warrantyLinkUrl,
+    footerTagline: String(raw.footerTagline || "").trim() || DEFAULT_INVOICE_CONFIG.footerTagline,
+    footerWebsite: cleanHost || DEFAULT_INVOICE_CONFIG.footerWebsite
+  };
 }
 
 function formatInvoiceNumber(order) {
@@ -53,6 +111,13 @@ function formatInvoiceNumber(order) {
 }
 
 function formatInvoiceDate(dateValue) {
+  if (typeof dateValue === "string") {
+    const trimmed = dateValue.trim();
+    const isoDay = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (isoDay) {
+      return `${isoDay[3]}/${isoDay[2]}/${isoDay[1]}`;
+    }
+  }
   const d = dateValue ? new Date(dateValue) : new Date();
   if (Number.isNaN(d.getTime())) {
     return "";
@@ -78,42 +143,36 @@ function formatMoneyAmount(amount) {
   }).format(safe);
 }
 
-function formatContactPhone(raw) {
-  const clean = String(raw || "").trim();
-  if (!clean) return "+1 (849) 330-6269";
-  const digits = clean.replace(/\D/g, "");
-  if (digits.length === 11 && digits.startsWith("1")) {
-    return `+1 (${digits.slice(1, 4)}) ${digits.slice(4, 7)}-${digits.slice(7)}`;
-  }
-  if (digits.length === 10) {
-    return `+1 (${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
-  }
-  return clean;
-}
-
 function extractCustomerLocation(order) {
+  const explicitAddress = String(order?.customerAddress || "").trim();
+  const explicitCity = String(order?.customerCity || "").trim();
   const notes = String(order?.notes || "").trim();
   const shipping = String(order?.shippingMethod || "").trim();
 
-  let city = "";
-  const dashIdx = shipping.indexOf("-");
-  if (dashIdx !== -1) {
-    const candidate = shipping.slice(dashIdx + 1).trim();
-    if (candidate && !/coordinar|pendiente|tienda/i.test(candidate)) {
-      city = candidate;
+  let city = explicitCity;
+  if (!city) {
+    const dashIdx = shipping.indexOf("-");
+    if (dashIdx !== -1) {
+      const candidate = shipping.slice(dashIdx + 1).trim();
+      if (candidate && !/coordinar|pendiente|tienda/i.test(candidate)) {
+        city = candidate;
+      }
     }
   }
 
-  let address = "";
-  if (notes) {
-    const firstLine = notes.split(/\r?\n/)[0].trim();
-    address = firstLine;
+  let address = explicitAddress;
+  if (!address && notes) {
+    address = notes.split(/\r?\n/)[0].trim();
   }
 
   return { address, city };
 }
 
 function buildItemSpecifications(item) {
+  const explicitSpecs = String(item?.invoiceSpecs || "").trim();
+  if (explicitSpecs) {
+    return explicitSpecs;
+  }
   const parts = [];
   const variant = String(item?.variantOptionValue || item?.variantLabel || "").trim();
   if (variant) {
@@ -136,6 +195,35 @@ function buildItemSpecifications(item) {
     }
   }
   return parts.join(" | ");
+}
+
+function buildSampleInvoiceOrder() {
+  return {
+    _id: "muestra_000001",
+    orderNumber: 1,
+    customerName: "Sandy M.",
+    phone: "8493306269",
+    customerAddress: "Av. Independencia Km 11, Distrito Nacional",
+    customerCity: "Santo Domingo",
+    shippingMethod: "Envíos - Santo Domingo",
+    paymentMethod: "Transferencia Bancaria",
+    createdAt: new Date().toISOString(),
+    grossSubtotal: 1980,
+    discountTotal: 198,
+    subtotal: 1782,
+    shippingCost: 250,
+    total: 2032,
+    items: [
+      {
+        productName: "Collar Mi Tesoro",
+        quantity: 2,
+        unitPrice: 990,
+        lineTotal: 1980,
+        variantOptionValue: "Acero Inoxidable · Dorado · 45 cm",
+        customizationSummary: "Frente: Sandy | Tipografía: Courier Prime"
+      }
+    ]
+  };
 }
 
 function drawTableHeader(doc, y) {
@@ -172,13 +260,13 @@ function drawTableHeader(doc, y) {
   return y + 36;
 }
 
-function drawFooterAndWarranty(doc, siteUrl) {
+function drawFooterAndWarranty(doc, invoiceCfg) {
   const warrantyY = 664;
   doc
     .font("Helvetica-Bold")
     .fontSize(9)
     .fillColor(COLORS.tealDark)
-    .text("GARANTÍA DE 60 DÍAS", MARGIN_X, warrantyY, {
+    .text(invoiceCfg.warrantyTitle, MARGIN_X, warrantyY, {
       width: CONTENT_WIDTH,
       characterSpacing: 0.8,
       lineBreak: false
@@ -188,22 +276,20 @@ function drawFooterAndWarranty(doc, siteUrl) {
     .font("Helvetica")
     .fontSize(8.5)
     .fillColor(COLORS.ink)
-    .text(
-      "En joyería, desde la fecha de emisión de esta factura. Conserva este documento.",
-      MARGIN_X,
-      warrantyY + 15,
-      { width: CONTENT_WIDTH, lineBreak: false }
-    );
+    .text(invoiceCfg.warrantyText, MARGIN_X, warrantyY + 15, {
+      width: CONTENT_WIDTH,
+      ellipsis: true,
+      lineBreak: false
+    });
 
-  const cleanBase = String(siteUrl || "https://gaton.bsolutions.dev").replace(/\/+$/, "");
   doc
     .font("Helvetica")
     .fontSize(8.5)
     .fillColor(COLORS.tealAccent)
-    .text("Consulta las condiciones de garantía", MARGIN_X, warrantyY + 29, {
-      width: 240,
+    .text(invoiceCfg.warrantyLinkLabel, MARGIN_X, warrantyY + 29, {
+      width: 300,
       underline: true,
-      link: `${cleanBase}/garantia-y-politicas`
+      link: invoiceCfg.warrantyLinkUrl
     });
 
   const footerRuleY = 738;
@@ -218,34 +304,38 @@ function drawFooterAndWarranty(doc, siteUrl) {
     .font("Helvetica-Bold")
     .fontSize(8)
     .fillColor(COLORS.tealDark)
-    .text("JOYERÍA · PERSONALIZACIÓN · FRAGANCIAS", MARGIN_X, footerRuleY + 11, {
-      width: 320,
+    .text(invoiceCfg.footerTagline, MARGIN_X, footerRuleY + 11, {
+      width: 340,
       characterSpacing: 0.9,
       lineBreak: false
     });
 
-  const displayHost = cleanBase.replace(/^https?:\/\//i, "");
+  const footerHref = safePublicUrl(`https://${invoiceCfg.footerWebsite}`, {
+    allowRelative: false,
+    fallback: "https://gaton.bsolutions.dev"
+  });
   doc
     .font("Helvetica-Bold")
     .fontSize(8.5)
     .fillColor(COLORS.tealAccent)
-    .text(displayHost, MARGIN_X + 340, footerRuleY + 10.5, {
+    .text(invoiceCfg.footerWebsite, MARGIN_X + 340, footerRuleY + 10.5, {
       width: CONTENT_WIDTH - 340,
       align: "right",
-      link: cleanBase
+      link: footerHref
     });
 }
 
 function buildOrderInvoicePdfBuffer(order, { siteSettings = {}, paymentMethod = "" } = {}) {
   return new Promise((resolve, reject) => {
     try {
+      const invoiceCfg = normalizeInvoiceConfig(siteSettings);
       const doc = new PDFDocument({
         size: "LETTER",
         margin: 0,
         autoFirstPage: true,
         info: {
-          Title: `Factura ${formatInvoiceNumber(order)} - GATON DO`,
-          Author: "GATON DO"
+          Title: `Factura ${formatInvoiceNumber(order)} - ${invoiceCfg.brandTitle}`,
+          Author: invoiceCfg.brandTitle
         }
       });
 
@@ -267,19 +357,18 @@ function buildOrderInvoicePdfBuffer(order, { siteSettings = {}, paymentMethod = 
         .font("Helvetica-Bold")
         .fontSize(14)
         .fillColor(COLORS.white)
-        .text("GATON DO", MARGIN_X, 100, {
-          width: 210,
+        .text(invoiceCfg.brandTitle, MARGIN_X, 100, {
+          width: 215,
           characterSpacing: 2.5,
           lineBreak: false
         });
 
-      const contactPhone = formatContactPhone(siteSettings?.phone || siteSettings?.whatsapp);
       doc
         .font("Helvetica")
         .fontSize(9.5)
         .fillColor(COLORS.headerMuted)
-        .text(`Contacto: ${contactPhone}`, MARGIN_X, 124, {
-          width: 215,
+        .text(`Contacto: ${invoiceCfg.contactPhone}`, MARGIN_X, 124, {
+          width: 220,
           lineBreak: false
         });
 
@@ -331,7 +420,7 @@ function buildOrderInvoicePdfBuffer(order, { siteSettings = {}, paymentMethod = 
         .font("Helvetica")
         .fontSize(11)
         .fillColor(COLORS.white)
-        .text(formatInvoiceDate(order?.createdAt), 462, 113, { width: 108, lineBreak: false });
+        .text(formatInvoiceDate(order?.invoiceDate || order?.createdAt), 462, 113, { width: 108, lineBreak: false });
 
       doc
         .moveTo(462, 131)
@@ -461,7 +550,9 @@ function buildOrderInvoicePdfBuffer(order, { siteSettings = {}, paymentMethod = 
           lineBreak: false
         });
 
-      const resolvedPayment = String(paymentMethod || order?.paymentMethod || "A coordinar").trim();
+      const resolvedPayment = String(order?.paymentMethod || "").trim()
+        || String(paymentMethod || "").trim()
+        || invoiceCfg.defaultPaymentMethod;
       const resolvedShipping = String(order?.shippingMethod || "A coordinar").trim();
 
       doc
@@ -586,7 +677,7 @@ function buildOrderInvoicePdfBuffer(order, { siteSettings = {}, paymentMethod = 
         .stroke();
 
       // 5 & 6. Warranty & Footer
-      drawFooterAndWarranty(doc, siteSettings?.siteUrl || "https://gaton.bsolutions.dev");
+      drawFooterAndWarranty(doc, invoiceCfg);
 
       doc.end();
     } catch (err) {
@@ -596,6 +687,9 @@ function buildOrderInvoicePdfBuffer(order, { siteSettings = {}, paymentMethod = 
 }
 
 module.exports = {
+  DEFAULT_INVOICE_CONFIG,
+  normalizeInvoiceConfig,
+  buildSampleInvoiceOrder,
   buildOrderInvoicePdfBuffer,
   formatInvoiceNumber,
   formatInvoiceDate,

@@ -12,7 +12,15 @@ const SiteSettings = require("../models/SiteSettings");
 const defaultFaq = require("../services/default-faq");
 const Order = require("../models/Order");
 const { pool } = require("../config/db");
-const { buildOrderInvoicePdfBuffer, formatInvoiceNumber } = require("../services/orderInvoicePdf");
+const {
+  buildOrderInvoicePdfBuffer,
+  formatInvoiceNumber,
+  normalizeInvoiceConfig,
+  buildSampleInvoiceOrder,
+  extractCustomerLocation,
+  buildItemSpecifications,
+  formatInvoiceDate
+} = require("../services/orderInvoicePdf");
 const { requireAdmin, redirectIfLoggedIn } = require("../middlewares/auth");
 const { attachAdminAccess } = require("../middlewares/adminAuthorization");
 const adminCsrf = require("../middlewares/adminCsrf");
@@ -1477,6 +1485,254 @@ router.get("/orders/:id/invoice.pdf", requireAdmin, async (req, res) => {
   } catch (err) {
     console.error("Error generando factura PDF:", err);
     return res.status(500).send("No se pudo generar la factura PDF.");
+  }
+});
+
+/* =========================
+   FACTURAS
+========================= */
+
+function roundInvoiceMoney(value) {
+  const num = Number(value);
+  if (!Number.isFinite(num) || num < 0) return 0;
+  return Math.round(num * 100) / 100;
+}
+
+function toInvoiceDateIso(value) {
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.trim())) {
+    return value.trim();
+  }
+  const d = value ? new Date(value) : new Date();
+  if (Number.isNaN(d.getTime())) return "";
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Santo_Domingo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(d);
+  const y = parts.find((p) => p.type === "year")?.value || "";
+  const m = parts.find((p) => p.type === "month")?.value || "";
+  const day = parts.find((p) => p.type === "day")?.value || "";
+  return y && m && day ? `${y}-${m}-${day}` : "";
+}
+
+router.get("/invoices", requireAdmin, async (req, res) => {
+  const [orders, siteSettings] = await Promise.all([
+    Order.find().sort({ createdAt: -1 }).lean(),
+    SiteSettings.findOne().lean()
+  ]);
+
+  const paymentByOrder = {};
+  try {
+    const [payRows] = await pool.execute(
+      "SELECT order_id, method FROM order_payments ORDER BY recorded_at DESC"
+    );
+    for (const row of payRows || []) {
+      const oid = String(row.order_id || "");
+      if (oid && !paymentByOrder[oid] && row.method) {
+        paymentByOrder[oid] = String(row.method);
+      }
+    }
+  } catch (_err) {
+    // Sin tabla o pagos previos
+  }
+
+  const invoiceConfig = normalizeInvoiceConfig(siteSettings || {});
+  const invoiceRows = (orders || []).map((order) => {
+    const loc = extractCustomerLocation(order);
+    return {
+      ...order,
+      invoiceNumber: formatInvoiceNumber(order),
+      invoiceDateFormatted: formatInvoiceDate(order.invoiceDate || order.createdAt),
+      resolvedPaymentMethod:
+        String(order.paymentMethod || "").trim() ||
+        paymentByOrder[String(order._id)] ||
+        invoiceConfig.defaultPaymentMethod,
+      resolvedAddress: loc.address,
+      resolvedCity: loc.city
+    };
+  });
+
+  res.render("admin/invoices/index", {
+    orders: invoiceRows,
+    invoiceConfig,
+    saved: req.query.saved === "1",
+    configSaved: req.query.configSaved === "1",
+    canEdit: (res.locals.adminPermissions || []).includes("orders.edit")
+  });
+});
+
+router.post("/invoices/settings", requireAdmin, async (req, res) => {
+  try {
+    let settings = await SiteSettings.findOne();
+    if (!settings) {
+      settings = new SiteSettings({});
+    }
+    const current = normalizeInvoiceConfig(settings);
+    const nextWebsite = String(req.body.footerWebsite || "")
+      .trim()
+      .replace(/^https?:\/\//i, "")
+      .replace(/\/+$/, "")
+      .slice(0, 120);
+
+    settings.invoiceConfig = {
+      brandTitle: String(req.body.brandTitle || "").trim().slice(0, 60) || current.brandTitle,
+      contactPhone: String(req.body.contactPhone || "").trim().slice(0, 40) || current.contactPhone,
+      defaultPaymentMethod: String(req.body.defaultPaymentMethod || "").trim().slice(0, 60) || current.defaultPaymentMethod,
+      warrantyTitle: String(req.body.warrantyTitle || "").trim().slice(0, 80) || current.warrantyTitle,
+      warrantyText: String(req.body.warrantyText || "").trim().slice(0, 220) || current.warrantyText,
+      warrantyLinkLabel: String(req.body.warrantyLinkLabel || "").trim().slice(0, 100) || current.warrantyLinkLabel,
+      warrantyLinkUrl: safePublicUrl(req.body.warrantyLinkUrl, {
+        allowRelative: false,
+        fallback: current.warrantyLinkUrl
+      }),
+      footerTagline: String(req.body.footerTagline || "").trim().slice(0, 100) || current.footerTagline,
+      footerWebsite: nextWebsite || current.footerWebsite
+    };
+    await settings.save();
+    return res.redirect("/admin/invoices?configSaved=1");
+  } catch (err) {
+    console.error("Error guardando configuración de factura:", err);
+    return res.status(500).send("No se pudo guardar la configuración de factura.");
+  }
+});
+
+router.get("/invoices/preview-sample.pdf", requireAdmin, async (_req, res) => {
+  try {
+    const siteSettings = await SiteSettings.findOne().lean();
+    const sampleOrder = buildSampleInvoiceOrder();
+    const pdfBuffer = await buildOrderInvoicePdfBuffer(sampleOrder, {
+      siteSettings: siteSettings || {}
+    });
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", 'inline; filename="factura-muestra-gaton-do.pdf"');
+    res.setHeader("Cache-Control", "no-store");
+    return res.send(pdfBuffer);
+  } catch (err) {
+    console.error("Error generando factura de muestra:", err);
+    return res.status(500).send("No se pudo generar la factura de muestra.");
+  }
+});
+
+router.get("/invoices/:id/edit", requireAdmin, async (req, res) => {
+  const order = await Order.findById(req.params.id).lean();
+  if (!order) {
+    return res.status(404).send("Factura / pedido no encontrado.");
+  }
+  const siteSettings = await SiteSettings.findOne().lean();
+  const invoiceConfig = normalizeInvoiceConfig(siteSettings || {});
+
+  let latestPayment = "";
+  try {
+    const [payRows] = await pool.execute(
+      "SELECT method FROM order_payments WHERE order_id = ? ORDER BY recorded_at DESC LIMIT 1",
+      [order._id]
+    );
+    if (payRows && payRows[0] && payRows[0].method) {
+      latestPayment = String(payRows[0].method);
+    }
+  } catch (_err) {
+    // Sin registro previo
+  }
+
+  const loc = extractCustomerLocation(order);
+  const items = (Array.isArray(order.items) ? order.items : []).map((item) => ({
+    ...item,
+    invoiceSpecs: buildItemSpecifications(item),
+    quantity: Math.max(1, Number(item.quantity || 1)),
+    unitPrice: roundInvoiceMoney(item.unitPrice),
+    lineTotal: roundInvoiceMoney(item.lineTotal)
+  }));
+
+  const invoiceForm = {
+    invoiceNumber: formatInvoiceNumber(order),
+    invoiceDateIso: toInvoiceDateIso(order.invoiceDate || order.createdAt),
+    customerName: String(order.customerName || ""),
+    phone: String(order.phone || ""),
+    customerAddress: loc.address,
+    customerCity: loc.city,
+    paymentMethod: String(order.paymentMethod || "").trim() || latestPayment || invoiceConfig.defaultPaymentMethod,
+    shippingMethod: String(order.shippingMethod || ""),
+    shippingCost: roundInvoiceMoney(order.shippingCost),
+    discountTotal: roundInvoiceMoney(order.discountTotal),
+    items
+  };
+
+  return res.render("admin/invoices/edit", {
+    order,
+    invoiceForm,
+    saved: req.query.saved === "1"
+  });
+});
+
+router.post("/invoices/:id/edit", requireAdmin, async (req, res) => {
+  try {
+    const order = await Order.findById(req.params.id);
+    if (!order) {
+      return res.status(404).send("Factura / pedido no encontrado.");
+    }
+
+    const invoiceDateRaw = String(req.body.invoiceDate || "").trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(invoiceDateRaw)) {
+      order.invoiceDate = invoiceDateRaw;
+    }
+
+    order.customerName = String(req.body.customerName || "").trim().slice(0, 140) || order.customerName;
+    order.phone = String(req.body.phone || "").trim().slice(0, 40);
+    order.customerAddress = String(req.body.customerAddress || "").trim().slice(0, 260);
+    order.customerCity = String(req.body.customerCity || "").trim().slice(0, 120);
+    if (order.customerAddress && !String(order.notes || "").trim()) {
+      order.notes = order.customerAddress;
+    }
+    order.paymentMethod = String(req.body.paymentMethod || "").trim().slice(0, 80);
+    order.shippingMethod = String(req.body.shippingMethod || "").trim().slice(0, 120) || order.shippingMethod;
+
+    const shippingCost = roundInvoiceMoney(req.body.shippingCost);
+    let discountTotal = roundInvoiceMoney(req.body.discountTotal);
+
+    const names = Array.isArray(req.body.itemName) ? req.body.itemName : (req.body.itemName !== undefined ? [req.body.itemName] : []);
+    const specsList = Array.isArray(req.body.itemSpecs) ? req.body.itemSpecs : (req.body.itemSpecs !== undefined ? [req.body.itemSpecs] : []);
+    const qtys = Array.isArray(req.body.itemQty) ? req.body.itemQty : (req.body.itemQty !== undefined ? [req.body.itemQty] : []);
+    const unitPrices = Array.isArray(req.body.itemUnitPrice) ? req.body.itemUnitPrice : (req.body.itemUnitPrice !== undefined ? [req.body.itemUnitPrice] : []);
+
+    const currentItems = Array.isArray(order.items) ? order.items : [];
+    const updatedItems = currentItems.map((item, idx) => {
+      const nextName = String(names[idx] ?? item.productName ?? "Producto").trim().slice(0, 160) || "Producto";
+      const nextSpecs = String(specsList[idx] ?? "").trim().slice(0, 320);
+      const parsedQty = Math.max(1, Math.round(Number(qtys[idx] ?? item.quantity ?? 1) || 1));
+      const nextUnitPrice = roundInvoiceMoney(unitPrices[idx] ?? item.unitPrice);
+      const nextLineTotal = roundInvoiceMoney(parsedQty * nextUnitPrice);
+      return {
+        ...item,
+        productName: nextName,
+        invoiceSpecs: nextSpecs,
+        quantity: parsedQty,
+        unitPrice: nextUnitPrice,
+        lineTotal: nextLineTotal
+      };
+    });
+
+    const grossSubtotal = roundInvoiceMoney(
+      updatedItems.reduce((sum, item) => sum + Number(item.lineTotal || 0), 0)
+    );
+    if (discountTotal > grossSubtotal) {
+      discountTotal = grossSubtotal;
+    }
+    const subtotal = roundInvoiceMoney(grossSubtotal - discountTotal);
+    const total = roundInvoiceMoney(subtotal + shippingCost);
+
+    order.items = updatedItems;
+    order.grossSubtotal = grossSubtotal;
+    order.discountTotal = discountTotal;
+    order.subtotal = subtotal;
+    order.shippingCost = shippingCost;
+    order.total = total;
+
+    await order.save();
+    return res.redirect(`/admin/invoices/${order._id}/edit?saved=1`);
+  } catch (err) {
+    console.error("Error guardando cambios de factura:", err);
+    return res.status(500).send("No se pudieron guardar los cambios de la factura.");
   }
 });
 

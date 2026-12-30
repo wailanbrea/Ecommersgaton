@@ -110,3 +110,67 @@ test("buildOrderInvoicePdfBuffer genera PDF valido con estructura oficial GATON 
     assert.ok(compact.includes(spaced), `Falta encabezado esperado en PDF: ${spaced}`);
   }
 });
+
+test("buildOrderInvoicePdfBuffer respeta invoiceConfig global y campos editados de factura", async () => {
+  const order = {
+    _id: "ord_custom_002",
+    orderNumber: 15,
+    invoiceDate: "2026-12-31",
+    customerName: "Carlos P.",
+    phone: "8095551234",
+    customerAddress: "Calle El Conde #102",
+    customerCity: "Santiago",
+    paymentMethod: "Efectivo contra entrega",
+    shippingMethod: "Envíos - Santiago",
+    grossSubtotal: 1500,
+    discountTotal: 100,
+    subtotal: 1400,
+    shippingCost: 200,
+    total: 1600,
+    items: [
+      {
+        productName: "Anillo Vínculo",
+        quantity: 1,
+        unitPrice: 1500,
+        lineTotal: 1500,
+        invoiceSpecs: "Plata 925 · Talla 8 · Grabado: C&M"
+      }
+    ]
+  };
+
+  const buffer = await buildOrderInvoicePdfBuffer(order, {
+    siteSettings: {
+      invoiceConfig: {
+        brandTitle: "GATON ATELIER",
+        contactPhone: "+1 (809) 555-0000",
+        warrantyTitle: "GARANTÍA EXTENDIDA 90 DÍAS",
+        warrantyText: "Cobertura especial en piezas de plata.",
+        footerTagline: "JOYERÍA FINA · ATELIER",
+        footerWebsite: "gatondo.com"
+      }
+    }
+  });
+
+  const parser = new PDFParse({ data: buffer });
+  const parsed = await parser.getText();
+  const text = parsed.text || "";
+  const compact = text.replace(/\s+/g, "");
+
+  assert.equal(parsed.total, 1);
+  for (const expected of [
+    "000015",
+    "31/12/2026",
+    "Calle El Conde #102",
+    "Santiago",
+    "Efectivo contra entrega",
+    "Plata 925 · Talla 8 · Grabado: C&M",
+    "Contacto: +1 (809) 555-0000",
+    "Cobertura especial en piezas de plata.",
+    "gatondo.com"
+  ]) {
+    assert.ok(text.includes(expected), `Falta texto personalizado en PDF: ${expected}`);
+  }
+  assert.ok(compact.includes("GATONATELIER"));
+  assert.ok(compact.includes("GARANTÍAEXTENDIDA90DÍAS"));
+  assert.ok(compact.includes("JOYERÍAFINA·ATELIER"));
+});
