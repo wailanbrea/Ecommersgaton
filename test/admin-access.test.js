@@ -39,6 +39,7 @@ test("todas las rutas administrativas declaradas tienen permiso explícito por r
     ["POST", "/products/abc/delete", "products.delete"],
     ["GET", "/orders", "orders.view"],
     ["GET", "/orders/abc", "orders.view"],
+    ["GET", "/orders/abc/invoice.pdf", "orders.view"],
     ["POST", "/orders/abc/status", "orders.edit"],
     ["GET", "/reviews", "reviews.view"],
     ["POST", "/reviews/abc/approve", "reviews.moderate"],

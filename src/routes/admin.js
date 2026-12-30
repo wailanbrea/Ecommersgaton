@@ -11,6 +11,8 @@ const Review = require("../models/Review");
 const SiteSettings = require("../models/SiteSettings");
 const defaultFaq = require("../services/default-faq");
 const Order = require("../models/Order");
+const { pool } = require("../config/db");
+const { buildOrderInvoicePdfBuffer, formatInvoiceNumber } = require("../services/orderInvoicePdf");
 const { requireAdmin, redirectIfLoggedIn } = require("../middlewares/auth");
 const { attachAdminAccess } = require("../middlewares/adminAuthorization");
 const adminCsrf = require("../middlewares/adminCsrf");
@@ -1438,6 +1440,44 @@ router.get("/orders", requireAdmin, async (req, res) => {
     productImageMap,
     saved: req.query.saved === "1"
   });
+});
+
+router.get("/orders/:id/invoice.pdf", requireAdmin, async (req, res) => {
+  try {
+    const order = await Order.findById(req.params.id).lean();
+    if (!order) {
+      return res.status(404).send("Pedido no encontrado.");
+    }
+    const siteSettings = await SiteSettings.findOne().lean();
+    let paymentMethod = "";
+    try {
+      const [payRows] = await pool.execute(
+        "SELECT method FROM order_payments WHERE order_id = ? ORDER BY recorded_at DESC LIMIT 1",
+        [order._id]
+      );
+      if (payRows && payRows[0] && payRows[0].method) {
+        paymentMethod = String(payRows[0].method);
+      }
+    } catch (_err) {
+      // Sin registro de pago previo; el generador usa el fallback correspondiente.
+    }
+    const pdfBuffer = await buildOrderInvoicePdfBuffer(order, {
+      siteSettings: siteSettings || {},
+      paymentMethod
+    });
+    const invoiceNo = formatInvoiceNumber(order);
+    const isDownload = String(req.query.download || "") === "1";
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader(
+      "Content-Disposition",
+      `${isDownload ? "attachment" : "inline"}; filename="factura-gaton-do-${invoiceNo}.pdf"`
+    );
+    res.setHeader("Cache-Control", "no-store");
+    return res.send(pdfBuffer);
+  } catch (err) {
+    console.error("Error generando factura PDF:", err);
+    return res.status(500).send("No se pudo generar la factura PDF.");
+  }
 });
 
 router.get("/orders/:id", requireAdmin, async (req, res) => {

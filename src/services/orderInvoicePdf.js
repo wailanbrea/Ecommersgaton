@@ -1,0 +1,605 @@
+const fs = require("fs");
+const path = require("path");
+const PDFDocument = require("pdfkit");
+
+const PAGE_WIDTH = 612;
+const PAGE_HEIGHT = 792;
+const MARGIN_X = 42;
+const CONTENT_WIDTH = PAGE_WIDTH - MARGIN_X * 2; // 528 pt
+
+const COLORS = {
+  tealDark: "#00323d",
+  tealAccent: "#016b83",
+  tealDivider: "#2b5b66",
+  gold: "#c9a961",
+  sage: "#8fa977",
+  sageLight: "#eaf0e4",
+  sageRule: "#c8d6be",
+  borderLight: "#d9e2e0",
+  headerMuted: "#d3e2e2",
+  headerLabel: "#cfe0e0",
+  headerRule: "#8fb2b9",
+  subtext: "#5c747a",
+  ink: "#1f2937",
+  white: "#ffffff"
+};
+
+const LOGO_CANDIDATES = [
+  path.join(__dirname, "../../public/images/logo-gatondo-white.png"),
+  path.join(__dirname, "../../public/images/logo-gatondo-wordmark-white.png"),
+  path.join(__dirname, "../../public/images/logo-gatondo-white-horizontal.png")
+];
+
+function resolveLogoPath() {
+  for (const candidate of LOGO_CANDIDATES) {
+    if (fs.existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
+function formatInvoiceNumber(order) {
+  const raw = String(order?.orderNumber ?? "").trim();
+  if (/^\d+$/.test(raw)) {
+    return raw.padStart(6, "0");
+  }
+  const digits = raw.replace(/\D/g, "");
+  if (digits) {
+    return digits.padStart(6, "0");
+  }
+  const idFallback = String(order?._id || "1").replace(/[^a-zA-Z0-9]/g, "");
+  return (idFallback.slice(-6) || "000001").toUpperCase();
+}
+
+function formatInvoiceDate(dateValue) {
+  const d = dateValue ? new Date(dateValue) : new Date();
+  if (Number.isNaN(d.getTime())) {
+    return "";
+  }
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "America/Santo_Domingo",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric"
+  }).formatToParts(d);
+  const day = parts.find((p) => p.type === "day")?.value || "";
+  const month = parts.find((p) => p.type === "month")?.value || "";
+  const year = parts.find((p) => p.type === "year")?.value || "";
+  return day && month && year ? `${day}/${month}/${year}` : "";
+}
+
+function formatMoneyAmount(amount) {
+  const n = Number(amount || 0);
+  const safe = Number.isFinite(n) ? n : 0;
+  return new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }).format(safe);
+}
+
+function formatContactPhone(raw) {
+  const clean = String(raw || "").trim();
+  if (!clean) return "+1 (849) 330-6269";
+  const digits = clean.replace(/\D/g, "");
+  if (digits.length === 11 && digits.startsWith("1")) {
+    return `+1 (${digits.slice(1, 4)}) ${digits.slice(4, 7)}-${digits.slice(7)}`;
+  }
+  if (digits.length === 10) {
+    return `+1 (${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+  }
+  return clean;
+}
+
+function extractCustomerLocation(order) {
+  const notes = String(order?.notes || "").trim();
+  const shipping = String(order?.shippingMethod || "").trim();
+
+  let city = "";
+  const dashIdx = shipping.indexOf("-");
+  if (dashIdx !== -1) {
+    const candidate = shipping.slice(dashIdx + 1).trim();
+    if (candidate && !/coordinar|pendiente|tienda/i.test(candidate)) {
+      city = candidate;
+    }
+  }
+
+  let address = "";
+  if (notes) {
+    const firstLine = notes.split(/\r?\n/)[0].trim();
+    address = firstLine;
+  }
+
+  return { address, city };
+}
+
+function buildItemSpecifications(item) {
+  const parts = [];
+  const variant = String(item?.variantOptionValue || item?.variantLabel || "").trim();
+  if (variant) {
+    parts.push(variant);
+  }
+  const custom = String(item?.customizationSummary || "").trim();
+  if (custom) {
+    parts.push(custom);
+  } else if (Array.isArray(item?.engravingFields) && item.engravingFields.length > 0) {
+    const fieldTexts = item.engravingFields
+      .map((f) => {
+        const val = String(f?.value || "").trim();
+        if (!val) return "";
+        const label = String(f?.label || f?.key || "").trim();
+        return label ? `${label}: ${val}` : val;
+      })
+      .filter(Boolean);
+    if (fieldTexts.length > 0) {
+      parts.push(fieldTexts.join(" · "));
+    }
+  }
+  return parts.join(" | ");
+}
+
+function drawTableHeader(doc, y) {
+  doc.rect(MARGIN_X, y, CONTENT_WIDTH, 2.5).fill(COLORS.sage);
+  doc.rect(MARGIN_X, y + 2.5, CONTENT_WIDTH, 33.5).fill(COLORS.sageLight);
+
+  doc
+    .font("Helvetica-Bold")
+    .fontSize(8)
+    .fillColor(COLORS.tealDark);
+
+  doc.text("CANT.", MARGIN_X + 4, y + 14, { width: 36, align: "center", lineBreak: false });
+  doc.text("PRODUCTO", MARGIN_X + 44, y + 14, { width: 156, align: "left", lineBreak: false });
+  doc.text("ESPECIFICACIONES", MARGIN_X + 206, y + 8.5, { width: 156, align: "left", lineBreak: false });
+  doc.text("PRECIO UNIT.", MARGIN_X + 366, y + 8.5, { width: 78, align: "right", lineBreak: false });
+  doc.text("IMPORTE", MARGIN_X + 448, y + 8.5, { width: 76, align: "right", lineBreak: false });
+
+  doc
+    .font("Helvetica")
+    .fontSize(7)
+    .fillColor(COLORS.subtext);
+
+  doc.text("Material · Color · Tamaño", MARGIN_X + 206, y + 21, { width: 156, align: "left", lineBreak: false });
+  doc.text("RD$", MARGIN_X + 366, y + 21, { width: 78, align: "right", lineBreak: false });
+  doc.text("RD$", MARGIN_X + 448, y + 21, { width: 76, align: "right", lineBreak: false });
+
+  doc
+    .moveTo(MARGIN_X, y + 36)
+    .lineTo(MARGIN_X + CONTENT_WIDTH, y + 36)
+    .lineWidth(1)
+    .strokeColor(COLORS.tealDark)
+    .stroke();
+
+  return y + 36;
+}
+
+function drawFooterAndWarranty(doc, siteUrl) {
+  const warrantyY = 664;
+  doc
+    .font("Helvetica-Bold")
+    .fontSize(9)
+    .fillColor(COLORS.tealDark)
+    .text("GARANTÍA DE 60 DÍAS", MARGIN_X, warrantyY, {
+      width: CONTENT_WIDTH,
+      characterSpacing: 0.8,
+      lineBreak: false
+    });
+
+  doc
+    .font("Helvetica")
+    .fontSize(8.5)
+    .fillColor(COLORS.ink)
+    .text(
+      "En joyería, desde la fecha de emisión de esta factura. Conserva este documento.",
+      MARGIN_X,
+      warrantyY + 15,
+      { width: CONTENT_WIDTH, lineBreak: false }
+    );
+
+  const cleanBase = String(siteUrl || "https://gaton.bsolutions.dev").replace(/\/+$/, "");
+  doc
+    .font("Helvetica")
+    .fontSize(8.5)
+    .fillColor(COLORS.tealAccent)
+    .text("Consulta las condiciones de garantía", MARGIN_X, warrantyY + 29, {
+      width: 240,
+      underline: true,
+      link: `${cleanBase}/garantia-y-politicas`
+    });
+
+  const footerRuleY = 738;
+  doc
+    .moveTo(MARGIN_X, footerRuleY)
+    .lineTo(MARGIN_X + CONTENT_WIDTH, footerRuleY)
+    .lineWidth(1)
+    .strokeColor(COLORS.gold)
+    .stroke();
+
+  doc
+    .font("Helvetica-Bold")
+    .fontSize(8)
+    .fillColor(COLORS.tealDark)
+    .text("JOYERÍA · PERSONALIZACIÓN · FRAGANCIAS", MARGIN_X, footerRuleY + 11, {
+      width: 320,
+      characterSpacing: 0.9,
+      lineBreak: false
+    });
+
+  const displayHost = cleanBase.replace(/^https?:\/\//i, "");
+  doc
+    .font("Helvetica-Bold")
+    .fontSize(8.5)
+    .fillColor(COLORS.tealAccent)
+    .text(displayHost, MARGIN_X + 340, footerRuleY + 10.5, {
+      width: CONTENT_WIDTH - 340,
+      align: "right",
+      link: cleanBase
+    });
+}
+
+function buildOrderInvoicePdfBuffer(order, { siteSettings = {}, paymentMethod = "" } = {}) {
+  return new Promise((resolve, reject) => {
+    try {
+      const doc = new PDFDocument({
+        size: "LETTER",
+        margin: 0,
+        autoFirstPage: true,
+        info: {
+          Title: `Factura ${formatInvoiceNumber(order)} - GATON DO`,
+          Author: "GATON DO"
+        }
+      });
+
+      const chunks = [];
+      doc.on("data", (chunk) => chunks.push(chunk));
+      doc.on("end", () => resolve(Buffer.concat(chunks)));
+      doc.on("error", reject);
+
+      // 1. Header full-bleed
+      doc.rect(0, 0, PAGE_WIDTH, 175).fill(COLORS.tealDark);
+      doc.rect(0, 175, PAGE_WIDTH, 3).fill(COLORS.gold);
+
+      const logoPath = resolveLogoPath();
+      if (logoPath) {
+        doc.image(logoPath, MARGIN_X, 26, { fit: [145, 58], align: "left", valign: "center" });
+      }
+
+      doc
+        .font("Helvetica-Bold")
+        .fontSize(14)
+        .fillColor(COLORS.white)
+        .text("GATON DO", MARGIN_X, 100, {
+          width: 210,
+          characterSpacing: 2.5,
+          lineBreak: false
+        });
+
+      const contactPhone = formatContactPhone(siteSettings?.phone || siteSettings?.whatsapp);
+      doc
+        .font("Helvetica")
+        .fontSize(9.5)
+        .fillColor(COLORS.headerMuted)
+        .text(`Contacto: ${contactPhone}`, MARGIN_X, 124, {
+          width: 215,
+          lineBreak: false
+        });
+
+      // Vertical divider
+      doc
+        .moveTo(267, 26)
+        .lineTo(267, 148)
+        .lineWidth(0.75)
+        .strokeColor(COLORS.tealDivider)
+        .stroke();
+
+      // Right header: FACTURA
+      doc
+        .font("Times-Roman")
+        .fontSize(38)
+        .fillColor(COLORS.white)
+        .text("FACTURA", 290, 26, {
+          width: 280,
+          characterSpacing: 2,
+          lineBreak: false
+        });
+
+      doc
+        .moveTo(290, 78)
+        .lineTo(570, 78)
+        .lineWidth(1)
+        .strokeColor(COLORS.gold)
+        .stroke();
+
+      doc
+        .font("Helvetica-Bold")
+        .fontSize(8)
+        .fillColor(COLORS.headerLabel)
+        .text("N.º DE FACTURA", 290, 94, { width: 150, characterSpacing: 1, lineBreak: false });
+
+      doc
+        .font("Helvetica-Bold")
+        .fontSize(17)
+        .fillColor(COLORS.white)
+        .text(formatInvoiceNumber(order), 290, 109, { width: 160, lineBreak: false });
+
+      doc
+        .font("Helvetica-Bold")
+        .fontSize(8)
+        .fillColor(COLORS.headerLabel)
+        .text("FECHA:", 462, 94, { width: 108, characterSpacing: 1, lineBreak: false });
+
+      doc
+        .font("Helvetica")
+        .fontSize(11)
+        .fillColor(COLORS.white)
+        .text(formatInvoiceDate(order?.createdAt), 462, 113, { width: 108, lineBreak: false });
+
+      doc
+        .moveTo(462, 131)
+        .lineTo(570, 131)
+        .lineWidth(0.6)
+        .strokeColor(COLORS.headerRule)
+        .stroke();
+
+      // 2. DATOS DEL CLIENTE
+      doc.rect(MARGIN_X, 198, 3, 15).fill(COLORS.sage);
+      doc
+        .font("Helvetica-Bold")
+        .fontSize(9.5)
+        .fillColor(COLORS.tealDark)
+        .text("DATOS DEL CLIENTE", MARGIN_X + 12, 200, {
+          width: 300,
+          characterSpacing: 1.2,
+          lineBreak: false
+        });
+
+      const { address, city } = extractCustomerLocation(order);
+      const col1X = MARGIN_X;
+      const col1W = 294;
+      const col2X = 362;
+      const col2W = 208;
+
+      // Row 1
+      doc.font("Helvetica-Bold").fontSize(8.5).fillColor(COLORS.tealDark);
+      doc.text("Nombre:", col1X, 226, { width: col1W, lineBreak: false });
+      doc.text("Teléfono o Celular:", col2X, 226, { width: col2W, lineBreak: false });
+
+      doc.font("Helvetica").fontSize(9.5).fillColor(COLORS.ink);
+      doc.text(String(order?.customerName || ""), col1X, 240, { width: col1W, ellipsis: true, lineBreak: false });
+      doc.text(String(order?.phone || ""), col2X, 240, { width: col2W, ellipsis: true, lineBreak: false });
+
+      doc.moveTo(col1X, 258).lineTo(col1X + col1W, 258).lineWidth(0.75).strokeColor(COLORS.borderLight).stroke();
+      doc.moveTo(col2X, 258).lineTo(col2X + col2W, 258).lineWidth(0.75).strokeColor(COLORS.borderLight).stroke();
+
+      // Row 2
+      doc.font("Helvetica-Bold").fontSize(8.5).fillColor(COLORS.tealDark);
+      doc.text("Dirección:", col1X, 270, { width: col1W, lineBreak: false });
+      doc.text("Ciudad:", col2X, 270, { width: col2W, lineBreak: false });
+
+      doc.font("Helvetica").fontSize(9.5).fillColor(COLORS.ink);
+      doc.text(address, col1X, 284, { width: col1W, ellipsis: true, lineBreak: false });
+      doc.text(city, col2X, 284, { width: col2W, ellipsis: true, lineBreak: false });
+
+      doc.moveTo(col1X, 302).lineTo(col1X + col1W, 302).lineWidth(0.75).strokeColor(COLORS.borderLight).stroke();
+      doc.moveTo(col2X, 302).lineTo(col2X + col2W, 302).lineWidth(0.75).strokeColor(COLORS.borderLight).stroke();
+
+      // 3. Tabla de productos
+      let cursorY = drawTableHeader(doc, 326);
+      const items = Array.isArray(order?.items) ? order.items : [];
+      const minRows = 4;
+      const totalRowsToDraw = Math.max(items.length, minRows);
+
+      for (let i = 0; i < totalRowsToDraw; i += 1) {
+        const item = items[i] || null;
+        if (!item) {
+          const emptyH = 32;
+          if (cursorY + emptyH > 645) break;
+          cursorY += emptyH;
+          doc
+            .moveTo(MARGIN_X, cursorY)
+            .lineTo(MARGIN_X + CONTENT_WIDTH, cursorY)
+            .lineWidth(i === totalRowsToDraw - 1 ? 1 : 0.6)
+            .strokeColor(i === totalRowsToDraw - 1 ? COLORS.sage : COLORS.borderLight)
+            .stroke();
+          continue;
+        }
+
+        const productName = String(item.productName || "Producto");
+        const specs = buildItemSpecifications(item);
+        const qtyText = String(Number(item.quantity || 1));
+        const unitPriceText = formatMoneyAmount(item.unitPrice);
+        const lineTotalText = formatMoneyAmount(item.lineTotal);
+
+        doc.font("Helvetica").fontSize(9);
+        const nameH = doc.heightOfString(productName, { width: 156 });
+        doc.font("Helvetica").fontSize(8.2);
+        const specsH = specs ? doc.heightOfString(specs, { width: 156 }) : 0;
+        const rowH = Math.max(32, Math.ceil(Math.max(nameH, specsH)) + 14);
+
+        if (cursorY + rowH > 645) {
+          doc.addPage({ size: "LETTER", margin: 0 });
+          cursorY = drawTableHeader(doc, 42);
+        }
+
+        doc.font("Helvetica").fontSize(9).fillColor(COLORS.ink);
+        doc.text(qtyText, MARGIN_X + 4, cursorY + 10, { width: 36, align: "center", lineBreak: false });
+        doc.text(productName, MARGIN_X + 44, cursorY + 10, { width: 156, align: "left" });
+
+        if (specs) {
+          doc.font("Helvetica").fontSize(8.2).fillColor(COLORS.ink);
+          doc.text(specs, MARGIN_X + 206, cursorY + 10, { width: 156, align: "left" });
+        }
+
+        doc.font("Helvetica").fontSize(9).fillColor(COLORS.ink);
+        doc.text(unitPriceText, MARGIN_X + 366, cursorY + 10, { width: 78, align: "right", lineBreak: false });
+        doc.text(lineTotalText, MARGIN_X + 448, cursorY + 10, { width: 76, align: "right", lineBreak: false });
+
+        cursorY += rowH;
+        const isLast = i === totalRowsToDraw - 1;
+        doc
+          .moveTo(MARGIN_X, cursorY)
+          .lineTo(MARGIN_X + CONTENT_WIDTH, cursorY)
+          .lineWidth(isLast ? 1 : 0.6)
+          .strokeColor(isLast ? COLORS.sage : COLORS.borderLight)
+          .stroke();
+      }
+
+      // 4. Pago y envío + Totales
+      let bottomBlockY = Math.max(cursorY + 18, 518);
+      if (bottomBlockY + 128 > 654) {
+        doc.addPage({ size: "LETTER", margin: 0 });
+        bottomBlockY = 48;
+      }
+
+      // Left: PAGO Y ENVÍO
+      doc
+        .font("Helvetica-Bold")
+        .fontSize(9)
+        .fillColor(COLORS.tealDark)
+        .text("PAGO Y ENVÍO", MARGIN_X, bottomBlockY, {
+          width: 236,
+          characterSpacing: 1,
+          lineBreak: false
+        });
+
+      const resolvedPayment = String(paymentMethod || order?.paymentMethod || "A coordinar").trim();
+      const resolvedShipping = String(order?.shippingMethod || "A coordinar").trim();
+
+      doc
+        .font("Helvetica-Bold")
+        .fontSize(8)
+        .fillColor(COLORS.tealDark)
+        .text("MÉTODO DE PAGO:", MARGIN_X, bottomBlockY + 22, { width: 236, lineBreak: false });
+      doc
+        .font("Helvetica")
+        .fontSize(9)
+        .fillColor(COLORS.ink)
+        .text(resolvedPayment, MARGIN_X, bottomBlockY + 35, { width: 236, ellipsis: true, lineBreak: false });
+      doc
+        .moveTo(MARGIN_X, bottomBlockY + 51)
+        .lineTo(MARGIN_X + 236, bottomBlockY + 51)
+        .lineWidth(0.75)
+        .strokeColor(COLORS.borderLight)
+        .stroke();
+
+      doc
+        .font("Helvetica-Bold")
+        .fontSize(8)
+        .fillColor(COLORS.tealDark)
+        .text("MÉTODO DE ENVÍO:", MARGIN_X, bottomBlockY + 66, { width: 236, lineBreak: false });
+      doc
+        .font("Helvetica")
+        .fontSize(9)
+        .fillColor(COLORS.ink)
+        .text(resolvedShipping, MARGIN_X, bottomBlockY + 79, { width: 236, ellipsis: true, lineBreak: false });
+      doc
+        .moveTo(MARGIN_X, bottomBlockY + 95)
+        .lineTo(MARGIN_X + 236, bottomBlockY + 95)
+        .lineWidth(0.75)
+        .strokeColor(COLORS.borderLight)
+        .stroke();
+
+      // Right: Totals box
+      const totalsX = 308;
+      const totalsW = 262;
+      doc.rect(totalsX, bottomBlockY, totalsW, 78).fill(COLORS.sageLight);
+
+      const discountVal = Number(order?.discountTotal || 0);
+      const grossSubtotalVal = Number(order?.grossSubtotal || 0) > 0
+        ? Number(order.grossSubtotal)
+        : Number(order?.subtotal || 0) + discountVal;
+      const shippingVal = Number(order?.shippingCost || 0);
+      const totalVal = Number(order?.total || 0);
+
+      const summaryRows = [
+        { label: "SUBTOTAL", value: formatMoneyAmount(grossSubtotalVal) },
+        { label: "DESCUENTO", value: discountVal > 0 ? `-${formatMoneyAmount(discountVal)}` : formatMoneyAmount(0) },
+        { label: "ENVÍO", value: formatMoneyAmount(shippingVal) }
+      ];
+
+      summaryRows.forEach((row, idx) => {
+        const rowY = bottomBlockY + 11 + idx * 23;
+        doc
+          .font("Helvetica-Bold")
+          .fontSize(8.5)
+          .fillColor(COLORS.tealDark)
+          .text(row.label, totalsX + 14, rowY, { width: 110, lineBreak: false });
+
+        doc
+          .font("Helvetica-Bold")
+          .fontSize(8.5)
+          .fillColor(COLORS.tealDark)
+          .text("RD$", totalsX + 130, rowY, { width: 28, lineBreak: false });
+
+        doc
+          .font("Helvetica")
+          .fontSize(9.5)
+          .fillColor(COLORS.tealDark)
+          .text(row.value, totalsX + 160, rowY - 0.5, {
+            width: 88,
+            align: "right",
+            lineBreak: false
+          });
+
+        doc
+          .moveTo(totalsX + 162, rowY + 13)
+          .lineTo(totalsX + 248, rowY + 13)
+          .lineWidth(0.6)
+          .strokeColor(COLORS.sageRule)
+          .stroke();
+      });
+
+      const totalBoxY = bottomBlockY + 78;
+      doc.rect(totalsX, totalBoxY, totalsW, 50).fill(COLORS.tealDark);
+      doc.rect(totalsX, totalBoxY, 3, 50).fill(COLORS.gold);
+
+      doc
+        .font("Helvetica-Bold")
+        .fontSize(11)
+        .fillColor(COLORS.white)
+        .text("TOTAL", totalsX + 14, totalBoxY + 18, {
+          width: 90,
+          characterSpacing: 1,
+          lineBreak: false
+        });
+
+      doc
+        .font("Helvetica-Bold")
+        .fontSize(10.5)
+        .fillColor(COLORS.white)
+        .text("RD$", totalsX + 112, totalBoxY + 18.5, { width: 32, lineBreak: false });
+
+      doc
+        .font("Helvetica-Bold")
+        .fontSize(13)
+        .fillColor(COLORS.white)
+        .text(formatMoneyAmount(totalVal), totalsX + 146, totalBoxY + 16.5, {
+          width: 102,
+          align: "right",
+          lineBreak: false
+        });
+
+      doc
+        .moveTo(totalsX + 146, totalBoxY + 34)
+        .lineTo(totalsX + 248, totalBoxY + 34)
+        .lineWidth(0.75)
+        .strokeColor(COLORS.headerRule)
+        .stroke();
+
+      // 5 & 6. Warranty & Footer
+      drawFooterAndWarranty(doc, siteSettings?.siteUrl || "https://gaton.bsolutions.dev");
+
+      doc.end();
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
+
+module.exports = {
+  buildOrderInvoicePdfBuffer,
+  formatInvoiceNumber,
+  formatInvoiceDate,
+  formatMoneyAmount,
+  extractCustomerLocation,
+  buildItemSpecifications
+};
