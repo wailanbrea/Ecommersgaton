@@ -6,7 +6,7 @@
   <title><%= selectedCategory?.name || (isFragranceSection ? "Fragancias" : "Catálogo") %> | <%= siteSettings?.brandName || "GATON DO" %></title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/css/app.css?v=topbar-bold-1">
+  <link rel="stylesheet" href="/css/app.css?v=badges-hero-1">
   <script src="/js/store-home-filters.js?v=2" defer></script>
 </head>
 <body class="ref10-body ref10-shop-page client-catalog">
@@ -110,9 +110,13 @@
              <% const unavailable = isProductUnavailable && isProductUnavailable(product); %>
              <article class="ref10-product-card"><a href="/product/<%= product.slug %>" class="ref10-product-card-media-link" aria-label="<%= t(product.name) %>">
                <div class="ref10-product-image">
-                 <% if (product.hasCustomization || product.bestSeller || product.isNew || unavailable || sPricing.hasOffer) { %>
+                 <% if (unavailable || product.hasCustomization || product.bestSeller || product.isNew || sPricing.hasOffer) { %>
                    <div class="client-product-labels">
-                     <% if (product.hasCustomization) { %><span class="ref10-product-badge">Personalizable</span><% } %>
+                     <% if (unavailable) { %>
+                       <span class="ref10-product-badge ref10-product-badge--soldout">Agotado</span>
+                     <% } else if (product.hasCustomization) { %>
+                       <span class="ref10-product-badge ref10-product-badge--customizable">Personalizable</span>
+                     <% } %>
                      <% if (product.bestSeller) { %><span class="ref10-product-badge">Más vendido</span><% } %>
                      <% if (product.isNew) { %><span class="ref10-product-badge">Nuevo</span><% } %>
                      <% if (unavailable) { %><span class="ref10-product-badge danger">Agotado</span><% } %>

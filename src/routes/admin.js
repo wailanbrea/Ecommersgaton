@@ -641,6 +641,7 @@ function settingsFormDataFromSettings(settings = {}) {
     heroSubtitle: settings?.heroSubtitle || "",
     heroImageUrl: settings?.heroImageUrl || "",
     heroVideoUrl: settings?.heroVideoUrl || "",
+    heroMediaOverText: Boolean(settings?.heroMediaOverText),
     heroButtonText: settings?.heroButtonText || "Ver la colección",
     heroButtonUrl: settings?.heroButtonUrl || "/shop",
     heroSecondaryButtonText: settings?.heroSecondaryButtonText || "Nuestra esencia",
@@ -713,6 +714,7 @@ function settingsFormDataFromBody(body = {}, req = null) {
     heroSubtitle: body.heroSubtitle || "",
     heroImageUrl: req ? resolveUploadedOrBody(req, "heroImageFile", body.heroImageUrl) : body.heroImageUrl || "",
     heroVideoUrl: req ? resolveUploadedOrBody(req, "heroVideoFile", body.heroVideoUrl) : body.heroVideoUrl || "",
+    heroMediaOverText: toBoolean(body.heroMediaOverText),
     heroButtonText: body.heroButtonText || "Ver la colección",
     heroButtonUrl: body.heroButtonUrl || "/shop",
     heroSecondaryButtonText: body.heroSecondaryButtonText || "Nuestra esencia",
@@ -1613,6 +1615,7 @@ router.post("/settings", requireAdmin, upload.any(), adminCsrf.afterMultipart, o
     siteSettings.heroSubtitle = formData.heroSubtitle;
     siteSettings.heroImageUrl = formData.heroImageUrl;
     siteSettings.heroVideoUrl = formData.heroVideoUrl;
+    siteSettings.heroMediaOverText = formData.heroMediaOverText;
     siteSettings.heroButtonText = formData.heroButtonText;
     siteSettings.heroButtonUrl = formData.heroButtonUrl;
     siteSettings.heroSecondaryButtonText = formData.heroSecondaryButtonText;

@@ -133,6 +133,18 @@
                       <% if (product.outOfStock) { %>
                         <span class="inline-flex rounded-full bg-orange-100 text-orange-700 px-3 py-1 text-xs font-medium w-fit">Agotado</span>
                       <% } %>
+
+                      <% if (product.featured) { %>
+                        <span class="inline-flex rounded-full bg-amber-100 text-amber-800 px-3 py-1 text-xs font-medium w-fit">Destacado</span>
+                      <% } %>
+
+                      <% if (product.bestSeller) { %>
+                        <span class="inline-flex rounded-full bg-purple-100 text-purple-800 px-3 py-1 text-xs font-medium w-fit">Más vendido</span>
+                      <% } %>
+
+                      <% if (product.isNew) { %>
+                        <span class="inline-flex rounded-full bg-sky-100 text-sky-800 px-3 py-1 text-xs font-medium w-fit">Nuevo</span>
+                      <% } %>
                     </div>
                   </td>
 

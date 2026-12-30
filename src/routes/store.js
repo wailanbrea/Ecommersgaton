@@ -179,6 +179,7 @@ async function createOrderAndDecrementStock(orderData, cart, checkoutKey = null)
         lineTotalMinor: expectedLineTotalMinor
       });
       if (product.hasVariants && Array.isArray(product.variants) && product.variants.length) {
+        if (product.outOfStock) throw new Error("El inventario cambió. Revisa las cantidades en el carrito.");
         const variantIndex = findVariantIndex(product, item);
         if (variantIndex < 0) throw new Error("Una variante del carrito ya no existe.");
         const variant = product.variants[variantIndex];
@@ -336,11 +337,12 @@ function isVariantUnavailable(variant = {}) {
 }
 
 function isProductUnavailable(product = {}) {
+  if (Boolean(product.outOfStock)) return true;
   if (product.hasVariants && Array.isArray(product.variants) && product.variants.length) {
     return product.variants.every(isVariantUnavailable);
   }
 
-  return Boolean(product.outOfStock) || getProductStock(product) <= 0;
+  return getProductStock(product) <= 0;
 }
 
 function getAvailableStock(product = {}, variant = null) {
@@ -495,7 +497,11 @@ router.get("/", async (req, res) => {
   }
 
   const homePriorityScore = (p) => (p.isNew ? 4 : 0) + (p.featured ? 2 : 0) + (p.bestSeller ? 1 : 0);
-  const sortHomePriority = (list) => [...list].sort((a, b) => (homePriorityScore(b) - homePriorityScore(a)) || (new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()));
+  const sortHomePriority = (list) => [...list].sort((a, b) =>
+    (Number(isProductUnavailable(a)) - Number(isProductUnavailable(b)))
+    || (homePriorityScore(b) - homePriorityScore(a))
+    || (new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
+  );
   const fragranceProducts = sortHomePriority(allActiveProducts.filter(isFragranceProduct)).slice(0, 8);
   const nonFragranceProducts = sortHomePriority(allActiveProducts.filter((p) => !isFragranceProduct(p)));
   const featuredJewelry = nonFragranceProducts.filter((p) => p.featured).slice(0, 8);
@@ -541,7 +547,8 @@ router.get("/", async (req, res) => {
     jewelryProducts,
     fragranceProducts,
     reviews,
-    reviewProductMap
+    reviewProductMap,
+    isProductUnavailable
   });
 });
 
@@ -671,13 +678,13 @@ router.get("/shop", async (req, res) => {
 
   if (currentSort === "name") {
     const collator = new Intl.Collator("es-DO");
-    products.sort((a, b) => collator.compare(a.name, b.name));
+    products.sort((a, b) => (Number(isProductUnavailable(a)) - Number(isProductUnavailable(b))) || collator.compare(a.name, b.name));
   } else if (currentSort) {
     const direction = currentSort === "price-asc" ? 1 : -1;
     const prices = new Map(products.map((product) => [product, resolveProductDisplayPricing(product).salePrice]));
-    products.sort((a, b) => direction * (prices.get(a) - prices.get(b)));
+    products.sort((a, b) => (Number(isProductUnavailable(a)) - Number(isProductUnavailable(b))) || (direction * (prices.get(a) - prices.get(b))));
   } else {
-    products.sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
+    products.sort((a, b) => (Number(isProductUnavailable(a)) - Number(isProductUnavailable(b))) || (Number(Boolean(b.featured)) - Number(Boolean(a.featured))));
   }
 
   const publicCategories = categories.filter((c) => !isGenderCategory(c));

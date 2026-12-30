@@ -213,6 +213,14 @@
           </div>
 
           <div class="set-field set-full">
+            <label class="inline-flex items-center gap-2 text-sm font-medium text-stone-800 cursor-pointer">
+              <input type="checkbox" name="heroMediaOverText" value="1" <%= formData.heroMediaOverText ? "checked" : "" %>>
+              <span>Mostrar foto, GIF o video encima del texto (dejar solo los botones)</span>
+            </label>
+            <small class="text-xs text-stone-500">Por defecto (desmarcada), el medio va al fondo con el título y subtítulo visibles. Al activarla, oculta el texto principal y deja únicamente los botones sobre la portada.</small>
+          </div>
+
+          <div class="set-field set-full">
             <label>Título principal</label>
             <input type="text" name="heroTitle" value="<%= formData.heroTitle || '' %>" placeholder="Joyas con intención">
           </div>

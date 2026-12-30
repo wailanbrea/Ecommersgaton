@@ -12,4 +12,8 @@ test("la configuración conserva sus secciones desplegables dentro del formulari
   assert.match(source, /openSettingsSection\(location\.hash\)/);
   assert.match(source, /addEventListener\('invalid'/);
   assert.equal((source.match(/<\/details>/g) || []).length, 9);
+  assert.match(source, /name="heroMediaOverText"/);
+
+  const homeSource = fs.readFileSync("views/store/home.ejs", "utf8");
+  assert.match(homeSource, /ref10-hero--media-only/);
 });
