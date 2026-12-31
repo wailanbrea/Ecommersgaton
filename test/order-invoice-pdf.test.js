@@ -32,7 +32,7 @@ test("buildItemSpecifications combina variante y personalizacion", () => {
       { label: "Reverso", value: "27/12/2026" }
     ]
   });
-  assert.equal(specs, "Dorado · Acero Inoxidable · 45cm | Frente: Sandy · Reverso: 27/12/2026");
+  assert.equal(specs, "Dorado · Acero Inoxidable · 45cm · Grabado frontal: Sandy · Grabado reverso: 27/12/2026");
 });
 
 test("buildOrderInvoicePdfBuffer genera PDF valido con estructura oficial GATON DO", async () => {

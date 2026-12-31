@@ -38,8 +38,8 @@ const DEFAULT_INVOICE_CONFIG = Object.freeze({
 });
 
 const LOGO_CANDIDATES = [
-  path.join(__dirname, "../../public/images/logo-gatondo-white.png"),
   path.join(__dirname, "../../public/images/logo-gatondo-wordmark-white.png"),
+  path.join(__dirname, "../../public/images/logo-gatondo-white.png"),
   path.join(__dirname, "../../public/images/logo-gatondo-white-horizontal.png")
 ];
 
@@ -193,33 +193,101 @@ function extractCustomerLocation(order) {
   return { address, city };
 }
 
+function formatSpecLabel(rawLabel) {
+  const clean = String(rawLabel || "").trim();
+  if (!clean) return "";
+  const lower = clean.toLowerCase();
+  if (lower === "frente" || lower === "frontal") return "Grabado frontal";
+  if (lower === "reverso" || lower === "atras" || lower === "atrás" || lower === "posterior") return "Grabado reverso";
+  return clean;
+}
+
+function normalizeSpecSegments(rawSpecs) {
+  return String(rawSpecs || "")
+    .split(/\s*(?:\||·)\s*/)
+    .map((seg) => seg.trim())
+    .filter(Boolean)
+    .map((seg) => {
+      const colonIdx = seg.indexOf(":");
+      if (colonIdx > 0) {
+        const label = formatSpecLabel(seg.slice(0, colonIdx));
+        const val = seg.slice(colonIdx + 1).trim();
+        return val ? `${label}: ${val}` : label;
+      }
+      return seg;
+    });
+}
+
+function formatItemProductTitle(item) {
+  const name = String(item?.productName || "Producto").trim();
+  const variant = String(item?.variantLabel || item?.variantOptionValue || "").trim();
+  if (!variant) return name;
+  const shortVariant = variant.split(/\s*[·|]\s*/)[0].trim();
+  if (
+    shortVariant &&
+    !name.toLowerCase().includes(shortVariant.toLowerCase()) &&
+    !String(item?.invoiceSpecs || "").toLowerCase().includes(shortVariant.toLowerCase())
+  ) {
+    return `${name} (${shortVariant})`;
+  }
+  return name;
+}
+
 function buildItemSpecifications(item) {
   const explicitSpecs = String(item?.invoiceSpecs || "").trim();
   if (explicitSpecs) {
-    return explicitSpecs;
+    return normalizeSpecSegments(explicitSpecs).join(" · ");
   }
-  const parts = [];
+  const segments = [];
   const variant = String(item?.variantOptionValue || item?.variantLabel || "").trim();
   if (variant) {
-    parts.push(variant);
+    segments.push(...normalizeSpecSegments(variant));
   }
   const custom = String(item?.customizationSummary || "").trim();
   if (custom) {
-    parts.push(custom);
+    segments.push(...normalizeSpecSegments(custom));
   } else if (Array.isArray(item?.engravingFields) && item.engravingFields.length > 0) {
-    const fieldTexts = item.engravingFields
-      .map((f) => {
-        const val = String(f?.value || "").trim();
-        if (!val) return "";
-        const label = String(f?.label || f?.key || "").trim();
-        return label ? `${label}: ${val}` : val;
-      })
-      .filter(Boolean);
-    if (fieldTexts.length > 0) {
-      parts.push(fieldTexts.join(" · "));
+    for (const f of item.engravingFields) {
+      const val = String(f?.value || "").trim();
+      if (!val) continue;
+      const label = formatSpecLabel(f?.label || f?.key || "");
+      segments.push(label ? `${label}: ${val}` : val);
     }
   }
-  return parts.join(" | ");
+  return segments.join(" · ");
+}
+
+function drawFormattedSpecs(doc, specsText, x, y, width) {
+  const segments = normalizeSpecSegments(specsText);
+  if (!segments.length) return;
+
+  const tokens = [];
+  segments.forEach((seg, idx) => {
+    const colonIdx = seg.indexOf(":");
+    if (colonIdx > 0) {
+      tokens.push({ text: seg.slice(0, colonIdx + 1), bold: true });
+      tokens.push({ text: seg.slice(colonIdx + 1), bold: false });
+    } else {
+      tokens.push({ text: seg, bold: false });
+    }
+    if (idx < segments.length - 1) {
+      tokens.push({ text: " · ", bold: false });
+    }
+  });
+
+  tokens.forEach((tok, idx) => {
+    const isFirst = idx === 0;
+    const isLast = idx === tokens.length - 1;
+    doc
+      .font(tok.bold ? "Helvetica-Bold" : "Helvetica")
+      .fontSize(8.2)
+      .fillColor(COLORS.ink);
+    if (isFirst) {
+      doc.text(tok.text, x, y, { width, align: "left", continued: !isLast });
+    } else {
+      doc.text(tok.text, { width, align: "left", continued: !isLast });
+    }
+  });
 }
 
 function buildSampleInvoiceOrder() {
@@ -231,20 +299,20 @@ function buildSampleInvoiceOrder() {
     customerAddress: "Av. Independencia Km 11, Distrito Nacional",
     customerCity: "Santo Domingo",
     shippingMethod: "Envíos - Santo Domingo",
-    paymentMethod: "Transferencia Bancaria",
+    paymentMethod: "Pago contra entrega",
     createdAt: new Date().toISOString(),
-    grossSubtotal: 1980,
-    discountTotal: 198,
-    subtotal: 1782,
-    shippingCost: 250,
-    total: 2032,
+    grossSubtotal: 990,
+    discountTotal: 0,
+    subtotal: 990,
+    shippingCost: 0,
+    total: 990,
     items: [
       {
         productName: "Collar Mi Tesoro",
-        quantity: 2,
+        variantLabel: "Gato",
+        quantity: 1,
         unitPrice: 990,
-        lineTotal: 1980,
-        variantOptionValue: "Acero Inoxidable · Dorado · 45 cm",
+        lineTotal: 990,
         customizationSummary: "Frente: Sandy | Tipografía: Courier Prime"
       }
     ]
@@ -253,36 +321,35 @@ function buildSampleInvoiceOrder() {
 
 function drawTableHeader(doc, y) {
   doc.rect(MARGIN_X, y, CONTENT_WIDTH, 2.5).fill(COLORS.sage);
-  doc.rect(MARGIN_X, y + 2.5, CONTENT_WIDTH, 33.5).fill(COLORS.sageLight);
+  doc.rect(MARGIN_X, y + 2.5, CONTENT_WIDTH, 31.5).fill(COLORS.sageLight);
 
   doc
     .font("Helvetica-Bold")
     .fontSize(8)
     .fillColor(COLORS.tealDark);
 
-  doc.text("CANT.", MARGIN_X + 4, y + 14, { width: 36, align: "center", lineBreak: false });
-  doc.text("PRODUCTO", MARGIN_X + 44, y + 14, { width: 156, align: "left", lineBreak: false });
-  doc.text("ESPECIFICACIONES", MARGIN_X + 206, y + 8.5, { width: 156, align: "left", lineBreak: false });
-  doc.text("PRECIO UNIT.", MARGIN_X + 366, y + 8.5, { width: 78, align: "right", lineBreak: false });
-  doc.text("IMPORTE", MARGIN_X + 448, y + 8.5, { width: 76, align: "right", lineBreak: false });
+  doc.text("CANT.", MARGIN_X + 4, y + 13, { width: 34, align: "center", lineBreak: false });
+  doc.text("PRODUCTO", MARGIN_X + 42, y + 13, { width: 136, align: "left", lineBreak: false });
+  doc.text("ESPECIFICACIONES", MARGIN_X + 182, y + 13, { width: 212, align: "left", lineBreak: false });
+  doc.text("PRECIO UNIT.", MARGIN_X + 398, y + 7, { width: 62, align: "right", lineBreak: false });
+  doc.text("IMPORTE", MARGIN_X + 464, y + 7, { width: 60, align: "right", lineBreak: false });
 
   doc
     .font("Helvetica")
     .fontSize(7)
     .fillColor(COLORS.subtext);
 
-  doc.text("Material · Color · Tamaño", MARGIN_X + 206, y + 21, { width: 156, align: "left", lineBreak: false });
-  doc.text("RD$", MARGIN_X + 366, y + 21, { width: 78, align: "right", lineBreak: false });
-  doc.text("RD$", MARGIN_X + 448, y + 21, { width: 76, align: "right", lineBreak: false });
+  doc.text("RD$", MARGIN_X + 398, y + 19, { width: 62, align: "right", lineBreak: false });
+  doc.text("RD$", MARGIN_X + 464, y + 19, { width: 60, align: "right", lineBreak: false });
 
   doc
-    .moveTo(MARGIN_X, y + 36)
-    .lineTo(MARGIN_X + CONTENT_WIDTH, y + 36)
+    .moveTo(MARGIN_X, y + 34)
+    .lineTo(MARGIN_X + CONTENT_WIDTH, y + 34)
     .lineWidth(1)
     .strokeColor(COLORS.tealDark)
     .stroke();
 
-  return y + 36;
+  return y + 34;
 }
 
 function drawFooterAndWarranty(doc, invoiceCfg) {
@@ -369,20 +436,20 @@ function buildOrderInvoicePdfBuffer(order, { siteSettings = {}, paymentMethod = 
       doc.on("end", () => resolve(Buffer.concat(chunks)));
       doc.on("error", reject);
 
-      // 1. Header full-bleed
-      doc.rect(0, 0, PAGE_WIDTH, 175).fill(COLORS.tealDark);
-      doc.rect(0, 175, PAGE_WIDTH, 3).fill(COLORS.gold);
+      // 1. Header full-bleed (compacto)
+      doc.rect(0, 0, PAGE_WIDTH, 146).fill(COLORS.tealDark);
+      doc.rect(0, 146, PAGE_WIDTH, 3).fill(COLORS.gold);
 
       const logoPath = resolveLogoPath();
       if (logoPath) {
-        doc.image(logoPath, MARGIN_X, 26, { fit: [145, 58], align: "left", valign: "center" });
+        doc.image(logoPath, MARGIN_X, 20, { fit: [155, 48], align: "left", valign: "center" });
       }
 
       doc
         .font("Helvetica-Bold")
         .fontSize(14)
         .fillColor(COLORS.white)
-        .text(invoiceCfg.brandTitle, MARGIN_X, 100, {
+        .text(invoiceCfg.brandTitle, MARGIN_X, 84, {
           width: 215,
           characterSpacing: 2.5,
           lineBreak: false
@@ -392,15 +459,15 @@ function buildOrderInvoicePdfBuffer(order, { siteSettings = {}, paymentMethod = 
         .font("Helvetica")
         .fontSize(9.5)
         .fillColor(COLORS.headerMuted)
-        .text(`Contacto: ${invoiceCfg.contactPhone}`, MARGIN_X, 124, {
+        .text(`Contacto: ${invoiceCfg.contactPhone}`, MARGIN_X, 108, {
           width: 220,
           lineBreak: false
         });
 
       // Vertical divider
       doc
-        .moveTo(267, 26)
-        .lineTo(267, 148)
+        .moveTo(267, 18)
+        .lineTo(267, 126)
         .lineWidth(0.75)
         .strokeColor(COLORS.tealDivider)
         .stroke();
@@ -410,15 +477,15 @@ function buildOrderInvoicePdfBuffer(order, { siteSettings = {}, paymentMethod = 
         .font("Times-Roman")
         .fontSize(38)
         .fillColor(COLORS.white)
-        .text("FACTURA", 290, 26, {
+        .text("FACTURA", 290, 18, {
           width: 280,
           characterSpacing: 2,
           lineBreak: false
         });
 
       doc
-        .moveTo(290, 78)
-        .lineTo(570, 78)
+        .moveTo(290, 68)
+        .lineTo(570, 68)
         .lineWidth(1)
         .strokeColor(COLORS.gold)
         .stroke();
@@ -427,40 +494,40 @@ function buildOrderInvoicePdfBuffer(order, { siteSettings = {}, paymentMethod = 
         .font("Helvetica-Bold")
         .fontSize(8)
         .fillColor(COLORS.headerLabel)
-        .text("N.º DE FACTURA", 290, 94, { width: 150, characterSpacing: 1, lineBreak: false });
+        .text("N.º DE FACTURA", 290, 84, { width: 150, characterSpacing: 1, lineBreak: false });
 
       doc
         .font("Helvetica-Bold")
         .fontSize(17)
         .fillColor(COLORS.white)
-        .text(formatInvoiceNumber(order), 290, 109, { width: 160, lineBreak: false });
+        .text(formatInvoiceNumber(order), 290, 99, { width: 160, lineBreak: false });
 
       doc
         .font("Helvetica-Bold")
         .fontSize(8)
         .fillColor(COLORS.headerLabel)
-        .text("FECHA:", 462, 94, { width: 108, characterSpacing: 1, lineBreak: false });
+        .text("FECHA:", 462, 84, { width: 108, characterSpacing: 1, lineBreak: false });
 
       doc
         .font("Helvetica")
         .fontSize(11)
         .fillColor(COLORS.white)
-        .text(formatInvoiceDate(order?.invoiceDate || order?.createdAt), 462, 113, { width: 108, lineBreak: false });
+        .text(formatInvoiceDate(order?.invoiceDate || order?.createdAt), 462, 103, { width: 108, lineBreak: false });
 
       doc
-        .moveTo(462, 131)
-        .lineTo(570, 131)
+        .moveTo(462, 121)
+        .lineTo(570, 121)
         .lineWidth(0.6)
         .strokeColor(COLORS.headerRule)
         .stroke();
 
-      // 2. DATOS DEL CLIENTE
-      doc.rect(MARGIN_X, 198, 3, 15).fill(COLORS.sage);
+      // 2. DATOS DEL CLIENTE (inline compacto)
+      doc.rect(MARGIN_X, 164, 3, 15).fill(COLORS.sage);
       doc
         .font("Helvetica-Bold")
         .fontSize(9.5)
         .fillColor(COLORS.tealDark)
-        .text("DATOS DEL CLIENTE", MARGIN_X + 12, 200, {
+        .text("DATOS DEL CLIENTE", MARGIN_X + 12, 166, {
           width: 300,
           characterSpacing: 1.2,
           lineBreak: false
@@ -474,38 +541,38 @@ function buildOrderInvoicePdfBuffer(order, { siteSettings = {}, paymentMethod = 
 
       // Row 1
       doc.font("Helvetica-Bold").fontSize(8.5).fillColor(COLORS.tealDark);
-      doc.text("Nombre:", col1X, 226, { width: col1W, lineBreak: false });
-      doc.text("Teléfono o Celular:", col2X, 226, { width: col2W, lineBreak: false });
+      doc.text("Nombre:", col1X, 190, { width: 52, lineBreak: false });
+      doc.text("Teléfono o Celular:", col2X, 190, { width: 84, lineBreak: false });
 
       doc.font("Helvetica").fontSize(9.5).fillColor(COLORS.ink);
-      doc.text(String(order?.customerName || ""), col1X, 240, { width: col1W, ellipsis: true, lineBreak: false });
-      doc.text(String(order?.phone || ""), col2X, 240, { width: col2W, ellipsis: true, lineBreak: false });
+      doc.text(String(order?.customerName || ""), col1X + 54, 189.5, { width: col1W - 54, ellipsis: true, lineBreak: false });
+      doc.text(String(order?.phone || ""), col2X + 86, 189.5, { width: col2W - 86, ellipsis: true, lineBreak: false });
 
-      doc.moveTo(col1X, 258).lineTo(col1X + col1W, 258).lineWidth(0.75).strokeColor(COLORS.borderLight).stroke();
-      doc.moveTo(col2X, 258).lineTo(col2X + col2W, 258).lineWidth(0.75).strokeColor(COLORS.borderLight).stroke();
+      doc.moveTo(col1X, 206).lineTo(col1X + col1W, 206).lineWidth(0.75).strokeColor(COLORS.borderLight).stroke();
+      doc.moveTo(col2X, 206).lineTo(col2X + col2W, 206).lineWidth(0.75).strokeColor(COLORS.borderLight).stroke();
 
       // Row 2
       doc.font("Helvetica-Bold").fontSize(8.5).fillColor(COLORS.tealDark);
-      doc.text("Dirección:", col1X, 270, { width: col1W, lineBreak: false });
-      doc.text("Ciudad:", col2X, 270, { width: col2W, lineBreak: false });
+      doc.text("Dirección:", col1X, 216, { width: 52, lineBreak: false });
+      doc.text("Ciudad:", col2X, 216, { width: 84, lineBreak: false });
 
       doc.font("Helvetica").fontSize(9.5).fillColor(COLORS.ink);
-      doc.text(address, col1X, 284, { width: col1W, ellipsis: true, lineBreak: false });
-      doc.text(city, col2X, 284, { width: col2W, ellipsis: true, lineBreak: false });
+      doc.text(address, col1X + 54, 215.5, { width: col1W - 54, ellipsis: true, lineBreak: false });
+      doc.text(city, col2X + 86, 215.5, { width: col2W - 86, ellipsis: true, lineBreak: false });
 
-      doc.moveTo(col1X, 302).lineTo(col1X + col1W, 302).lineWidth(0.75).strokeColor(COLORS.borderLight).stroke();
-      doc.moveTo(col2X, 302).lineTo(col2X + col2W, 302).lineWidth(0.75).strokeColor(COLORS.borderLight).stroke();
+      doc.moveTo(col1X, 232).lineTo(col1X + col1W, 232).lineWidth(0.75).strokeColor(COLORS.borderLight).stroke();
+      doc.moveTo(col2X, 232).lineTo(col2X + col2W, 232).lineWidth(0.75).strokeColor(COLORS.borderLight).stroke();
 
       // 3. Tabla de productos
-      let cursorY = drawTableHeader(doc, 326);
+      let cursorY = drawTableHeader(doc, 250);
       const items = Array.isArray(order?.items) ? order.items : [];
-      const minRows = 4;
+      const minRows = 5;
       const totalRowsToDraw = Math.max(items.length, minRows);
 
       for (let i = 0; i < totalRowsToDraw; i += 1) {
         const item = items[i] || null;
         if (!item) {
-          const emptyH = 32;
+          const emptyH = 42;
           if (cursorY + emptyH > 645) break;
           cursorY += emptyH;
           doc
@@ -517,17 +584,17 @@ function buildOrderInvoicePdfBuffer(order, { siteSettings = {}, paymentMethod = 
           continue;
         }
 
-        const productName = String(item.productName || "Producto");
+        const productName = formatItemProductTitle(item);
         const specs = buildItemSpecifications(item);
         const qtyText = String(Number(item.quantity || 1));
         const unitPriceText = formatMoneyAmount(item.unitPrice);
         const lineTotalText = formatMoneyAmount(item.lineTotal);
 
         doc.font("Helvetica").fontSize(9);
-        const nameH = doc.heightOfString(productName, { width: 156 });
+        const nameH = doc.heightOfString(productName, { width: 136 });
         doc.font("Helvetica").fontSize(8.2);
-        const specsH = specs ? doc.heightOfString(specs, { width: 156 }) : 0;
-        const rowH = Math.max(32, Math.ceil(Math.max(nameH, specsH)) + 14);
+        const specsH = specs ? doc.heightOfString(specs, { width: 212 }) : 0;
+        const rowH = Math.max(42, Math.ceil(Math.max(nameH, specsH)) + 20);
 
         if (cursorY + rowH > 645) {
           doc.addPage({ size: "LETTER", margin: 0 });
@@ -535,17 +602,16 @@ function buildOrderInvoicePdfBuffer(order, { siteSettings = {}, paymentMethod = 
         }
 
         doc.font("Helvetica").fontSize(9).fillColor(COLORS.ink);
-        doc.text(qtyText, MARGIN_X + 4, cursorY + 10, { width: 36, align: "center", lineBreak: false });
-        doc.text(productName, MARGIN_X + 44, cursorY + 10, { width: 156, align: "left" });
+        doc.text(qtyText, MARGIN_X + 4, cursorY + 14, { width: 34, align: "center", lineBreak: false });
+        doc.text(productName, MARGIN_X + 42, cursorY + 14, { width: 136, align: "left" });
 
         if (specs) {
-          doc.font("Helvetica").fontSize(8.2).fillColor(COLORS.ink);
-          doc.text(specs, MARGIN_X + 206, cursorY + 10, { width: 156, align: "left" });
+          drawFormattedSpecs(doc, specs, MARGIN_X + 182, cursorY + 14, 212);
         }
 
         doc.font("Helvetica").fontSize(9).fillColor(COLORS.ink);
-        doc.text(unitPriceText, MARGIN_X + 366, cursorY + 10, { width: 78, align: "right", lineBreak: false });
-        doc.text(lineTotalText, MARGIN_X + 448, cursorY + 10, { width: 76, align: "right", lineBreak: false });
+        doc.text(unitPriceText, MARGIN_X + 398, cursorY + 14, { width: 62, align: "right", lineBreak: false });
+        doc.text(lineTotalText, MARGIN_X + 464, cursorY + 14, { width: 60, align: "right", lineBreak: false });
 
         cursorY += rowH;
         const isLast = i === totalRowsToDraw - 1;
@@ -558,7 +624,7 @@ function buildOrderInvoicePdfBuffer(order, { siteSettings = {}, paymentMethod = 
       }
 
       // 4. Pago y envío + Totales
-      let bottomBlockY = Math.max(cursorY + 18, 518);
+      let bottomBlockY = Math.max(cursorY + 24, 518);
       if (bottomBlockY + 128 > 654) {
         doc.addPage({ size: "LETTER", margin: 0 });
         bottomBlockY = 48;
