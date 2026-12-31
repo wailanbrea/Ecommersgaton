@@ -11457,6 +11457,13 @@ html[data-theme="dark"] .client-reviews-empty {
   border-radius: 999px !important;
   font-weight: 700 !important;
 }
+.ref10-body .client-product-labels .ref10-product-badge:not(.danger):not(.ref10-product-badge--customizable):not(.ref10-product-badge--soldout),
+.client-home .ref10-fragrances .ref10-product-badge.gold {
+  background: #4b6639 !important;
+  color: #ffffff !important;
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+}
 
 /* Hero con media encima del texto (deja solo los botones abajo) */
 .ref10-hero.ref10-hero--media-only {
