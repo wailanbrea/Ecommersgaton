@@ -19,8 +19,10 @@ const {
   buildSampleInvoiceOrder,
   extractCustomerLocation,
   buildItemSpecifications,
-  formatInvoiceDate
+  formatInvoiceDate,
+  formatPaymentMethodLabel
 } = require("../services/orderInvoicePdf");
+const { resolveEffectivePricing } = require("../utils/pricing");
 const { requireAdmin, redirectIfLoggedIn } = require("../middlewares/auth");
 const { attachAdminAccess } = require("../middlewares/adminAuthorization");
 const adminCsrf = require("../middlewares/adminCsrf");
@@ -1544,10 +1546,10 @@ router.get("/invoices", requireAdmin, async (req, res) => {
       ...order,
       invoiceNumber: formatInvoiceNumber(order),
       invoiceDateFormatted: formatInvoiceDate(order.invoiceDate || order.createdAt),
-      resolvedPaymentMethod:
-        String(order.paymentMethod || "").trim() ||
-        paymentByOrder[String(order._id)] ||
-        invoiceConfig.defaultPaymentMethod,
+      resolvedPaymentMethod: formatPaymentMethodLabel(
+        String(order.paymentMethod || "").trim() || paymentByOrder[String(order._id)] || "",
+        invoiceConfig.defaultPaymentMethod
+      ),
       resolvedAddress: loc.address,
       resolvedCity: loc.city
     };
@@ -1614,13 +1616,64 @@ router.get("/invoices/preview-sample.pdf", requireAdmin, async (_req, res) => {
   }
 });
 
+function buildInvoiceInventoryOptions(products = []) {
+  const options = [];
+  for (const product of products || []) {
+    if (!product || product.isActive === false) continue;
+    const productId = String(product._id || "");
+    const productName = String(product.name || "").trim();
+    if (!productName) continue;
+    const baseCompare = Number(product.compareAtPrice || 0);
+
+    if (product.hasVariants && Array.isArray(product.variants) && product.variants.length) {
+      product.variants.forEach((v, vIdx) => {
+        const stock = Number(v?.stock || 0);
+        if (!v || v.outOfStock || stock <= 0) return;
+        const vPrice = Number(v.price ?? product.basePrice ?? 0);
+        const vCompare = Number(v.compareAtPrice || 0) > 0 ? Number(v.compareAtPrice) : baseCompare;
+        const resolved = resolveEffectivePricing(vPrice, vCompare);
+        const specs = [v.label, v.optionValue].filter(Boolean).join(" · ") || String(v.sku || "").trim();
+        const priceLabel = resolved.salePrice.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        options.push({
+          key: `${productId}::${vIdx}`,
+          productId,
+          productName,
+          specs,
+          unitPrice: resolved.salePrice,
+          stock,
+          label: `${productName}${specs ? " — " + specs : ""} (Stock: ${stock}) · RD$ ${priceLabel}`
+        });
+      });
+    } else {
+      const stock = Number(product.stock || 0);
+      if (product.outOfStock || stock <= 0) continue;
+      const resolved = resolveEffectivePricing(product.basePrice, baseCompare);
+      const priceLabel = resolved.salePrice.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      options.push({
+        key: `${productId}::base`,
+        productId,
+        productName,
+        specs: "",
+        unitPrice: resolved.salePrice,
+        stock,
+        label: `${productName} (Stock: ${stock}) · RD$ ${priceLabel}`
+      });
+    }
+  }
+  return options;
+}
+
 router.get("/invoices/:id/edit", requireAdmin, async (req, res) => {
   const order = await Order.findById(req.params.id).lean();
   if (!order) {
     return res.status(404).send("Factura / pedido no encontrado.");
   }
-  const siteSettings = await SiteSettings.findOne().lean();
+  const [siteSettings, activeProducts] = await Promise.all([
+    SiteSettings.findOne().lean(),
+    Product.find({ isActive: true }).sort({ name: 1 }).lean()
+  ]);
   const invoiceConfig = normalizeInvoiceConfig(siteSettings || {});
+  const inventoryOptions = buildInvoiceInventoryOptions(activeProducts);
 
   let latestPayment = "";
   try {
@@ -1651,7 +1704,10 @@ router.get("/invoices/:id/edit", requireAdmin, async (req, res) => {
     phone: String(order.phone || ""),
     customerAddress: loc.address,
     customerCity: loc.city,
-    paymentMethod: String(order.paymentMethod || "").trim() || latestPayment || invoiceConfig.defaultPaymentMethod,
+    paymentMethod: formatPaymentMethodLabel(
+      String(order.paymentMethod || "").trim() || latestPayment || "",
+      invoiceConfig.defaultPaymentMethod
+    ),
     shippingMethod: String(order.shippingMethod || ""),
     shippingCost: roundInvoiceMoney(order.shippingCost),
     discountTotal: roundInvoiceMoney(order.discountTotal),
@@ -1661,6 +1717,7 @@ router.get("/invoices/:id/edit", requireAdmin, async (req, res) => {
   return res.render("admin/invoices/edit", {
     order,
     invoiceForm,
+    inventoryOptions,
     saved: req.query.saved === "1"
   });
 });
@@ -1684,33 +1741,58 @@ router.post("/invoices/:id/edit", requireAdmin, async (req, res) => {
     if (order.customerAddress && !String(order.notes || "").trim()) {
       order.notes = order.customerAddress;
     }
-    order.paymentMethod = String(req.body.paymentMethod || "").trim().slice(0, 80);
+
+    const rawPaymentSelect = String(req.body.paymentMethodSelect || "").trim();
+    const rawPaymentCustom = String(req.body.paymentMethodCustom || "").trim();
+    const rawPaymentLegacy = String(req.body.paymentMethod || "").trim();
+    const chosenPayment = rawPaymentSelect === "__custom__"
+      ? rawPaymentCustom
+      : (rawPaymentSelect || rawPaymentLegacy);
+    order.paymentMethod = formatPaymentMethodLabel(chosenPayment, "A coordinar").slice(0, 80);
+
     order.shippingMethod = String(req.body.shippingMethod || "").trim().slice(0, 120) || order.shippingMethod;
 
     const shippingCost = roundInvoiceMoney(req.body.shippingCost);
     let discountTotal = roundInvoiceMoney(req.body.discountTotal);
 
-    const names = Array.isArray(req.body.itemName) ? req.body.itemName : (req.body.itemName !== undefined ? [req.body.itemName] : []);
-    const specsList = Array.isArray(req.body.itemSpecs) ? req.body.itemSpecs : (req.body.itemSpecs !== undefined ? [req.body.itemSpecs] : []);
-    const qtys = Array.isArray(req.body.itemQty) ? req.body.itemQty : (req.body.itemQty !== undefined ? [req.body.itemQty] : []);
-    const unitPrices = Array.isArray(req.body.itemUnitPrice) ? req.body.itemUnitPrice : (req.body.itemUnitPrice !== undefined ? [req.body.itemUnitPrice] : []);
+    const toArr = (v) => (Array.isArray(v) ? v : (v !== undefined ? [v] : []));
+    const sourceIdxs = toArr(req.body.itemSourceIdx);
+    const productIds = toArr(req.body.itemProductId);
+    const names = toArr(req.body.itemName);
+    const specsList = toArr(req.body.itemSpecs);
+    const qtys = toArr(req.body.itemQty);
+    const unitPrices = toArr(req.body.itemUnitPrice);
 
     const currentItems = Array.isArray(order.items) ? order.items : [];
-    const updatedItems = currentItems.map((item, idx) => {
-      const nextName = String(names[idx] ?? item.productName ?? "Producto").trim().slice(0, 160) || "Producto";
+    const updatedItems = [];
+
+    for (let idx = 0; idx < names.length; idx += 1) {
+      const nextName = String(names[idx] ?? "").trim().slice(0, 160);
+      if (!nextName) continue;
+      const rawSrc = String(sourceIdxs[idx] ?? "").trim();
+      const srcIdx = rawSrc !== "" && /^\d+$/.test(rawSrc) ? Number(rawSrc) : -1;
+      const baseItem = srcIdx >= 0 && currentItems[srcIdx] ? currentItems[srcIdx] : {};
       const nextSpecs = String(specsList[idx] ?? "").trim().slice(0, 320);
-      const parsedQty = Math.max(1, Math.round(Number(qtys[idx] ?? item.quantity ?? 1) || 1));
-      const nextUnitPrice = roundInvoiceMoney(unitPrices[idx] ?? item.unitPrice);
+      const parsedQty = Math.max(1, Math.round(Number(qtys[idx] ?? baseItem.quantity ?? 1) || 1));
+      const nextUnitPrice = roundInvoiceMoney(unitPrices[idx] ?? baseItem.unitPrice);
       const nextLineTotal = roundInvoiceMoney(parsedQty * nextUnitPrice);
-      return {
-        ...item,
+      const prodId = String(productIds[idx] ?? baseItem.productId ?? "").trim();
+
+      updatedItems.push({
+        ...baseItem,
+        ...(prodId ? { productId: prodId } : {}),
         productName: nextName,
         invoiceSpecs: nextSpecs,
+        ...(srcIdx < 0 ? { variantOptionValue: nextSpecs } : {}),
         quantity: parsedQty,
         unitPrice: nextUnitPrice,
         lineTotal: nextLineTotal
-      };
-    });
+      });
+    }
+
+    if (updatedItems.length === 0) {
+      return res.redirect(`/admin/invoices/${order._id}/edit`);
+    }
 
     const grossSubtotal = roundInvoiceMoney(
       updatedItems.reduce((sum, item) => sum + Number(item.lineTotal || 0), 0)

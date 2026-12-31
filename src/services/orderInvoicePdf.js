@@ -52,6 +52,31 @@ function resolveLogoPath() {
   return null;
 }
 
+function formatPaymentMethodLabel(raw, fallback = DEFAULT_INVOICE_CONFIG.defaultPaymentMethod) {
+  const clean = String(raw || "").trim();
+  if (!clean) return fallback;
+  const key = clean.toLowerCase().replace(/[\s-]+/g, "_");
+  const map = {
+    cash_on_delivery: "Pago contra entrega",
+    cod: "Pago contra entrega",
+    contra_entrega: "Pago contra entrega",
+    bank_transfer: "Transferencia bancaria",
+    transfer: "Transferencia bancaria",
+    transferencia: "Transferencia bancaria",
+    cash: "Efectivo",
+    efectivo: "Efectivo",
+    card: "Tarjeta de crédito / débito",
+    credit_card: "Tarjeta de crédito / débito",
+    debit_card: "Tarjeta de crédito / débito",
+    tarjeta: "Tarjeta de crédito / débito",
+    whatsapp: "A coordinar",
+    pending: "A coordinar",
+    to_coordinate: "A coordinar",
+    a_coordinar: "A coordinar"
+  };
+  return map[key] || clean;
+}
+
 function formatContactPhone(raw) {
   const clean = String(raw || "").trim();
   if (!clean) return DEFAULT_INVOICE_CONFIG.contactPhone;
@@ -550,9 +575,10 @@ function buildOrderInvoicePdfBuffer(order, { siteSettings = {}, paymentMethod = 
           lineBreak: false
         });
 
-      const resolvedPayment = String(order?.paymentMethod || "").trim()
-        || String(paymentMethod || "").trim()
-        || invoiceCfg.defaultPaymentMethod;
+      const resolvedPayment = formatPaymentMethodLabel(
+        String(order?.paymentMethod || "").trim() || String(paymentMethod || "").trim(),
+        invoiceCfg.defaultPaymentMethod
+      );
       const resolvedShipping = String(order?.shippingMethod || "A coordinar").trim();
 
       doc
@@ -694,6 +720,7 @@ module.exports = {
   formatInvoiceNumber,
   formatInvoiceDate,
   formatMoneyAmount,
+  formatPaymentMethodLabel,
   extractCustomerLocation,
   buildItemSpecifications
 };

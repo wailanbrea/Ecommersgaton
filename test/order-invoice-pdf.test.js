@@ -5,7 +5,8 @@ const {
   buildOrderInvoicePdfBuffer,
   formatInvoiceNumber,
   extractCustomerLocation,
-  buildItemSpecifications
+  buildItemSpecifications,
+  formatPaymentMethodLabel
 } = require("../src/services/orderInvoicePdf");
 
 test("formatInvoiceNumber rellena numeros a 6 digitos y soporta fallback", () => {
@@ -173,4 +174,29 @@ test("buildOrderInvoicePdfBuffer respeta invoiceConfig global y campos editados 
   assert.ok(compact.includes("GATONATELIER"));
   assert.ok(compact.includes("GARANTÍAEXTENDIDA90DÍAS"));
   assert.ok(compact.includes("JOYERÍAFINA·ATELIER"));
+});
+
+test("formatPaymentMethodLabel traduce cash_on_delivery a Pago contra entrega en el PDF", async () => {
+  assert.equal(formatPaymentMethodLabel("cash_on_delivery"), "Pago contra entrega");
+  assert.equal(formatPaymentMethodLabel("bank_transfer"), "Transferencia bancaria");
+
+  const buffer = await buildOrderInvoicePdfBuffer({
+    _id: "ord_cod_003",
+    orderNumber: 22,
+    customerName: "María R.",
+    phone: "8091112222",
+    paymentMethod: "cash_on_delivery",
+    shippingMethod: "Envíos - Santo Domingo",
+    grossSubtotal: 990,
+    discountTotal: 0,
+    subtotal: 990,
+    shippingCost: 0,
+    total: 990,
+    items: [{ productName: "Collar Nova", quantity: 1, unitPrice: 990, lineTotal: 990 }]
+  });
+  const parser = new PDFParse({ data: buffer });
+  const parsed = await parser.getText();
+  const text = parsed.text || "";
+  assert.ok(text.includes("Pago contra entrega"));
+  assert.ok(!text.includes("cash_on_delivery"));
 });

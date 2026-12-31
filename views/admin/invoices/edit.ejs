@@ -18,12 +18,18 @@
     .inve-input { border: 1px solid #d6d3d1; border-radius: .7rem; padding: .55rem .8rem; font-size: .88rem; color: #1c1917; background: #fff; width: 100%; box-sizing: border-box; }
     .inve-input:focus { outline: 2px solid #00323d; outline-offset: 1px; border-color: #00323d; }
     .inve-alert { border-radius: .85rem; padding: .78rem 1rem; font-size: .86rem; font-weight: 600; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
-    .inve-btn { display: inline-flex; align-items: center; justify-content: center; border-radius: .75rem; padding: .58rem 1rem; font-size: .84rem; font-weight: 700; cursor: pointer; text-decoration: none; white-space: nowrap; border: 1px solid transparent; }
+    .inve-btn { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; border-radius: .75rem; padding: .58rem 1rem; font-size: .84rem; font-weight: 700; cursor: pointer; text-decoration: none; white-space: nowrap; border: 1px solid transparent; }
     .inve-btn--primary { background: #00323d; color: #fff; }
     .inve-btn--primary:hover { background: #014655; }
     .inve-btn--outline { background: #fff; color: #00323d; border-color: #cbd5e1; }
     .inve-btn--outline:hover { background: #f8fafc; }
-    .inve-item-box { border: 1px solid #e7e5e4; border-radius: .9rem; padding: .95rem; background: #fafaf9; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .75rem; margin-bottom: .75rem; }
+    .inve-btn--add { background: #4b6639; color: #fff; }
+    .inve-btn--add:hover { background: #3e552f; }
+    .inve-btn--danger { background: #fff; color: #b91c1c; border-color: #fecaca; padding: .42rem .75rem; font-size: .78rem; }
+    .inve-btn--danger:hover:not(:disabled) { background: #fef2f2; }
+    .inve-btn--danger:disabled { opacity: .45; cursor: not-allowed; }
+    .inve-add-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .65rem; padding: .85rem 1rem; border-radius: .9rem; background: #f0f5ec; border: 1px dashed #8fa977; margin-bottom: .95rem; }
+    .inve-item-box { border: 1px solid #e7e5e4; border-radius: .9rem; padding: .95rem; background: #fafaf9; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .75rem; margin-bottom: .75rem; align-items: end; }
     .inve-summary { background: #eaf0e4; border: 1px solid #c8d6be; border-radius: .95rem; padding: 1rem 1.2rem; display: grid; gap: .45rem; max-width: 380px; margin-left: auto; }
     .inve-summary-row { display: flex; justify-content: space-between; align-items: center; font-size: .9rem; color: #00323d; gap: 1rem; }
     .inve-summary-row strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -31,6 +37,17 @@
   </style>
 </head>
 <body class="bg-stone-100 text-stone-900">
+  <%
+    const presetPaymentMethods = [
+      "Transferencia bancaria",
+      "Pago contra entrega",
+      "Efectivo",
+      "Tarjeta de crédito / débito",
+      "A coordinar"
+    ];
+    const currentPayment = String(invoiceForm.paymentMethod || "").trim();
+    const isPresetPayment = presetPaymentMethods.includes(currentPayment);
+  %>
   <%- include("../../partials/admin-shell-start", { adminPageTitle: "Editar factura #" + invoiceForm.invoiceNumber }) %>
 
   <main class="inve-page">
@@ -83,15 +100,22 @@
         <h3 class="inve-section-title">2. Pago, envío y descuento</h3>
         <div class="inve-grid">
           <div class="inve-field">
-            <label for="paymentMethod">Método de pago</label>
-            <input id="paymentMethod" name="paymentMethod" type="text" list="paymentMethodList" class="inve-input" value="<%= invoiceForm.paymentMethod %>">
-            <datalist id="paymentMethodList">
-              <option value="Transferencia bancaria"></option>
-              <option value="Efectivo"></option>
-              <option value="Tarjeta de crédito / débito"></option>
-              <option value="Contra entrega"></option>
-              <option value="A coordinar"></option>
-            </datalist>
+            <label for="paymentMethodSelect">Método de pago</label>
+            <select id="paymentMethodSelect" name="paymentMethodSelect" class="inve-input">
+              <% presetPaymentMethods.forEach((opt) => { %>
+                <option value="<%= opt %>" <%= currentPayment === opt ? "selected" : "" %>><%= opt %></option>
+              <% }) %>
+              <option value="__custom__" <%= !isPresetPayment && currentPayment ? "selected" : "" %>>Otro método (escribir)...</option>
+            </select>
+            <input
+              id="paymentMethodCustom"
+              name="paymentMethodCustom"
+              type="text"
+              class="inve-input"
+              style="margin-top:.35rem;<%= !isPresetPayment && currentPayment ? '' : 'display:none;' %>"
+              value="<%= !isPresetPayment ? currentPayment : '' %>"
+              placeholder="Escribe el método de pago"
+            >
           </div>
           <div class="inve-field">
             <label for="shippingMethod">Método de envío</label>
@@ -110,30 +134,61 @@
 
       <section class="inve-card">
         <h3 class="inve-section-title">3. Productos y especificaciones en factura</h3>
-        <% invoiceForm.items.forEach((item, idx) => { %>
-          <div class="inve-item-box" data-item-row>
-            <div class="inve-field" style="max-width:110px;">
-              <label for="itemQty_<%= idx %>">Cantidad</label>
-              <input id="itemQty_<%= idx %>" name="itemQty" type="number" min="1" step="1" class="inve-input" value="<%= item.quantity %>" data-qty data-recalc required>
-            </div>
-            <div class="inve-field">
-              <label for="itemName_<%= idx %>">Producto</label>
-              <input id="itemName_<%= idx %>" name="itemName" type="text" class="inve-input" value="<%= item.productName %>" required>
-            </div>
-            <div class="inve-field" style="grid-column: span 2;">
-              <label for="itemSpecs_<%= idx %>">Especificaciones (Material · Color · Tamaño / Grabado)</label>
-              <input id="itemSpecs_<%= idx %>" name="itemSpecs" type="text" class="inve-input" value="<%= item.invoiceSpecs %>" placeholder="Ej. Acero Inoxidable · Dorado · Frente: Sandy">
-            </div>
-            <div class="inve-field">
-              <label for="itemUnitPrice_<%= idx %>">Precio unitario (RD$)</label>
-              <input id="itemUnitPrice_<%= idx %>" name="itemUnitPrice" type="number" min="0" step="0.01" class="inve-input" value="<%= item.unitPrice %>" data-price data-recalc required>
-            </div>
-            <div class="inve-field">
-              <label>Importe</label>
-              <div class="inve-input" style="background:#fff;font-weight:800;color:#00323d;white-space:nowrap;" data-line-total>RD$ <%= Number(item.lineTotal || 0).toFixed(2) %></div>
-            </div>
+
+        <div class="inve-add-bar">
+          <div class="inve-field" style="flex:1 1 320px;">
+            <label for="invAddProductSelect">Añadir producto del inventario a esta factura</label>
+            <select id="invAddProductSelect" class="inve-input">
+              <% if (!inventoryOptions || inventoryOptions.length === 0) { %>
+                <option value="">No hay productos con existencias disponibles</option>
+              <% } else { %>
+                <option value="">Selecciona un producto o variante del inventario...</option>
+                <% inventoryOptions.forEach((opt) => { %>
+                  <option
+                    value="<%= opt.key %>"
+                    data-product-id="<%= opt.productId %>"
+                    data-name="<%= opt.productName %>"
+                    data-specs="<%= opt.specs %>"
+                    data-price="<%= opt.unitPrice %>"
+                  ><%= opt.label %></option>
+                <% }) %>
+              <% } %>
+            </select>
           </div>
-        <% }) %>
+          <button type="button" id="invAddProductBtn" class="inve-btn inve-btn--add">+ Añadir producto</button>
+        </div>
+
+        <div id="invItemsContainer">
+          <% invoiceForm.items.forEach((item, idx) => { %>
+            <div class="inve-item-box" data-item-row>
+              <input type="hidden" name="itemSourceIdx" value="<%= idx %>">
+              <input type="hidden" name="itemProductId" value="<%= item.productId || '' %>">
+              <div class="inve-field" style="max-width:100px;">
+                <label>Cantidad</label>
+                <input name="itemQty" type="number" min="1" step="1" class="inve-input" value="<%= item.quantity %>" data-qty data-recalc required>
+              </div>
+              <div class="inve-field">
+                <label>Producto</label>
+                <input name="itemName" type="text" class="inve-input" value="<%= item.productName %>" required>
+              </div>
+              <div class="inve-field" style="grid-column: span 2;">
+                <label>Especificaciones (Material · Color · Tamaño / Grabado)</label>
+                <input name="itemSpecs" type="text" class="inve-input" value="<%= item.invoiceSpecs %>" placeholder="Ej. Acero Inoxidable · Dorado · Frente: Sandy">
+              </div>
+              <div class="inve-field">
+                <label>Precio unitario (RD$)</label>
+                <input name="itemUnitPrice" type="number" min="0" step="0.01" class="inve-input" value="<%= item.unitPrice %>" data-price data-recalc required>
+              </div>
+              <div class="inve-field">
+                <label>Importe</label>
+                <div style="display:flex;gap:.45rem;align-items:center;">
+                  <div class="inve-input" style="background:#fff;font-weight:800;color:#00323d;white-space:nowrap;" data-line-total>RD$ <%= Number(item.lineTotal || 0).toFixed(2) %></div>
+                  <button type="button" class="inve-btn inve-btn--danger" data-remove-item title="Quitar de la factura">Quitar</button>
+                </div>
+              </div>
+            </div>
+          <% }) %>
+        </div>
 
         <div class="inve-summary" aria-live="polite">
           <div class="inve-summary-row"><span>Subtotal piezas</span><strong id="liveGross">RD$ 0.00</strong></div>
@@ -152,9 +207,32 @@
 
   <script>
     (function () {
+      const paymentSelect = document.getElementById("paymentMethodSelect");
+      const paymentCustom = document.getElementById("paymentMethodCustom");
+      if (paymentSelect && paymentCustom) {
+        paymentSelect.addEventListener("change", function () {
+          const isCustom = paymentSelect.value === "__custom__";
+          paymentCustom.style.display = isCustom ? "" : "none";
+          if (isCustom) paymentCustom.focus();
+        });
+      }
+
+      const itemsContainer = document.getElementById("invItemsContainer");
+      const addSelect = document.getElementById("invAddProductSelect");
+      const addBtn = document.getElementById("invAddProductBtn");
+
       function fmt(n) {
         return "RD$ " + new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Math.max(0, Number(n || 0)));
       }
+
+      function syncRemoveButtons() {
+        const rows = itemsContainer ? Array.from(itemsContainer.querySelectorAll("[data-item-row]")) : [];
+        rows.forEach(function (row) {
+          const btn = row.querySelector("[data-remove-item]");
+          if (btn) btn.disabled = rows.length <= 1;
+        });
+      }
+
       function recalc() {
         let gross = 0;
         document.querySelectorAll("[data-item-row]").forEach(function (row) {
@@ -173,9 +251,63 @@
         document.getElementById("liveDiscount").textContent = discount > 0 ? ("-" + fmt(discount)) : fmt(0);
         document.getElementById("liveShipping").textContent = fmt(shipping);
         document.getElementById("liveTotal").textContent = fmt(total);
+        syncRemoveButtons();
       }
-      document.querySelectorAll("[data-recalc]").forEach(function (el) {
-        el.addEventListener("input", recalc);
+
+      function createNewItemRow(data) {
+        const row = document.createElement("div");
+        row.className = "inve-item-box";
+        row.setAttribute("data-item-row", "");
+        row.innerHTML =
+          '<input type="hidden" name="itemSourceIdx" value="">' +
+          '<input type="hidden" name="itemProductId" value="">' +
+          '<div class="inve-field" style="max-width:100px;"><label>Cantidad</label><input name="itemQty" type="number" min="1" step="1" class="inve-input" value="1" data-qty data-recalc required></div>' +
+          '<div class="inve-field"><label>Producto</label><input name="itemName" type="text" class="inve-input" required></div>' +
+          '<div class="inve-field" style="grid-column: span 2;"><label>Especificaciones (Material · Color · Tamaño / Grabado)</label><input name="itemSpecs" type="text" class="inve-input" placeholder="Ej. Acero Inoxidable · Dorado · Frente: Sandy"></div>' +
+          '<div class="inve-field"><label>Precio unitario (RD$)</label><input name="itemUnitPrice" type="number" min="0" step="0.01" class="inve-input" data-price data-recalc required></div>' +
+          '<div class="inve-field"><label>Importe</label><div style="display:flex;gap:.45rem;align-items:center;"><div class="inve-input" style="background:#fff;font-weight:800;color:#00323d;white-space:nowrap;" data-line-total>RD$ 0.00</div><button type="button" class="inve-btn inve-btn--danger" data-remove-item title="Quitar de la factura">Quitar</button></div></div>';
+        row.querySelector('input[name="itemProductId"]').value = data.productId || "";
+        row.querySelector('input[name="itemName"]').value = data.name || "";
+        row.querySelector('input[name="itemSpecs"]').value = data.specs || "";
+        row.querySelector('input[name="itemUnitPrice"]').value = Number(data.price || 0).toFixed(2);
+        return row;
+      }
+
+      if (addBtn && addSelect && itemsContainer) {
+        addBtn.addEventListener("click", function () {
+          const opt = addSelect.options[addSelect.selectedIndex];
+          if (!opt || !opt.value) {
+            addSelect.focus();
+            return;
+          }
+          const newRow = createNewItemRow({
+            productId: opt.getAttribute("data-product-id") || "",
+            name: opt.getAttribute("data-name") || "",
+            specs: opt.getAttribute("data-specs") || "",
+            price: opt.getAttribute("data-price") || "0"
+          });
+          itemsContainer.appendChild(newRow);
+          addSelect.value = "";
+          recalc();
+        });
+      }
+
+      if (itemsContainer) {
+        itemsContainer.addEventListener("click", function (e) {
+          const btn = e.target.closest("[data-remove-item]");
+          if (!btn || btn.disabled) return;
+          const row = btn.closest("[data-item-row]");
+          if (row && itemsContainer.querySelectorAll("[data-item-row]").length > 1) {
+            row.remove();
+            recalc();
+          }
+        });
+      }
+
+      document.addEventListener("input", function (e) {
+        if (e.target && e.target.matches("[data-recalc]")) {
+          recalc();
+        }
       });
       recalc();
     })();
